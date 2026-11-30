@@ -17,6 +17,16 @@
       ],
       "port": 3100,
       "autoPort": true
+    },
+    {
+      "name": "staging-worktree",
+      "runtimeExecutable": "sh",
+      "runtimeArgs": [
+        "-c",
+        "cd /Users/muneerabass/website-setup && NEXT_DIST_DIR=.next-isolated NODE_OPTIONS=--no-experimental-webstorage npx next dev --port $PORT"
+      ],
+      "port": 3200,
+      "autoPort": true
     }
   ]
 }
