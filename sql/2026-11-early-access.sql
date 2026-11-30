@@ -27,13 +27,12 @@ update early_access_customers
 --    RLS on with no policies blocks the anon/authenticated keys entirely.
 alter table early_access_customers enable row level security;
 
--- 4. Optional: give every row without a code one like VHS-7KQ2MP9X
---    (no I, L, O, 0 or 1, so codes are easy to read and type).
+-- 4. Optional: give every row without a code a 6-digit number like 482913
+--    (the app's code field only accepts 6 digits). If this ever hits the
+--    unique constraint, just run it again.
 create or replace function gen_early_access_code() returns text
 language sql volatile as $$
-  select 'VHS-' || string_agg(
-           substr('ABCDEFGHJKMNPQRSTUVWXYZ23456789', 1 + floor(random() * 31)::int, 1), '')
-  from generate_series(1, 8);
+  select lpad(floor(random() * 1000000)::int::text, 6, '0');
 $$;
 
 update early_access_customers
