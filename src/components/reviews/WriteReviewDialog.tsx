@@ -11,7 +11,7 @@ const MAX_FILES = 5;
 const MAX_IMAGE_MB = 10;
 const MAX_VIDEO_MB = 50;
 const QUOTE_MIN = 5;
-const QUOTE_MAX = 280;
+const QUOTE_MAX = 600;
 
 type Errors = Partial<Record<"quote" | "finish" | "handle" | "email" | "consent" | "media", string>>;
 

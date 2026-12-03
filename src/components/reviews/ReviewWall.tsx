@@ -6,24 +6,29 @@ import { REVIEW_DATA_IS_DUMMY, reviewWallCopy, type WallReview } from "@/lib/rev
 import { cn } from "@/lib/utils";
 import { flattenMedia } from "./media";
 import { MediaLightbox } from "./MediaLightbox";
-import { DropYoursTile, ReviewTile, TILE_SPAN, tileKind } from "./ReviewTile";
+import { ReviewCard } from "./ReviewCard";
 import { WriteReviewDialog } from "./WriteReviewDialog";
 
 /**
- * Tiles shown on phones and tablets before "see more". 5 fills the first four
- * rows of the 3-column grid exactly (note + clip, then note + two photos).
- * Desktop always shows every tile.
+ * Before "see more": three cards per column - 6 on phones (2 cols), 9 on
+ * tablets (3 cols), 12 on desktop (4 cols). CSS-only, so the server render and
+ * the client agree.
  */
-const COLLAPSED_TILES = 5;
+const DESKTOP_COLLAPSED = 12;
+function collapsedClass(index: number) {
+  if (index >= DESKTOP_COLLAPSED) return "hidden";
+  if (index >= 9) return "max-lg:hidden";
+  if (index >= 6) return "max-sm:hidden";
+  return undefined;
+}
 
 /**
  * The second half of the Reviews chapter, under the story reel on the same
- * Darkroom band. A bento grid of what people said: big notes, tall clips,
- * photos with a "+". No scores, stars, dates, filters or counts.
+ * Darkroom band. Masonry columns of notes: the shot on top, the line in marker
+ * underneath. No scores, stars, dates, filters or counts.
  *
  * Takes `reviews` as a prop so Phase 2 (Supabase) only changes what the page
- * passes in. The dummy order is tuned so the grid packs with no holes; real
- * data will need the same care (see docs/review-wall-ui-plan.md).
+ * passes in.
  */
 export function ReviewWall({ reviews }: { reviews: WallReview[] }) {
   const [lightbox, setLightbox] = useState<number | null>(null);
@@ -32,14 +37,15 @@ export function ReviewWall({ reviews }: { reviews: WallReview[] }) {
 
   const media = useMemo(() => flattenMedia(reviews), [reviews]);
 
-  // Alternate note colours so two notes side by side never match.
-  const tiles = useMemo(() => {
+  // Notes alternate Darkroom / Kodak; photos alternate 4:3 / 4:5.
+  const cards = useMemo(() => {
     let notes = 0;
+    let photos = 0;
     return reviews.map((review) => {
-      const kind = tileKind(review);
-      const isNote = kind === "note" || kind === "note-wide";
-      const tone = isNote && notes++ % 2 === 1 ? ("kodak" as const) : ("dark" as const);
-      return { review, kind, tone };
+      const first = review.media[0];
+      const tone = !first && notes++ % 2 === 1 ? ("kodak" as const) : ("dark" as const);
+      const tall = first?.type === "photo" && photos++ % 2 === 1;
+      return { review, tone, tall };
     });
   }, [reviews]);
 
@@ -47,10 +53,6 @@ export function ReviewWall({ reviews }: { reviews: WallReview[] }) {
     const i = media.findIndex((m) => m.review.id === reviewId && m.mediaIndex === mediaIndex);
     if (i >= 0) setLightbox(i);
   }
-
-  // Hidden below lg until "see more"; CSS-only so server and client agree.
-  const collapse = (index: number) => !expanded && index >= COLLAPSED_TILES && "max-lg:hidden";
-  const hasMore = tiles.length + 1 > COLLAPSED_TILES;
 
   return (
     <section
@@ -78,35 +80,30 @@ export function ReviewWall({ reviews }: { reviews: WallReview[] }) {
           </p>
         </Reveal>
 
-        <ul
-          className="mt-10 grid grid-flow-dense auto-rows-[8.5rem] grid-cols-3 gap-2.5 sm:auto-rows-[10.5rem] sm:gap-3 lg:mt-12 lg:auto-rows-[10rem] lg:grid-cols-6 lg:gap-4 xl:auto-rows-[11.5rem]"
+        <button
+          type="button"
+          onClick={() => setWriting(true)}
+          className="mt-8 w-full rounded-full border-2 border-halide/25 px-6 py-3.5 text-sm font-bold tracking-tight text-overexpose transition-colors hover:border-kodak hover:bg-kodak hover:text-darkroom focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-kodak sm:text-base lg:mt-10"
         >
-          {tiles.map(({ review, kind, tone }, i) => (
-            <li key={review.id} className={cn(TILE_SPAN[kind], collapse(i))}>
-              <ReviewTile review={review} kind={kind} tone={tone} onOpenMedia={(mi) => openMedia(review.id, mi)} />
+          {reviewWallCopy.cta} →
+        </button>
+
+        <ul className="mt-6 columns-2 gap-3 sm:columns-3 sm:gap-4 lg:mt-8 lg:columns-4 lg:gap-5">
+          {cards.map(({ review, tone, tall }, i) => (
+            <li key={review.id} className={cn("mb-3 break-inside-avoid sm:mb-4 lg:mb-5", !expanded && collapsedClass(i))}>
+              <ReviewCard review={review} tone={tone} tall={tall} onOpenMedia={(mi) => openMedia(review.id, mi)} />
             </li>
           ))}
-          <li className={cn(TILE_SPAN.cta, collapse(tiles.length))}>
-            <DropYoursTile label={`${reviewWallCopy.cta} →`} onClick={() => setWriting(true)} />
-          </li>
         </ul>
 
-        {/* Phones and tablets, collapsed: more + a way to post without expanding */}
-        {hasMore && !expanded && (
-          <div className="mt-8 flex flex-wrap items-center justify-center gap-3 lg:hidden">
+        {!expanded && reviews.length > 6 && (
+          <div className={cn("mt-6 text-center", reviews.length <= DESKTOP_COLLAPSED && "lg:hidden")}>
             <button
               type="button"
               onClick={() => setExpanded(true)}
-              className="rounded-full border-2 border-halide/30 px-6 py-2.5 text-sm font-bold tracking-tight text-overexpose transition-colors hover:border-overexpose"
+              className="rounded-full border-2 border-halide/30 px-7 py-2.5 text-sm font-bold tracking-tight text-overexpose transition-colors hover:border-overexpose"
             >
               see more
-            </button>
-            <button
-              type="button"
-              onClick={() => setWriting(true)}
-              className="rounded-full bg-kodak px-6 py-3 text-sm font-bold tracking-tight text-darkroom transition hover:shadow-[0_0_0_5px_rgba(253,241,0,0.25)] active:scale-[0.98]"
-            >
-              {reviewWallCopy.cta} →
             </button>
           </div>
         )}

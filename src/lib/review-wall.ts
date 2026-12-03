@@ -45,6 +45,13 @@ export const reviewWallCopy = {
   cta: "got one? drop yours",
 };
 
+/**
+ * Lines longer than this are clamped on the wall (with "read more") and set
+ * smaller in the lightbox. Long reviews may keep their own line breaks.
+ */
+export const LONG_QUOTE = 140;
+export const isLongQuote = (quote: string) => quote.length > LONG_QUOTE;
+
 /** Sample frames shot on the camera (4:3). Stand-ins until real uploads exist. */
 const shot = (file: string, alt = "A photo shot on the VHSMO, shared by a reviewer"): ReviewMedia => ({
   type: "photo",
@@ -73,14 +80,33 @@ const clip: ReviewMedia = {
 };
 
 /**
- * Ordered for the bento grid (grid-flow-dense, 3 cols on phones, 6 on desktop):
- * note, clip, note, then photos and notes in a rhythm that packs with no holes
- * in both layouts. The one-row "wide" note (<= 24 chars) and the drop-yours
- * tile close the last row. Change the order and re-check both widths.
+ * Shown as masonry columns (CSS columns fill top-to-bottom, column by column),
+ * so mix photos, the clip and plain notes rather than grouping them.
  */
 export const reviewWallData: WallReview[] = [
   { id: "r02", quote: "no screen was scary for like a day. now it's the best part", handle: "kabir.s", finish: "Cosmic Black", media: [] },
+  {
+    id: "r15",
+    quote: [
+      "the camera is worth every penny!!",
+      "this is my first experience with a digicam and I am so glad that I have it with vhsmo",
+      "the photos give such aesthetic vibes that it does not even matter how it turns out because the memory of that moment is seen through this camera",
+      "the feature of saving the photos indirectly and that too within seconds is amazing",
+      "whoever has not purchased this camera is missing out so do purchase it!!!",
+    ].join("\n"),
+    handle: "riya.m",
+    finish: "Baby Pink",
+    media: [shot("twenty.jpg"), shot("twentyone.jpg")],
+  },
   { id: "r03", quote: "the pink is even cuter irl", handle: "ishita.r", finish: "Baby Pink", media: [clip] },
+  {
+    id: "r16",
+    quote:
+      "okay so i was lowkey skeptical about a camera with no screen. like how do you even know if the shot is good?? turns out you don't, and that's the whole fun. you shoot and move on and actually stay in the moment. by the time we got back to the car the photos were already on my phone and everyone was crowding around to see them",
+    handle: "vedant.k",
+    finish: "Cosmic Black",
+    media: [],
+  },
   { id: "r05", quote: "actually fits in my jeans pocket", handle: "arjun.t", finish: "Cosmic Black", media: [] },
   {
     id: "r01",
@@ -119,7 +145,23 @@ export const reviewWallData: WallReview[] = [
     finish: "Cherry Red",
     media: [shot("nine.jpg"), shot("ten.jpg")],
   },
+  {
+    id: "r17",
+    quote:
+      "took it on our college trip to manali and it became the main character of the whole trip. everyone wanted to hold it. the flash shots at the bonfire look straight out of 2007 and the snow pics have this soft grainy look i can't get anywhere else. only regret is not buying two so my friends would stop stealing mine",
+    handle: "khushi.v",
+    finish: "Cherry Red",
+    media: [shot("twentytwo.jpg"), shot("twentythree.jpg"), shot("twentyfour.jpg")],
+  },
   { id: "r11", quote: "the grain is the whole point", handle: "tanvi.b", finish: "Baby Pink", media: [shot("eleven.jpg")] },
+  {
+    id: "r18",
+    quote:
+      "gifted myself this after a really rough semester and it genuinely changed how i spend my weekends. i go on little photo walks now. no notifications, no scrolling, just me and whatever looks pretty. the photos make even my messy room look like a movie still. not me getting emotional over a camera review but here we are",
+    handle: "aditi.s",
+    finish: "Baby Pink",
+    media: [],
+  },
   { id: "r12", quote: "worth the wait fr", handle: "zoya.q", finish: "Cherry Red", media: [] },
   {
     id: "r13",

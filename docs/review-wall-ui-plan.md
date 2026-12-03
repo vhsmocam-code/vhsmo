@@ -21,13 +21,13 @@ Order: `… Reserve → feature strip → [story reel | hairline | review wall] 
 
 ## 3. Visual language
 
-History: v1 was a Play-Store-style wall (scores, bars, filters) in square scrapbook cards. v2 matched the site's shapes but kept the stats. v3 dropped every number and let the reviews drift in two rows. **v4 (current) is a bento grid** modelled on a reference the user shared (big text card, tall video tile, photo tiles with a round "+"), still with no stars, dates or counts.
+History: v1 Play-Store wall (scores, bars, filters). v2 site-shaped but still stats. v3 two drifting rows, no numbers. v4 bento grid. **v5 (current): masonry columns** modelled on a KLIK reviews page the user shared (photo on top, short handwritten line underneath), minus KLIK's stars, review count, filter and "verified" tick.
 
-- **Shapes:** `rounded-[1.5rem]` tiles (`1.1rem` on phones) with `ring-halide/10` and the reel-card shadow; `rounded-full` pills.
+- **Shapes:** `rounded-[1.25rem]` cards with the reel-card shadow; `rounded-full` pills (the full-width "drop yours" bar, "see more").
 - **Voice:** lowercase, short, nonchalant ("ngl i haven't opened my phone camera since", "worth the wait fr"). Copy: "they said it, **not us.**" / "real notes from people who carry one. we just pinned them up." / "got one? drop yours →".
-- **Type:** Sequel for the lines and UI. Kids Word only on the headline highlight, the form title highlight, and finish `Sticker`s.
-- **Colour:** Darkroom surface; notes alternate Darkroom-deep and Kodak (Darkroom text); the play button is a Kodak circle; the photo "+" is an Overexpose circle that turns Kodak on hover.
-- **Motion:** none beyond a slight image zoom on hover (`motion-safe` only). Shot On keeps the drift.
+- **Type:** review lines in Kids Word (`font-marker`) so they read handwritten, like KLIK. @handles, buttons and UI in Sequel. This is the one place the marker font carries body text.
+- **Colour:** photo/clip cards have a Halide (paper) body with Darkroom text, standing out on the Darkroom band like KLIK's white cards. Media-less notes alternate Darkroom-deep and Kodak. The play button is a Kodak circle; the photo-count chip is a paper pill.
+- **Motion:** only a slight image zoom on hover (`motion-safe`). Shot On keeps the drift.
 
 ## 4. Layout
 
@@ -36,48 +36,41 @@ History: v1 was a Play-Store-style wall (scores, bars, filters) in square scrapb
 [preview · dummy data]
 they said it, [not us.]
 real notes from people who carry one. we just pinned them up.
+(──────────────── got one? drop yours → ────────────────)   full-width bar
 
-phone / tablet (3 cols)            desktop (6 cols)
-╭───────────────╮╭─────╮           ╭─────────╮╭───╮╭─────────╮╭───╮
-│ note 2×2      ││clip │           │ note    ││ ▶ ││ note    ││ + │
-│               ││1×2 ▶│           │         ││   ││ (kodak) │├───┤
-╰───────────────╯╰─────╯           ╰─────────╯╰───╯╰─────────╯│ + │
-╭───────────────╮╭─────╮           ...4 more rows...          ╰───╯
-│ note (kodak)  ││  +  │           last row: wide note 2×1, two
-│               │├─────┤           photos, "got one? drop yours" 2×1
-╰───────────────╯│  +  │
-   [see more] [drop yours →]
+╭────────────╮ ╭────────────╮      phone 2 cols · tablet 3 · desktop (lg+) 4
+│ photo [▣+2]│ │ ▶ clip     │
+├────────────┤ │            │      photo card: photo (4:3 or 4:5, alternating),
+│ @handle [Cherry Red]      │      then @handle + finish sticker, then the line
+│ the line in│ ├────────────┤      in marker, never clamped
+│ marker     │ │ @handle …  │
+╰────────────╯ ╰────────────╯      note card (no media): bigger marker line,
+╭────────────╮                     @handle + sticker; Darkroom or Kodak
+│ kodak note │ ...
+                [ see more ]
 ```
 
-| Tile | Span | Content |
-| --- | --- | --- |
-| note | 2×2 | finish sticker, the line (big), monogram avatar + @handle |
-| note-wide (line ≤ 24 chars) | 2×1 | the line, avatar + @handle, sticker (sm+) |
-| clip | 1×2 | poster, Kodak play circle, line (sm+) + @handle |
-| photo | 1×1 | photo, @handle, round "+", `+N` chip if more photos |
-| drop yours | 2×1 | dashed tile that opens the form |
+Masonry is CSS columns (`columns-2 sm:columns-3 lg:columns-4`, items `break-inside-avoid`), so no JS and no hydration mismatch. Columns fill top to bottom, so keep the data mixed (photos, clip, notes) rather than grouped.
 
-Grid: `grid-flow-dense`, 3 cols below `lg`, 6 from `lg`; row height 8.5rem → 10.5rem (sm) → 10rem (lg) → 11.5rem (xl). Phones and tablets show the first 5 tiles until "see more" (CSS-only hide, so SSR matches); desktop shows all.
-
-**Packing:** the dummy order (`reviewWallData`) is tuned so both widths pack with no holes: note, clip, note, photo ×3, note, photo, note, photo ×2, wide note, photo ×2, drop-yours tile. When real reviews arrive, order them by the same rhythm (or compute it) and re-check both widths.
+"See more" (CSS-only hide): phones show 6 cards, tablets 9, desktop 12 (three per column).
 
 ## 5. Components
 
 ```
 components/reviews/
-  ReviewWall.tsx        header, bento <ul>, see more, CTA, lightbox + form state
-  ReviewTile.tsx        tileKind(), TILE_SPAN, ReviewTile (note/clip/photo), DropYoursTile
+  ReviewWall.tsx        header, drop-yours bar, masonry <ul>, see more, lightbox + form state
+  ReviewCard.tsx        media card (photo/clip + paper body) and note card; Byline = @handle + finish sticker
   MediaLightbox.tsx     Radix dialog: media left; line, @handle, finish, "get yours" right
   WriteReviewDialog.tsx "drop yours" form (checkout field styles)
   media.ts              flattenMedia() for the lightbox
 lib/review-wall.ts      types, copy, DUMMY data
-components/brand/DriftRow.tsx   drift/drag row, now only used by Shot On
+components/brand/DriftRow.tsx   drift/drag row, only used by Shot On
 ```
 
-Media tiles are a single `<button>` (the "+" and play circle are decorative), labelled "Open photo from @handle: line".
+The media area of a card is one `<button>` ("Open photo from @handle"); the play circle and count chip are decorative.
 
 ### "drop yours" form
-say it however (5–280 chars, counter) · photos or a clip (≤5 files; photos ≤10 MB, one clip ≤50 MB, previews + remove) · which one's yours (finish chips) · your @ or name · email ("just so we know it's you. never shown.") · consent → "got it. thank you / you might end up up there." No star rating, headline or city.
+say it however (5–600 chars, counter; lines over 140 chars are clamped on the wall with "read more") · photos or a clip (≤5 files; photos ≤10 MB, one clip ≤50 MB, previews + remove) · which one's yours (finish chips) · your @ or name · email ("just so we know it's you. never shown.") · consent → "got it. thank you / you might end up up there." No star rating, headline or city.
 
 ### Lightbox
 Opens from any photo/clip; arrows and ←/→ walk every photo and clip on the wall; clips autoplay muted with controls; counter pill top-left; Esc/backdrop closes.
@@ -120,7 +113,7 @@ Phase 2 Supabase (matches how `stock_notifications` / `international_orders` wer
 
 ## 9. Phases
 
-1. ✅ **UI + dummy data**: §3–5 working with fake reviews (v4: no stats, bento grid); form has no backend.
+1. ✅ **UI + dummy data**: §3–5 working with fake reviews (v5: no stats, masonry cards); form has no backend.
 2. **Backend** — tables, bucket, API, moderation, swap dummy data for Supabase, delete the dummy-data flag.
 3. **Growth** — post-delivery "drop yours" email (link prefilled with order email), reshare the best ones to Instagram.
 
