@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { Check, Clock, Copy, TicketPercent, X } from "lucide-react";
 import { formatCurrency } from "@/lib/utils";
@@ -10,29 +10,41 @@ import { formatCurrency } from "@/lib/utils";
  * closing slides it off toward the right edge, leaving a slim ribbon tab behind
  * — click the tab and it re-opens centered. Paper + darkroom + kodak only, so
  * it reads as part of the scrapbook brand rather than a generic marketing
- * modal. Collapsed state is remembered per session (and it self-hides once the
- * coupon expires), so it never nags.
+ * modal. Collapsed state is remembered per browser, so it never nags. The
+ * countdown is an evergreen 48-hour loop: it restarts the moment it reaches
+ * zero, so the popup never goes away.
  */
 
 // Display copy only - the coupons table is what the server actually enforces
-// (value, minimum order, expiry), so keep this in step with the C9R3L6 row.
+// (value, minimum order, expiry), so keep this in step with the M7X2B5 row
+// (sql/2026-12-coupon-evergreen.sql), which is valid on the server for a year.
 const COUPON = {
-  code: "C9R3L6",
+  code: "M7X2B5",
   type: "fixed" as "fixed" | "percent",
   value: 1000,
   /** 0 = no minimum; the line under the amount is then generic. */
   minimumOrder: 0,
   /** Shows the live "Ends in" countdown (otherwise "Till the stock lasts"). */
   showCountdown: true,
-  // Re-opened for 2 days: matches the coupons row's expires_at (set by
-  // sql/2026-12-coupon-reactivate.sql). An explicit offset so every visitor
-  // sees the same moment, whatever their timezone.
-  expiresAt: "2026-12-05T14:00:00+05:30",
 };
+
+// The "Ends in" countdown is display only. It counts down to the end of the
+// current 48-hour window and then rolls straight into the next one. Windows are
+// laid end to end from a fixed anchor (explicit offset), so every visitor sees
+// the same moment whatever their timezone, with nothing stored or fetched.
+const WINDOW_MS = 48 * 60 * 60 * 1000;
+const WINDOW_ANCHOR = Date.parse("2026-12-05T14:00:00+05:30");
+
+function nextWindowEnd(now: number): number {
+  if (now <= WINDOW_ANCHOR) return WINDOW_ANCHOR;
+  return (
+    WINDOW_ANCHOR + Math.ceil((now - WINDOW_ANCHOR) / WINDOW_MS) * WINDOW_MS
+  );
+}
 
 // Persisted across sessions so the modal auto-opens only on the very first
 // visit. After that it stays collapsed as the tab until the user re-opens it.
-const SEEN_KEY = "vhsmo-coupon-C9R3L6-seen";
+const SEEN_KEY = "vhsmo-coupon-M7X2B5-seen";
 const REVEAL_DELAY = 2000; // ms before it opens on first visit
 
 type TimeLeft = {
@@ -40,36 +52,30 @@ type TimeLeft = {
   hours: number;
   minutes: number;
   seconds: number;
-  done: boolean;
 };
 
-function getTimeLeft(target: number): TimeLeft {
-  const diff = target - Date.now();
-  if (diff <= 0)
-    return { days: 0, hours: 0, minutes: 0, seconds: 0, done: true };
-  const s = Math.floor(diff / 1000);
+function getTimeLeft(): TimeLeft {
+  const now = Date.now();
+  const s = Math.max(0, Math.floor((nextWindowEnd(now) - now) / 1000));
   return {
     days: Math.floor(s / 86400),
     hours: Math.floor((s % 86400) / 3600),
     minutes: Math.floor((s % 3600) / 60),
     seconds: s % 60,
-    done: false,
   };
 }
 
 export function CouponPopup() {
   const reduceMotion = useReducedMotion();
-  const expiry = useMemo(() => new Date(COUPON.expiresAt).getTime(), []);
 
   const [open, setOpen] = useState(false);
   const [copied, setCopied] = useState(false);
-  const [time, setTime] = useState<TimeLeft>(() => getTimeLeft(expiry));
+  const [time, setTime] = useState<TimeLeft>(() => getTimeLeft());
 
-  // Auto-open only on the very first visit, after a short beat — unless the
-  // coupon has expired or this browser has already seen it. On every later
-  // visit it stays collapsed as the tab until the user re-opens it.
+  // Auto-open only on the very first visit, after a short beat — unless this
+  // browser has already seen it. On every later visit it stays collapsed as
+  // the tab until the user re-opens it.
   useEffect(() => {
-    if (getTimeLeft(expiry).done) return;
     let seen = false;
     try {
       seen = !!localStorage.getItem(SEEN_KEY);
@@ -86,18 +92,14 @@ export function CouponPopup() {
       }
     }, REVEAL_DELAY);
     return () => clearTimeout(t);
-  }, [expiry]);
+  }, []);
 
-  // Tick the countdown. Runs even while collapsed so the whole thing (tab
-  // included) disappears the moment the coupon expires.
+  // Tick the countdown. It re-reads the current 48-hour window every second,
+  // so it rolls over into a fresh window on its own.
   useEffect(() => {
-    const id = setInterval(() => {
-      const next = getTimeLeft(expiry);
-      setTime(next);
-      if (next.done) setOpen(false);
-    }, 1000);
+    const id = setInterval(() => setTime(getTimeLeft()), 1000);
     return () => clearInterval(id);
-  }, [expiry]);
+  }, []);
 
   // Slide it off-screen, leaving the tab so it can be re-opened. Also mark it
   // seen so it never auto-opens again on a later visit.
@@ -133,9 +135,6 @@ export function CouponPopup() {
 
   const valueLabel =
     COUPON.type === "fixed" ? formatCurrency(COUPON.value) : `${COUPON.value}%`;
-
-  // Once expired, nothing renders at all — not even the tab.
-  if (time.done) return null;
 
   return (
     <>
