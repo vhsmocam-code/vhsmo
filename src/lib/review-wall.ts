@@ -72,8 +72,16 @@ const clip: ReviewMedia = {
   h: 1280,
 };
 
-/** Ordered so photos, clips and plain notes alternate along each drifting row. */
+/**
+ * Ordered for the bento grid (grid-flow-dense, 3 cols on phones, 6 on desktop):
+ * note, clip, note, then photos and notes in a rhythm that packs with no holes
+ * in both layouts. The one-row "wide" note (<= 24 chars) and the drop-yours
+ * tile close the last row. Change the order and re-check both widths.
+ */
 export const reviewWallData: WallReview[] = [
+  { id: "r02", quote: "no screen was scary for like a day. now it's the best part", handle: "kabir.s", finish: "Cosmic Black", media: [] },
+  { id: "r03", quote: "the pink is even cuter irl", handle: "ishita.r", finish: "Baby Pink", media: [clip] },
+  { id: "r05", quote: "actually fits in my jeans pocket", handle: "arjun.t", finish: "Cosmic Black", media: [] },
   {
     id: "r01",
     quote: "ngl i haven't opened my phone camera since",
@@ -81,8 +89,6 @@ export const reviewWallData: WallReview[] = [
     finish: "Cherry Red",
     media: [shot("one.jpg"), shot("two.JPEG"), shot("three.jpg")],
   },
-  { id: "r02", quote: "no screen was scary for like a day. now it's the best part", handle: "kabir.s", finish: "Cosmic Black", media: [] },
-  { id: "r03", quote: "the pink is even cuter irl", handle: "ishita.r", finish: "Baby Pink", media: [clip] },
   {
     id: "r04",
     quote: "flash at night = unreal. charge it before you go out tho",
@@ -90,7 +96,6 @@ export const reviewWallData: WallReview[] = [
     finish: "Cherry Red",
     media: [shot("six.jpg")],
   },
-  { id: "r05", quote: "actually fits in my jeans pocket", handle: "arjun.t", finish: "Cosmic Black", media: [] },
   {
     id: "r06",
     quote: "got it for my sister. haven't seen it since",
@@ -98,6 +103,7 @@ export const reviewWallData: WallReview[] = [
     finish: "Baby Pink",
     media: [product("pinkFront.webp", "The pink VHSMO as it arrived")],
   },
+  { id: "r08", quote: "took a day to stop checking. worth it", handle: "dev.p", finish: "Cosmic Black", media: [] },
   {
     id: "r07",
     quote: "photos were on my phone before i'd even put it down",
@@ -105,7 +111,7 @@ export const reviewWallData: WallReview[] = [
     finish: "Cosmic Black",
     media: [shot("seven.jpg"), shot("eight.jpg")],
   },
-  { id: "r08", quote: "took a day to stop checking. worth it", handle: "dev.p", finish: "Cosmic Black", media: [] },
+  { id: "r10", quote: "pair once and forget about it", handle: "priya.n", finish: "Cosmic Black", media: [] },
   {
     id: "r09",
     quote: "fest. 200 shots. zero retakes",
@@ -113,7 +119,6 @@ export const reviewWallData: WallReview[] = [
     finish: "Cherry Red",
     media: [shot("nine.jpg"), shot("ten.jpg")],
   },
-  { id: "r10", quote: "pair once and forget about it", handle: "priya.n", finish: "Cosmic Black", media: [] },
   { id: "r11", quote: "the grain is the whole point", handle: "tanvi.b", finish: "Baby Pink", media: [shot("eleven.jpg")] },
   { id: "r12", quote: "worth the wait fr", handle: "zoya.q", finish: "Cherry Red", media: [] },
   {

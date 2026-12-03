@@ -21,50 +21,60 @@ Order: `… Reserve → feature strip → [story reel | hairline | review wall] 
 
 ## 3. Visual language
 
-History: v1 was a Play-Store-style wall (scores, bars, filters) in square scrapbook cards. v2 matched the site's shapes but kept the stats. **v3 (current) drops every number** and lets the reviews drift.
+History: v1 was a Play-Store-style wall (scores, bars, filters) in square scrapbook cards. v2 matched the site's shapes but kept the stats. v3 dropped every number and let the reviews drift in two rows. **v4 (current) is a bento grid** modelled on a reference the user shared (big text card, tall video tile, photo tiles with a round "+"), still with no stars, dates or counts.
 
-- **Shapes:** `rounded-[1.5rem]` cards on `bg-darkroom-deep` with `ring-halide/10` (the reel cards' surface); `rounded-full` pills.
+- **Shapes:** `rounded-[1.5rem]` tiles (`1.1rem` on phones) with `ring-halide/10` and the reel-card shadow; `rounded-full` pills.
 - **Voice:** lowercase, short, nonchalant ("ngl i haven't opened my phone camera since", "worth the wait fr"). Copy: "they said it, **not us.**" / "real notes from people who carry one. we just pinned them up." / "got one? drop yours →".
 - **Type:** Sequel for the lines and UI. Kids Word only on the headline highlight, the form title highlight, and finish `Sticker`s.
-- **Colour:** Darkroom surface; plain notes alternate Kodak cards (Darkroom text) and Darkroom-deep cards.
-- **Motion:** two rows drift sideways in opposite directions (36 / 30 px/s, slower than Shot On so lines are readable). Mouse hover and keyboard focus ease a row to a stop; drag/fling to browse; edges fade into the Darkroom. Reduced motion: rows stay still, drag still works.
+- **Colour:** Darkroom surface; notes alternate Darkroom-deep and Kodak (Darkroom text); the play button is a Kodak circle; the photo "+" is an Overexpose circle that turns Kodak on hover.
+- **Motion:** none beyond a slight image zoom on hover (`motion-safe` only). Shot On keeps the drift.
 
 ## 4. Layout
 
 ```
-──────────────────────── hairline (under the story reel) ─────────────
+──────────────── hairline (under the story reel) ────────────────
 [preview · dummy data]
 they said it, [not us.]
 real notes from people who carry one. we just pinned them up.
 
- ← ╭───────────╮ ╭──────────────╮ ╭───────────╮ ╭─────────────╮ ←   row 1 drifts left
-   │  photo    │ │ actually fits│ │ ▶ clip    │ │ photo       │
-   │ line…     │ │ in my jeans  │ │ line…     │ │ line…       │
-   │ @handle [Cherry Red]       │ │ @handle   │ │ @handle     │
-   ╰───────────╯ ╰──────────────╯ ╰───────────╯ ╰─────────────╯
- → ╭──────────────╮ ╭───────────╮ ╭──────────────╮                    row 2 drifts right
-   │ no screen was│ │ photo     │ │ took a day to│
-   ╰──────────────╯ ╰───────────╯ ╰──────────────╯
-
-                    ( got one? drop yours → )
+phone / tablet (3 cols)            desktop (6 cols)
+╭───────────────╮╭─────╮           ╭─────────╮╭───╮╭─────────╮╭───╮
+│ note 2×2      ││clip │           │ note    ││ ▶ ││ note    ││ + │
+│               ││1×2 ▶│           │         ││   ││ (kodak) │├───┤
+╰───────────────╯╰─────╯           ╰─────────╯╰───╯╰─────────╯│ + │
+╭───────────────╮╭─────╮           ...4 more rows...          ╰───╯
+│ note (kodak)  ││  +  │           last row: wide note 2×1, two
+│               │├─────┤           photos, "got one? drop yours" 2×1
+╰───────────────╯│  +  │
+   [see more] [drop yours →]
 ```
 
-~1,140px tall at 1280×800, ~1,020px on phones. Rows are full-bleed like Shot On.
+| Tile | Span | Content |
+| --- | --- | --- |
+| note | 2×2 | finish sticker, the line (big), monogram avatar + @handle |
+| note-wide (line ≤ 24 chars) | 2×1 | the line, avatar + @handle, sticker (sm+) |
+| clip | 1×2 | poster, Kodak play circle, line (sm+) + @handle |
+| photo | 1×1 | photo, @handle, round "+", `+N` chip if more photos |
+| drop yours | 2×1 | dashed tile that opens the form |
+
+Grid: `grid-flow-dense`, 3 cols below `lg`, 6 from `lg`; row height 8.5rem → 10.5rem (sm) → 10rem (lg) → 11.5rem (xl). Phones and tablets show the first 5 tiles until "see more" (CSS-only hide, so SSR matches); desktop shows all.
+
+**Packing:** the dummy order (`reviewWallData`) is tuned so both widths pack with no holes: note, clip, note, photo ×3, note, photo, note, photo ×2, wide note, photo ×2, drop-yours tile. When real reviews arrive, order them by the same rhythm (or compute it) and re-check both widths.
 
 ## 5. Components
 
 ```
-components/brand/DriftRow.tsx   shared drift/drag/fling row (also powers Shot On)
 components/reviews/
-  ReviewWall.tsx        header, two DriftRows, CTA, lightbox + form state
-  ReviewCard.tsx        photo / clip / note card: line, @handle, finish sticker
+  ReviewWall.tsx        header, bento <ul>, see more, CTA, lightbox + form state
+  ReviewTile.tsx        tileKind(), TILE_SPAN, ReviewTile (note/clip/photo), DropYoursTile
   MediaLightbox.tsx     Radix dialog: media left; line, @handle, finish, "get yours" right
   WriteReviewDialog.tsx "drop yours" form (checkout field styles)
   media.ts              flattenMedia() for the lightbox
 lib/review-wall.ts      types, copy, DUMMY data
+components/brand/DriftRow.tsx   drift/drag row, now only used by Shot On
 ```
 
-`DriftRow` only captures the pointer once a press moves > 6px, and swallows the click that ends a drag, so a tap on a photo opens it but a drag never does. The loop copy of each row is `inert` + `aria-hidden`.
+Media tiles are a single `<button>` (the "+" and play circle are decorative), labelled "Open photo from @handle: line".
 
 ### "drop yours" form
 say it however (5–280 chars, counter) · photos or a clip (≤5 files; photos ≤10 MB, one clip ≤50 MB, previews + remove) · which one's yours (finish chips) · your @ or name · email ("just so we know it's you. never shown.") · consent → "got it. thank you / you might end up up there." No star rating, headline or city.
@@ -110,7 +120,7 @@ Phase 2 Supabase (matches how `stock_notifications` / `international_orders` wer
 
 ## 9. Phases
 
-1. ✅ **UI + dummy data**: §3–5 working with fake reviews (v3: no stats, drifting rows); form has no backend.
+1. ✅ **UI + dummy data**: §3–5 working with fake reviews (v4: no stats, bento grid); form has no backend.
 2. **Backend** — tables, bucket, API, moderation, swap dummy data for Supabase, delete the dummy-data flag.
 3. **Growth** — post-delivery "drop yours" email (link prefilled with order email), reshare the best ones to Instagram.
 

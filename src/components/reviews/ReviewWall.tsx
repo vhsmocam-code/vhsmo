@@ -1,51 +1,62 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { DriftRow } from "@/components/brand/DriftRow";
 import { Reveal } from "@/components/brand/Reveal";
 import { REVIEW_DATA_IS_DUMMY, reviewWallCopy, type WallReview } from "@/lib/review-wall";
+import { cn } from "@/lib/utils";
 import { flattenMedia } from "./media";
 import { MediaLightbox } from "./MediaLightbox";
-import { ReviewCard } from "./ReviewCard";
+import { DropYoursTile, ReviewTile, TILE_SPAN, tileKind } from "./ReviewTile";
 import { WriteReviewDialog } from "./WriteReviewDialog";
 
 /**
+ * Tiles shown on phones and tablets before "see more". 5 fills the first four
+ * rows of the 3-column grid exactly (note + clip, then note + two photos).
+ * Desktop always shows every tile.
+ */
+const COLLAPSED_TILES = 5;
+
+/**
  * The second half of the Reviews chapter, under the story reel on the same
- * Darkroom band. Nonchalant: just what people said, drifting past in two rows
- * like the Shot On photos. No scores, stars, filters or counts.
+ * Darkroom band. A bento grid of what people said: big notes, tall clips,
+ * photos with a "+". No scores, stars, dates, filters or counts.
  *
  * Takes `reviews` as a prop so Phase 2 (Supabase) only changes what the page
- * passes in.
+ * passes in. The dummy order is tuned so the grid packs with no holes; real
+ * data will need the same care (see docs/review-wall-ui-plan.md).
  */
 export function ReviewWall({ reviews }: { reviews: WallReview[] }) {
   const [lightbox, setLightbox] = useState<number | null>(null);
   const [writing, setWriting] = useState(false);
+  const [expanded, setExpanded] = useState(false);
 
   const media = useMemo(() => flattenMedia(reviews), [reviews]);
-  // Alternate reviews between the rows so photos and notes mix in both.
-  const rows = useMemo(
-    () => [reviews.filter((_, i) => i % 2 === 0), reviews.filter((_, i) => i % 2 === 1)] as const,
-    [reviews],
-  );
+
+  // Alternate note colours so two notes side by side never match.
+  const tiles = useMemo(() => {
+    let notes = 0;
+    return reviews.map((review) => {
+      const kind = tileKind(review);
+      const isNote = kind === "note" || kind === "note-wide";
+      const tone = isNote && notes++ % 2 === 1 ? ("kodak" as const) : ("dark" as const);
+      return { review, kind, tone };
+    });
+  }, [reviews]);
 
   function openMedia(reviewId: string, mediaIndex: number) {
     const i = media.findIndex((m) => m.review.id === reviewId && m.mediaIndex === mediaIndex);
     if (i >= 0) setLightbox(i);
   }
 
-  const row = (list: WallReview[], offset: number) =>
-    // Repeat short rows so one half always overflows wide screens.
-    [...list, ...list].map((review, i) => (
-      <div key={`${review.id}-${i}`} className="shrink-0 px-2.5 sm:px-3">
-        <ReviewCard review={review} index={i + offset} onOpenMedia={(mi) => openMedia(review.id, mi)} />
-      </div>
-    ));
+  // Hidden below lg until "see more"; CSS-only so server and client agree.
+  const collapse = (index: number) => !expanded && index >= COLLAPSED_TILES && "max-lg:hidden";
+  const hasMore = tiles.length + 1 > COLLAPSED_TILES;
 
   return (
     <section
       id="review-wall"
       aria-label="What people said"
-      className="scroll-mt-20 overflow-hidden bg-darkroom pb-[clamp(4.5rem,8vw,7.5rem)] text-halide"
+      className="scroll-mt-20 bg-darkroom pb-[clamp(4.5rem,8vw,7.5rem)] text-halide"
     >
       <div className="shell">
         <div className="hairline text-halide" />
@@ -66,36 +77,39 @@ export function ReviewWall({ reviews }: { reviews: WallReview[] }) {
             {reviewWallCopy.sub}
           </p>
         </Reveal>
-      </div>
 
-      {/* Two rows drifting opposite ways, full bleed like Shot On */}
-      <div className="relative mt-12 flex flex-col gap-5 lg:mt-14 sm:gap-6">
-        <DriftRow direction="left" speed={36}>
-          {row(rows[0], 0)}
-        </DriftRow>
-        <DriftRow direction="right" speed={30}>
-          {row(rows[1], 1)}
-        </DriftRow>
-
-        {/* Soft edge fades so cards dissolve into the dark instead of clipping */}
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-y-0 left-0 w-12 bg-gradient-to-r from-darkroom to-transparent sm:w-28"
-        />
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-y-0 right-0 w-12 bg-gradient-to-l from-darkroom to-transparent sm:w-28"
-        />
-      </div>
-
-      <div className="shell mt-12 text-center">
-        <button
-          type="button"
-          onClick={() => setWriting(true)}
-          className="rounded-full border-2 border-halide/30 px-7 py-3 text-sm font-bold tracking-tight text-overexpose transition-colors hover:border-kodak hover:bg-kodak hover:text-darkroom"
+        <ul
+          className="mt-10 grid grid-flow-dense auto-rows-[8.5rem] grid-cols-3 gap-2.5 sm:auto-rows-[10.5rem] sm:gap-3 lg:mt-12 lg:auto-rows-[10rem] lg:grid-cols-6 lg:gap-4 xl:auto-rows-[11.5rem]"
         >
-          {reviewWallCopy.cta} →
-        </button>
+          {tiles.map(({ review, kind, tone }, i) => (
+            <li key={review.id} className={cn(TILE_SPAN[kind], collapse(i))}>
+              <ReviewTile review={review} kind={kind} tone={tone} onOpenMedia={(mi) => openMedia(review.id, mi)} />
+            </li>
+          ))}
+          <li className={cn(TILE_SPAN.cta, collapse(tiles.length))}>
+            <DropYoursTile label={`${reviewWallCopy.cta} →`} onClick={() => setWriting(true)} />
+          </li>
+        </ul>
+
+        {/* Phones and tablets, collapsed: more + a way to post without expanding */}
+        {hasMore && !expanded && (
+          <div className="mt-8 flex flex-wrap items-center justify-center gap-3 lg:hidden">
+            <button
+              type="button"
+              onClick={() => setExpanded(true)}
+              className="rounded-full border-2 border-halide/30 px-6 py-2.5 text-sm font-bold tracking-tight text-overexpose transition-colors hover:border-overexpose"
+            >
+              see more
+            </button>
+            <button
+              type="button"
+              onClick={() => setWriting(true)}
+              className="rounded-full bg-kodak px-6 py-3 text-sm font-bold tracking-tight text-darkroom transition hover:shadow-[0_0_0_5px_rgba(253,241,0,0.25)] active:scale-[0.98]"
+            >
+              {reviewWallCopy.cta} →
+            </button>
+          </div>
+        )}
       </div>
 
       <MediaLightbox items={media} index={lightbox} onIndexChange={setLightbox} onClose={() => setLightbox(null)} />
