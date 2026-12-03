@@ -13,6 +13,8 @@ import { ProductFeatures } from "@/components/product/ProductFeatures";
 import { ProductAccordion } from "@/components/product/ProductAccordion";
 import AnalyticsTracker from "@/components/layout/AnalyticsTracker";
 import { CouponPopup } from "@/components/promo/CouponPopup";
+import { ReviewWall } from "@/components/reviews/ReviewWall";
+import { reviewWallData, SHOW_REVIEW_WALL } from "@/lib/review-wall";
 
 
 
@@ -57,6 +59,10 @@ export default function HomePage() {
         <ProductFeatures />
       </div>
       <Reviews />
+
+      {/* Review wall - DUMMY data, dev / preview deploys only. See
+          docs/review-wall-ui-plan.md before wiring real reviews. */}
+      {SHOW_REVIEW_WALL && <ReviewWall reviews={reviewWallData} />}
 
       <LandingFaq />
       <FinalCta />

@@ -394,3 +394,25 @@ html.lenis body {
 .lenis.lenis-stopped {
   overflow: hidden;
 }
+
+/* Review wall dialogs - overlay fades, panels rise */
+@keyframes wall-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes wall-rise {
+  from { opacity: 0; transform: translateY(1.5rem) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+.wall-fade[data-state="open"] {
+  animation: wall-fade 0.2s ease-out;
+}
+.wall-rise[data-state="open"] {
+  animation: wall-rise 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+@media (prefers-reduced-motion: reduce) {
+  .wall-fade[data-state="open"],
+  .wall-rise[data-state="open"] {
+    animation: none;
+  }
+}
