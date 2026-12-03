@@ -24,10 +24,10 @@ const COUPON = {
   minimumOrder: 0,
   /** Shows the live "Ends in" countdown (otherwise "Till the stock lasts"). */
   showCountdown: true,
-  // 48-hour offer: matches the coupons row's expires_at (set by
-  // sql/2026-11-coupon-48h.sql). An explicit offset so every visitor sees the
-  // same moment, whatever their timezone.
-  expiresAt: "2026-12-02T16:30:00+05:30",
+  // Re-opened for 2 days: matches the coupons row's expires_at (set by
+  // sql/2026-12-coupon-reactivate.sql). An explicit offset so every visitor
+  // sees the same moment, whatever their timezone.
+  expiresAt: "2026-12-05T14:00:00+05:30",
 };
 
 // Persisted across sessions so the modal auto-opens only on the very first
