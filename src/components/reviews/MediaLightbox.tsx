@@ -8,6 +8,7 @@ import { RESERVE_HREF } from "@/lib/landing";
 import { isLongQuote } from "@/lib/review-wall";
 import { cn } from "@/lib/utils";
 import type { MediaItem } from "./media";
+import { Stars } from "./Stars";
 
 /**
  * Full-screen viewer for review media. Media on the left (or top on phones),
@@ -102,6 +103,7 @@ export function MediaLightbox({
               </div>
 
               <aside className="relative flex flex-col justify-center border-t border-halide/10 bg-darkroom p-6 text-halide sm:p-8 lg:overflow-y-auto lg:border-l lg:border-t-0">
+                <Stars rating={item.review.rating} onDark className="mb-4" starClassName="size-5" />
                 <blockquote
                   className={cn(
                     "whitespace-pre-line tracking-tight text-overexpose",

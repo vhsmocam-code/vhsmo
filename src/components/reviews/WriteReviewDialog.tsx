@@ -6,6 +6,7 @@ import { Film, ImagePlus, X } from "lucide-react";
 import { REVIEW_DATA_IS_DUMMY, FINISHES, type WallFinish } from "@/lib/review-wall";
 import { cn } from "@/lib/utils";
 import { fieldCard, fieldControl, fieldLabel } from "@/components/address/styles";
+import { StarInput } from "./Stars";
 
 const MAX_FILES = 5;
 const MAX_IMAGE_MB = 10;
@@ -13,7 +14,7 @@ const MAX_VIDEO_MB = 50;
 const QUOTE_MIN = 5;
 const QUOTE_MAX = 600;
 
-type Errors = Partial<Record<"quote" | "finish" | "handle" | "email" | "consent" | "media", string>>;
+type Errors = Partial<Record<"rating" | "quote" | "finish" | "handle" | "email" | "consent" | "media", string>>;
 
 /** Group label for the finish / media rows (same type as checkout's in-field labels). */
 const groupLabel = "block text-xs font-bold uppercase tracking-[0.15em] text-darkroom/55";
@@ -29,6 +30,7 @@ const pill =
  * footer says so while REVIEW_DATA_IS_DUMMY). Phase 2 POSTs to /api/reviews.
  */
 export function WriteReviewDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (o: boolean) => void }) {
+  const [rating, setRating] = useState(0);
   const [quote, setQuote] = useState("");
   const [finish, setFinish] = useState<WallFinish | "">("");
   const [handle, setHandle] = useState("");
@@ -46,6 +48,7 @@ export function WriteReviewDialog({ open, onOpenChange }: { open: boolean; onOpe
   useEffect(() => () => previews.forEach((p) => URL.revokeObjectURL(p.url)), [previews]);
 
   function reset() {
+    setRating(0);
     setQuote("");
     setFinish("");
     setHandle("");
@@ -82,6 +85,7 @@ export function WriteReviewDialog({ open, onOpenChange }: { open: boolean; onOpe
   function submit(e: React.FormEvent) {
     e.preventDefault();
     const next: Errors = {};
+    if (!rating) next.rating = "how many stars?";
     if (quote.trim().length < QUOTE_MIN) next.quote = "say a little something.";
     if (!finish) next.finish = "which one's yours?";
     if (handle.trim().replace(/^@/, "").length < 2) next.handle = "your @ or a name.";
@@ -138,6 +142,22 @@ export function WriteReviewDialog({ open, onOpenChange }: { open: boolean; onOpe
                       one line is enough. blurry photos welcome.
                     </p>
                   </header>
+
+                  {/* Their stars */}
+                  <div>
+                    <p id="rating-label" className={groupLabel}>
+                      your stars
+                    </p>
+                    <StarInput
+                      value={rating}
+                      onChange={(r) => {
+                        setRating(r);
+                        setErrors((e) => ({ ...e, rating: undefined }));
+                      }}
+                      labelledBy="rating-label"
+                    />
+                    {errors.rating && <p className={errorText}>{errors.rating}</p>}
+                  </div>
 
                   {/* What they said */}
                   <div>

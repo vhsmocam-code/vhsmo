@@ -24,8 +24,9 @@ function collapsedClass(index: number) {
 
 /**
  * The second half of the Reviews chapter, under the story reel on the same
- * Darkroom band. Masonry columns of notes: the shot on top, the line in marker
- * underneath. No scores, stars, dates, filters or counts.
+ * Darkroom band. Masonry columns of uniform paper cards: the shot on top, then
+ * the @, the reviewer's stars and their line in marker. Stars are per review
+ * only - no averages, totals, dates, filters or counts.
  *
  * Takes `reviews` as a prop so Phase 2 (Supabase) only changes what the page
  * passes in.
@@ -37,16 +38,13 @@ export function ReviewWall({ reviews }: { reviews: WallReview[] }) {
 
   const media = useMemo(() => flattenMedia(reviews), [reviews]);
 
-  // Notes alternate Darkroom / Kodak; photos alternate 4:3 / 4:5.
+  // Photos alternate 4:3 / 4:5 so the columns end up uneven.
   const cards = useMemo(() => {
-    let notes = 0;
     let photos = 0;
-    return reviews.map((review) => {
-      const first = review.media[0];
-      const tone = !first && notes++ % 2 === 1 ? ("kodak" as const) : ("dark" as const);
-      const tall = first?.type === "photo" && photos++ % 2 === 1;
-      return { review, tone, tall };
-    });
+    return reviews.map((review) => ({
+      review,
+      tall: review.media[0]?.type === "photo" && photos++ % 2 === 1,
+    }));
   }, [reviews]);
 
   function openMedia(reviewId: string, mediaIndex: number) {
@@ -89,9 +87,9 @@ export function ReviewWall({ reviews }: { reviews: WallReview[] }) {
         </button>
 
         <ul className="mt-6 columns-2 gap-3 sm:columns-3 sm:gap-4 lg:mt-8 lg:columns-4 lg:gap-5">
-          {cards.map(({ review, tone, tall }, i) => (
+          {cards.map(({ review, tall }, i) => (
             <li key={review.id} className={cn("mb-3 break-inside-avoid sm:mb-4 lg:mb-5", !expanded && collapsedClass(i))}>
-              <ReviewCard review={review} tone={tone} tall={tall} onOpenMedia={(mi) => openMedia(review.id, mi)} />
+              <ReviewCard review={review} tall={tall} onOpenMedia={(mi) => openMedia(review.id, mi)} />
             </li>
           ))}
         </ul>
