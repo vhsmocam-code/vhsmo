@@ -17,6 +17,8 @@ import { getProducts } from "@/lib/get-products";
 import { productCopy } from "@/lib/products";
 import { SITE_URL } from "@/lib/site";
 import { SHOP_HREF } from "@/lib/landing";
+import { ReviewWall } from "@/components/reviews/ReviewWall";
+import { reviewWallData, SHOW_REVIEW_WALL } from "@/lib/review-wall";
 
 
 
@@ -89,6 +91,10 @@ export default async function HomePage() {
         <ProductFeatures />
       </div>
       <Reviews />
+
+      {/* Review wall - DUMMY data, dev / preview deploys only. See
+          docs/review-wall-ui-plan.md before wiring real reviews. */}
+      {SHOW_REVIEW_WALL && <ReviewWall reviews={reviewWallData} />}
 
       <LandingFaq />
       <FinalCta />
