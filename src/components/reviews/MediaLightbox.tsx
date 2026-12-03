@@ -2,10 +2,9 @@
 
 import Image from "next/image";
 import * as Dialog from "@radix-ui/react-dialog";
-import { BadgeCheck, ChevronLeft, ChevronRight, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, X } from "lucide-react";
+import { Sticker } from "@/components/brand/Sticker";
 import { RESERVE_HREF } from "@/lib/landing";
-import { formatReviewDate } from "@/lib/review-wall";
-import { Stars } from "./Stars";
 import type { MediaItem } from "./media";
 
 /**
@@ -46,7 +45,7 @@ export function MediaLightbox({
           {item && (
             <>
               <Dialog.Title className="sr-only">
-                {item.media.type === "video" ? "Video" : "Photo"} from {item.review.name}&apos;s review
+                {item.media.type === "video" ? "Clip" : "Photo"} from @{item.review.handle}
               </Dialog.Title>
 
               <div className="relative h-[58dvh] shrink-0 bg-black lg:h-auto">
@@ -100,48 +99,23 @@ export function MediaLightbox({
                 </p>
               </div>
 
-              <aside className="relative border-t border-halide/10 bg-darkroom p-6 text-halide sm:p-8 lg:overflow-y-auto lg:border-l lg:border-t-0">
-                <Stars value={item.review.rating} />
-                <h3 className="mt-3 text-2xl font-bold leading-snug tracking-tight text-overexpose">{item.review.title}</h3>
-                <p className="mt-3 whitespace-pre-line leading-relaxed text-halide/75">{item.review.body}</p>
-
+              <aside className="relative flex flex-col justify-center border-t border-halide/10 bg-darkroom p-6 text-halide sm:p-8 lg:overflow-y-auto lg:border-l lg:border-t-0">
+                <blockquote className="text-[clamp(1.6rem,3vw,2.2rem)] font-bold leading-[1.15] tracking-tight text-overexpose">
+                  {item.review.quote}
+                </blockquote>
                 <div className="mt-6 flex items-center gap-3">
-                  <span
-                    aria-hidden
-                    className="grid size-10 shrink-0 place-items-center rounded-full bg-kodak text-sm font-bold text-darkroom"
-                  >
-                    {item.review.name
-                      .replace(/\./g, "")
-                      .split(/\s+/)
-                      .map((p) => p[0])
-                      .slice(0, 2)
-                      .join("")
-                      .toUpperCase()}
-                  </span>
-                  <div>
-                    <p className="text-sm font-semibold text-overexpose">
-                      {item.review.name}
-                      <span className="font-normal text-halide/50"> · {item.review.city}</span>
-                    </p>
-                    <p className="flex flex-wrap items-center gap-1 text-xs text-halide/55">
-                      {item.review.verified && (
-                        <>
-                          <BadgeCheck className="size-3.5 text-bluehour" aria-hidden />
-                          <span className="font-medium text-bluehour">Verified buyer</span>
-                          <span aria-hidden>·</span>
-                        </>
-                      )}
-                      {item.review.finish} · {formatReviewDate(item.review.date)}
-                    </p>
-                  </div>
+                  <span className="text-sm font-semibold text-halide/60">@{item.review.handle}</span>
+                  <Sticker size="sm" rotate={-3} className="!px-2.5 !py-0.5 text-xs">
+                    {item.review.finish}
+                  </Sticker>
                 </div>
 
                 <a
                   href={RESERVE_HREF}
                   onClick={onClose}
-                  className="mt-8 flex w-full items-center justify-center gap-2 rounded-full bg-kodak px-8 py-4 text-base font-bold tracking-tight text-darkroom transition-all duration-300 hover:shadow-[0_0_0_5px_rgba(253,241,0,0.25)] active:scale-[0.98]"
+                  className="mt-10 flex w-full items-center justify-center gap-2 rounded-full bg-kodak px-8 py-4 text-base font-bold tracking-tight text-darkroom transition-all duration-300 hover:shadow-[0_0_0_5px_rgba(253,241,0,0.25)] active:scale-[0.98]"
                 >
-                  Get yours →
+                  get yours →
                 </a>
               </aside>
 
