@@ -16,10 +16,11 @@ import { formatCurrency } from "@/lib/utils";
  */
 
 // Display copy only - the coupons table is what the server actually enforces
-// (value, minimum order, expiry), so keep this in step with the M7X2B5 row
-// (sql/2026-12-coupon-evergreen.sql), which is valid on the server for a year.
+// (value, minimum order, expiry), so keep this in step with the C9R3L6 row
+// (sql/2026-12-coupon-c9r3l6-evergreen.sql), which is valid on the server for
+// a year.
 const COUPON = {
-  code: "M7X2B5",
+  code: "C9R3L6",
   type: "fixed" as "fixed" | "percent",
   value: 1000,
   /** 0 = no minimum; the line under the amount is then generic. */
@@ -44,7 +45,7 @@ function nextWindowEnd(now: number): number {
 
 // Persisted across sessions so the modal auto-opens only on the very first
 // visit. After that it stays collapsed as the tab until the user re-opens it.
-const SEEN_KEY = "vhsmo-coupon-M7X2B5-seen";
+const SEEN_KEY = "vhsmo-coupon-C9R3L6-seen";
 const REVEAL_DELAY = 2000; // ms before it opens on first visit
 
 type TimeLeft = {
