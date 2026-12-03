@@ -36,13 +36,15 @@ export type WallReview = {
 };
 
 /**
- * Fake reviews must never reach customers. The wall renders only in dev, or on
- * a preview deploy that sets NEXT_PUBLIC_SHOW_DUMMY_REVIEWS=1. Remove this flag
- * (and the gate in page.tsx) when the wall reads real data.
+ * STAGING ONLY: the wall always renders here, because staging exists to test
+ * it. The data is still fake, so the "dummy data" tag stays on screen.
+ *
+ * Fake reviews must never reach customers. Before this branch is merged into
+ * main, either wire real reviews (and drop both flags) or restore the gate:
+ *   process.env.NODE_ENV !== "production" || process.env.NEXT_PUBLIC_SHOW_DUMMY_REVIEWS === "1"
  */
 export const REVIEW_DATA_IS_DUMMY = true;
-export const SHOW_REVIEW_WALL =
-  process.env.NODE_ENV !== "production" || process.env.NEXT_PUBLIC_SHOW_DUMMY_REVIEWS === "1";
+export const SHOW_REVIEW_WALL = true;
 
 export const reviewWallCopy = {
   headline: "In their",
