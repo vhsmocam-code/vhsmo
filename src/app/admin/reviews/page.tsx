@@ -9,7 +9,7 @@ import { AdminLogin } from "./AdminLogin";
 import { ReviewAdmin, type AdminReview } from "./ReviewAdmin";
 
 /**
- * /admin/reviews - STAGING ONLY. Moderate reviews submitted at /write-review:
+ * /admin/reviews - Moderate reviews submitted at /write-review:
  * see everything a reviewer sent, approve, take back to pending, or delete
  * (row + S3 files). Always on in this branch, behind a password; REVIEWS_ADMIN_DISABLED=1
  * turns it into a 404. See lib/reviews-admin.ts.

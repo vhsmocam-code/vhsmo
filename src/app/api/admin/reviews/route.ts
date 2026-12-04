@@ -5,7 +5,7 @@ import { deleteReviewFiles } from "@/lib/reviews-admin-s3";
 import type { StoredMedia } from "@/lib/review-submission";
 
 /**
- * Staging-only review moderation API.
+ * Review moderation API.
  *   PATCH  { id, status: "approved" | "pending" }   approve / take back
  *   DELETE { id }                                    remove the row AND its S3 files
  * Both answer 404 unless the admin flag is on, and 401 without a valid session.

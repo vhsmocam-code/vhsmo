@@ -30,7 +30,7 @@ export function AdminLogin() {
   return (
     <div className="container-px mx-auto max-w-md pt-32 pb-24 text-halide">
       <p className="inline-flex rounded-full bg-kodak px-3 py-1 text-xs font-bold uppercase tracking-[0.15em] text-darkroom">
-        Staging only
+        Admin
       </p>
       <h1 className="display mt-5 text-4xl">Review moderation</h1>
       <form onSubmit={submit} className="mt-8 space-y-4">

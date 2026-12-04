@@ -96,11 +96,11 @@ export function ReviewAdmin({ reviews }: { reviews: AdminReview[] }) {
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <p className="inline-flex rounded-full bg-kodak px-3 py-1 text-xs font-bold uppercase tracking-[0.15em] text-darkroom">
-            Staging only
+            Admin
           </p>
           <h1 className="display mt-4 text-[clamp(2rem,4.5vw,3.25rem)]">Review moderation</h1>
           <p className="mt-2 max-w-xl text-sm text-halide/60">
-            Live data: approving here puts a review on the wall wherever the wall is switched on.
+            Live data: approved reviews appear on the wall wherever the wall is switched on.
           </p>
         </div>
         <button

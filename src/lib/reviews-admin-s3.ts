@@ -2,7 +2,7 @@ import { DeleteObjectsCommand, S3Client } from "@aws-sdk/client-s3";
 import { keyBelongsTo } from "@/lib/reviews-s3";
 
 /**
- * Staging-only: remove a review's photos/videos from S3. Needs s3:DeleteObject
+ * Admin: remove a review's photos/videos from S3. Needs s3:DeleteObject
  * on <bucket>/<prefix>/* on the IAM user (the public form's policy has no delete).
  * Refuses any key that isn't inside the review's own folder.
  */

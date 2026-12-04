@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { ADMIN_COOKIE, adminEnabled, checkPassword, loginThrottled, newSessionToken, sessionCookie } from "@/lib/reviews-admin";
 
-/** Staging-only review admin: POST = log in (sets the cookie), DELETE = log out. */
+/** Review admin: POST = log in (sets the cookie), DELETE = log out. */
 
 const notFound = () => new NextResponse("Not found", { status: 404 });
 
