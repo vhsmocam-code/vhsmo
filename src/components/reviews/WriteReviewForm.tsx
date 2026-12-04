@@ -303,6 +303,9 @@ export function WriteReviewForm() {
 
       {/* Media */}
       <Step n={3} title="Photos or a video" hint="Optional" id="step-media">
+        <p className="-mt-1 mb-3 text-sm leading-relaxed text-darkroom/65">
+          Add pictures of your VHSMO, or photos and videos you&apos;ve clicked with it.
+        </p>
         <label
           htmlFor="rv-media"
           className="flex cursor-pointer flex-col items-center gap-2 rounded-2xl border-2 border-dashed border-darkroom/20 bg-halide/40 px-4 py-6 text-center transition-colors hover:border-bluehour hover:bg-bluehour/[0.06]"
@@ -310,7 +313,7 @@ export function WriteReviewForm() {
           <span className="grid size-12 place-items-center rounded-full bg-kodak">
             <ImagePlus className="size-5 text-darkroom" aria-hidden />
           </span>
-          <span className="text-sm font-bold">Upload from your device</span>
+          <span className="text-sm font-bold">Add your VHSMO photos or clicks</span>
           <span className="text-xs text-darkroom/55">
             Up to {MAX_FILES} files · photos up to {MAX_IMAGE_MB} MB · one video up to {MAX_VIDEO_MB} MB
           </span>
