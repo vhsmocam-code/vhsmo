@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
 import {
+  ALLOW_VIDEO,
   REVIEW_LIMITS,
   PHOTO_TYPE,
   POSTER_TYPE,
@@ -49,6 +50,7 @@ export async function POST(req: Request) {
     const bad = (message: string) => NextResponse.json({ success: false, message }, { status: 400 });
 
     if (!files.length) return bad("No files to upload.");
+    if (!ALLOW_VIDEO && (videos.length || posters.length)) return bad("Videos aren't accepted right now. Please add photos.");
     if (photos.length + videos.length > REVIEW_LIMITS.maxFiles) {
       return bad(`You can add up to ${REVIEW_LIMITS.maxFiles} files.`);
     }

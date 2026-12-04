@@ -5,7 +5,9 @@ import Link from "next/link";
 import { Check, Film, ImagePlus, Lock, X } from "lucide-react";
 import { FINISHES, type WallFinish } from "@/lib/review-wall";
 import {
+  ALLOW_VIDEO,
   CONSENT_TEXT,
+  MEDIA_WORD,
   PHOTO_TYPE,
   POSTER_TYPE,
   REVIEW_LIMITS,
@@ -111,7 +113,8 @@ export function WriteReviewForm() {
     for (const f of Array.from(list)) {
       const isVideo = f.type.startsWith("video/");
       const isImage = f.type.startsWith("image/");
-      if (!isVideo && !isImage) problem = "Only photos and videos can be uploaded.";
+      if (isVideo && !ALLOW_VIDEO) problem = "Videos aren't accepted right now. Please add photos.";
+      else if (!isVideo && !isImage) problem = ALLOW_VIDEO ? "Only photos and videos can be uploaded." : "Only photos can be uploaded.";
       else if (next.length >= MAX_FILES) problem = `You can add up to ${MAX_FILES} files.`;
       else if (isVideo && next.some((x) => x.type.startsWith("video/"))) problem = "Please add one video only.";
       else if (isVideo && f.size > MAX_VIDEO_MB * 1024 * 1024) problem = `Videos must be under ${MAX_VIDEO_MB} MB.`;
@@ -302,9 +305,11 @@ export function WriteReviewForm() {
       </Step>
 
       {/* Media */}
-      <Step n={3} title="Photos or a video" hint="Optional" id="step-media">
+      <Step n={3} title={ALLOW_VIDEO ? "Photos or a video" : "Photos"} hint="Optional" id="step-media">
         <p className="-mt-1 mb-3 text-sm leading-relaxed text-darkroom/65">
-          Add pictures of your VHSMO, or photos and videos you&apos;ve clicked with it.
+          {ALLOW_VIDEO
+            ? "Add pictures of your VHSMO, or photos and videos you've clicked with it."
+            : "Add pictures of your VHSMO, or photos you've clicked with it."}
         </p>
         <label
           htmlFor="rv-media"
@@ -313,15 +318,17 @@ export function WriteReviewForm() {
           <span className="grid size-12 place-items-center rounded-full bg-kodak">
             <ImagePlus className="size-5 text-darkroom" aria-hidden />
           </span>
-          <span className="text-sm font-bold">Add your VHSMO photos or clicks</span>
+          <span className="text-sm font-bold">{ALLOW_VIDEO ? "Add your VHSMO photos or clicks" : "Add your VHSMO photos"}</span>
           <span className="text-xs text-darkroom/55">
-            Up to {MAX_FILES} files · photos up to {MAX_IMAGE_MB} MB · one video up to {MAX_VIDEO_MB} MB
+            {ALLOW_VIDEO
+              ? `Up to ${MAX_FILES} files · photos up to ${MAX_IMAGE_MB} MB · one video up to ${MAX_VIDEO_MB} MB`
+              : `Up to ${MAX_FILES} photos · ${MAX_IMAGE_MB} MB each`}
           </span>
         </label>
         <input
           id="rv-media"
           type="file"
-          accept="image/*,video/*"
+          accept={ALLOW_VIDEO ? "image/*,video/*" : "image/*"}
           multiple
           className="sr-only"
           onChange={(e) => {
@@ -436,7 +443,7 @@ export function WriteReviewForm() {
       <div className="rounded-2xl bg-darkroom p-5 text-halide sm:p-6" data-invalid={!!errors.consent}>
         <p className="text-sm font-bold uppercase tracking-[0.12em] text-kodak">How we may use your review</p>
         <p className="mt-3 text-sm leading-relaxed text-halide/80">
-          If selected, your review, your name or Instagram handle, and any photos or videos you upload may be published
+          If selected, your review, your name or Instagram handle, and any {MEDIA_WORD} you upload may be published
           publicly on:
         </p>
         <ul className="mt-3 flex flex-wrap gap-2">
