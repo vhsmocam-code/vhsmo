@@ -3,23 +3,27 @@ import { createHmac, timingSafeEqual } from "node:crypto";
 /**
  * Gate for the staging-only review moderation page (/admin/reviews) and its API.
  *
- * Two things must both be true or the page and API answer 404 as if they didn't
- * exist: REVIEWS_ADMIN_ENABLED=1 and REVIEWS_ADMIN_PASSWORD set. Set them on the
- * STAGING deployment only - never on production. (Server-side env, read at
- * runtime, deliberately not NEXT_PUBLIC so it can't be baked into a build.)
+ * The page and API answer 404 as if they didn't exist unless REVIEWS_ADMIN_ENABLED=1.
+ * Set that on the STAGING deployment only - never on production. (Server-side env,
+ * read at runtime, deliberately not NEXT_PUBLIC so it can't be baked into a build.)
+ *
+ * The password is hardcoded below for staging (this file lives on the staging
+ * branch only). REVIEWS_ADMIN_PASSWORD, if set, overrides it. Anyone who can read
+ * the repo can read this password - rotate it here if that ever matters.
  *
  * Login sets a signed, expiring, httpOnly cookie; nothing is stored server-side.
  * Changing the password invalidates every session.
  */
 
 export const ADMIN_COOKIE = "rv_admin";
+const STAGING_ADMIN_PASSWORD = "vhsmo-Ni8gsZXQ6SxB5fSq";
+const adminPassword = () => process.env.REVIEWS_ADMIN_PASSWORD || STAGING_ADMIN_PASSWORD;
 const SESSION_SECONDS = 8 * 60 * 60;
 
-export const adminEnabled = () =>
-  process.env.REVIEWS_ADMIN_ENABLED === "1" && Boolean(process.env.REVIEWS_ADMIN_PASSWORD);
+export const adminEnabled = () => process.env.REVIEWS_ADMIN_ENABLED === "1";
 
 const mac = (value: string) =>
-  createHmac("sha256", process.env.REVIEWS_ADMIN_PASSWORD ?? "").update(`reviews-admin:${value}`).digest("hex");
+  createHmac("sha256", adminPassword()).update(`reviews-admin:${value}`).digest("hex");
 
 function safeEqual(a: string, b: string) {
   const x = Buffer.from(a);
@@ -28,9 +32,8 @@ function safeEqual(a: string, b: string) {
 }
 
 export function checkPassword(input: string): boolean {
-  const expected = process.env.REVIEWS_ADMIN_PASSWORD ?? "";
   // Compare digests so length differences don't leak through timing.
-  return Boolean(expected) && safeEqual(mac(`pw:${input}`), mac(`pw:${expected}`));
+  return safeEqual(mac(`pw:${input}`), mac(`pw:${adminPassword()}`));
 }
 
 /** `<expiryUnixSeconds>.<signature>` */
