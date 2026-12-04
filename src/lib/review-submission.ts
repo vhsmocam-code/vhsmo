@@ -4,6 +4,13 @@
  * browser's checks are a convenience; the server re-runs all of them.
  */
 
+/**
+ * Videos are switched off: the form takes photos only and the server refuses
+ * video uploads. Flip to true to bring them back (the upload, poster-frame and
+ * playback code is all still in place). Videos already saved keep playing.
+ */
+export const ALLOW_VIDEO = false;
+
 export const REVIEW_LIMITS = {
   maxFiles: 5,
   /** Raw photo picked by the reviewer. The browser shrinks it before upload. */
@@ -27,8 +34,8 @@ export const UPLOAD_MAX_BYTES = {
 } as const;
 
 /** What the reviewer agrees to; stored with the row as proof. */
-export const CONSENT_TEXT =
-  "I agree that VHSMO may publish my review, my name or handle, and any photos or videos I submit on its website, Instagram and other marketing channels.";
+export const MEDIA_WORD = ALLOW_VIDEO ? "photos or videos" : "photos";
+export const CONSENT_TEXT = `I agree that VHSMO may publish my review, my name or handle, and any ${MEDIA_WORD} I submit on its website, Instagram and other marketing channels.`;
 
 export type ReviewField = "rating" | "quote" | "finish" | "handle" | "email" | "consent";
 

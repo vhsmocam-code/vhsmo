@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { supabase } from "@/lib/supabase";
 import {
+  ALLOW_VIDEO,
   CONSENT_TEXT,
   REVIEW_FIELDS,
   REVIEW_LIMITS,
@@ -64,6 +65,9 @@ export async function POST(req: Request) {
       if (!reviewsConfigured()) return fail("Uploads are not available right now.", 503);
       if (!UUID_RE.test(submissionId)) return fail("Invalid submission.");
       if (rawMedia.length > REVIEW_LIMITS.maxFiles) return fail(`You can add up to ${REVIEW_LIMITS.maxFiles} files.`);
+      if (!ALLOW_VIDEO && rawMedia.some((m) => m?.type === "video")) {
+        return fail("Videos aren't accepted right now. Please add photos.");
+      }
       if (rawMedia.filter((m) => m?.type === "video").length > 1) return fail("Please add one video only.");
 
       for (const m of rawMedia) {

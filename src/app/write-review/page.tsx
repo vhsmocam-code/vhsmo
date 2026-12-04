@@ -8,7 +8,7 @@ export const metadata: Metadata = {
 };
 
 const STEPS = [
-  { title: "Submit", body: "Share your rating, a few words and, if you like, photos or a video." },
+  { title: "Submit", body: "Share your rating, a few words and, if you like, photos." },
   { title: "We review", body: "Our team reads every submission before anything goes live." },
   { title: "Get featured", body: "Selected reviews appear on our website and Instagram." },
 ];
