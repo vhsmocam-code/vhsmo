@@ -5,7 +5,10 @@ import * as Dialog from "@radix-ui/react-dialog";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import { Sticker } from "@/components/brand/Sticker";
 import { RESERVE_HREF } from "@/lib/landing";
+import { isLongQuote } from "@/lib/review-wall";
+import { cn } from "@/lib/utils";
 import type { MediaItem } from "./media";
+import { Stars } from "./Stars";
 
 /**
  * Full-screen viewer for review media. Media on the left (or top on phones),
@@ -65,6 +68,7 @@ export function MediaLightbox({
                   <Image
                     key={item.media.src}
                     src={item.media.src}
+                    unoptimized={item.media.src.startsWith("/api/")}
                     alt={item.media.alt}
                     fill
                     sizes="(min-width: 1024px) 70vw, 100vw"
@@ -100,7 +104,15 @@ export function MediaLightbox({
               </div>
 
               <aside className="relative flex flex-col justify-center border-t border-halide/10 bg-darkroom p-6 text-halide sm:p-8 lg:overflow-y-auto lg:border-l lg:border-t-0">
-                <blockquote className="text-[clamp(1.6rem,3vw,2.2rem)] font-bold leading-[1.15] tracking-tight text-overexpose">
+                <Stars rating={item.review.rating} onDark className="mb-4" starClassName="size-5" />
+                <blockquote
+                  className={cn(
+                    "whitespace-pre-line tracking-tight text-overexpose",
+                    isLongQuote(item.review.quote)
+                      ? "text-[1.1rem] font-semibold leading-relaxed sm:text-[1.25rem]"
+                      : "text-[clamp(1.6rem,3vw,2.2rem)] font-bold leading-[1.15]",
+                  )}
+                >
                   {item.review.quote}
                 </blockquote>
                 <div className="mt-6 flex items-center gap-3">

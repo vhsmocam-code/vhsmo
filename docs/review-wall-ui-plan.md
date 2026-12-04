@@ -5,7 +5,7 @@ Status: **Phase 1 built with dummy data** (dev-only). Phase 2 = make it dynamic.
 ## 1. Goal
 
 Make other people want one, the way a friend's camera roll does, not the way an app store does.
-**No statistics.** No star ratings, scores, "% would recommend", review counts, helpful votes, dates, filters or sort. VHSMO is a camera brand with a Gen Z, nonchalant voice: a review is just what someone said, their @, which finish they have, and maybe a photo or clip.
+**Stars per review, no statistics.** Each review shows its own 1–5 stars (added at the user's request, 2026-12-04). Still no averages, totals, "% would recommend", review counts, helpful votes, dates, filters or sort. VHSMO is a camera brand with a Gen Z, nonchalant voice: a review is what someone said, their stars, their @, which finish they have, and maybe a photo or clip.
 
 ## 2. How it fits with what already exists
 
@@ -21,53 +21,57 @@ Order: `… Reserve → feature strip → [story reel | hairline | review wall] 
 
 ## 3. Visual language
 
-History: v1 was a Play-Store-style wall (scores, bars, filters) in square scrapbook cards. v2 matched the site's shapes but kept the stats. **v3 (current) drops every number** and lets the reviews drift.
+History: v1 Play-Store wall (scores, bars, filters). v2 site-shaped but still stats. v3 two drifting rows, no numbers. v4 bento grid. **v5 (current): masonry columns** modelled on a KLIK reviews page the user shared (photo on top, short handwritten line underneath), with per-review stars but minus KLIK's review count, filter and "verified" tick. All cards share one colour (uniform paper).
 
-- **Shapes:** `rounded-[1.5rem]` cards on `bg-darkroom-deep` with `ring-halide/10` (the reel cards' surface); `rounded-full` pills.
+- **Shapes:** `rounded-[1.25rem]` cards with the reel-card shadow; `rounded-full` pills (the full-width "drop yours" bar, "see more").
 - **Voice:** lowercase, short, nonchalant ("ngl i haven't opened my phone camera since", "worth the wait fr"). Copy: "they said it, **not us.**" / "real notes from people who carry one. we just pinned them up." / "got one? drop yours →".
-- **Type:** Sequel for the lines and UI. Kids Word only on the headline highlight, the form title highlight, and finish `Sticker`s.
-- **Colour:** Darkroom surface; plain notes alternate Kodak cards (Darkroom text) and Darkroom-deep cards.
-- **Motion:** two rows drift sideways in opposite directions (36 / 30 px/s, slower than Shot On so lines are readable). Mouse hover and keyboard focus ease a row to a stop; drag/fling to browse; edges fade into the Darkroom. Reduced motion: rows stay still, drag still works.
+- **Type:** review lines in Kids Word (`font-marker`) so they read handwritten, like KLIK. @handles, buttons and UI in Sequel. This is the one place the marker font carries body text.
+- **Colour:** uniform. Every card, with or without media, has the same Halide (paper) body with Darkroom text, standing out on the Darkroom band like KLIK's white cards. Stars are Kodak with a Darkroom outline (plain Kodak vanishes on paper). The play button is a Kodak circle; the photo-count chip is a paper pill.
+- **Motion:** only a slight image zoom on hover (`motion-safe`). Shot On keeps the drift.
 
 ## 4. Layout
 
 ```
-──────────────────────── hairline (under the story reel) ─────────────
+──────────────── hairline (under the story reel) ────────────────
 [preview · dummy data]
 they said it, [not us.]
 real notes from people who carry one. we just pinned them up.
+(──────────────── got one? drop yours → ────────────────)   full-width bar
 
- ← ╭───────────╮ ╭──────────────╮ ╭───────────╮ ╭─────────────╮ ←   row 1 drifts left
-   │  photo    │ │ actually fits│ │ ▶ clip    │ │ photo       │
-   │ line…     │ │ in my jeans  │ │ line…     │ │ line…       │
-   │ @handle [Cherry Red]       │ │ @handle   │ │ @handle     │
-   ╰───────────╯ ╰──────────────╯ ╰───────────╯ ╰─────────────╯
- → ╭──────────────╮ ╭───────────╮ ╭──────────────╮                    row 2 drifts right
-   │ no screen was│ │ photo     │ │ took a day to│
-   ╰──────────────╯ ╰───────────╯ ╰──────────────╯
-
-                    ( got one? drop yours → )
+╭────────────╮ ╭────────────╮      phone 2 cols · tablet 3 · desktop (lg+) 4
+│ photo [▣+2]│ │ ▶ clip     │
+├────────────┤ │            │      photo card: photo (4:3 or 4:5, alternating),
+│ @handle [Cherry Red]      │      then @handle + finish sticker, then the line
+│ the line in│ ├────────────┤      in marker, never clamped
+│ marker     │ │ @handle …  │
+╰────────────╯ ╰────────────╯      card without media: same paper card,
+╭────────────╮                     @handle + sticker; Darkroom or Kodak
+│ kodak note │ ...
+                [ see more ]
 ```
 
-~1,140px tall at 1280×800, ~1,020px on phones. Rows are full-bleed like Shot On.
+Masonry is CSS columns (`columns-2 sm:columns-3 lg:columns-4`, items `break-inside-avoid`), so no JS and no hydration mismatch. Columns fill top to bottom, so keep the data mixed (photos, clip, notes) rather than grouped.
+
+"See more" (CSS-only hide): phones show 6 cards, tablets 9, desktop 12 (three per column).
 
 ## 5. Components
 
 ```
-components/brand/DriftRow.tsx   shared drift/drag/fling row (also powers Shot On)
 components/reviews/
-  ReviewWall.tsx        header, two DriftRows, CTA, lightbox + form state
-  ReviewCard.tsx        photo / clip / note card: line, @handle, finish sticker
+  ReviewWall.tsx        header, drop-yours bar, masonry <ul>, see more, lightbox + form state
+  ReviewCard.tsx        one paper card: optional photo/clip, @handle + finish sticker, stars, line (read more)
+  Stars.tsx             Stars (display, onDark for the lightbox) + StarInput (form radiogroup)
   MediaLightbox.tsx     Radix dialog: media left; line, @handle, finish, "get yours" right
-  WriteReviewDialog.tsx "drop yours" form (checkout field styles)
+  WriteReviewForm.tsx   "drop yours" form on its own page, /write-review (checkout field styles, public-use notice)
   media.ts              flattenMedia() for the lightbox
 lib/review-wall.ts      types, copy, DUMMY data
+components/brand/DriftRow.tsx   drift/drag row, only used by Shot On
 ```
 
-`DriftRow` only captures the pointer once a press moves > 6px, and swallows the click that ends a drag, so a tap on a photo opens it but a drag never does. The loop copy of each row is `inert` + `aria-hidden`.
+The media area of a card is one `<button>` ("Open photo from @handle"); the play circle and count chip are decorative.
 
 ### "drop yours" form
-say it however (5–280 chars, counter) · photos or a clip (≤5 files; photos ≤10 MB, one clip ≤50 MB, previews + remove) · which one's yours (finish chips) · your @ or name · email ("just so we know it's you. never shown.") · consent → "got it. thank you / you might end up up there." No star rating, headline or city.
+your stars (required, 1–5 star radiogroup) · say it however (5–600 chars, counter; lines over 140 chars are clamped on the wall with "read more") · photos or a clip (≤5 files; photos ≤10 MB, one clip ≤50 MB, previews + remove) · which one's yours (finish chips) · your @ or name · email ("just so we know it's you. never shown.") · consent → "got it. thank you / you might end up up there." No headline or city.
 
 ### Lightbox
 Opens from any photo/clip; arrows and ←/→ walk every photo and clip on the wall; clips autoplay muted with controls; counter pill top-left; Esc/backdrop closes.
@@ -78,7 +82,7 @@ Opens from any photo/clip; arrows and ←/→ walk every photo and clip on the w
   `NODE_ENV !== "production"` or `NEXT_PUBLIC_SHOW_DUMMY_REVIEWS=1`, and shows a
   visible "PREVIEW · DUMMY DATA" tag. Fake reviews on a live store are a consumer-law
   and brand-trust problem, and the story reel above literally promises "we didn't stage a single one".
-- No numbers on the wall at all: no stars, scores, counts or votes.
+- Stars per review only: no averages, totals, counts or votes anywhere on the wall.
 - The email is only used to check the person bought one (Phase 2). It is never shown.
 - Never use a real buyer's story screenshot as a fake reviewer's photo.
 
@@ -88,14 +92,14 @@ The UI already reads this shape (`WallReview` in `lib/review-wall.ts`), so going
 dynamic is a data-source swap, not a redesign.
 
 ```ts
-WallReview  { id, quote, handle, finish, media[] }
+WallReview  { id, quote, handle, rating (1–5), finish, media[] }
 ReviewMedia = { type:"photo", src, alt, w, h }
             | { type:"video", src, poster, alt, w, h }
 ```
 
 Phase 2 Supabase (matches how `stock_notifications` / `international_orders` were done):
 
-- `reviews` — the fields above + `status` (`pending|approved|rejected`), `email` (private, used to match an order), `order_id`, `created_at`. Nothing is rated or counted.
+- `reviews` — the fields above + `status` (`pending|approved|rejected`), `email` (private, used to match an order), `order_id`, `created_at`. `rating` (1–5) is shown on its own review only; never averaged or counted.
 - `review_media` — `review_id`, `kind`, `storage_path`, `poster_path`, `w`, `h`, `sort`.
 - Storage bucket `review-media` (public read, upload only via signed URL from our API).
 - `POST /api/reviews` (zod-validated, shared client/server schema like `lib/refund-validation.ts`; rate-limited; honeypot field), `POST /api/reviews/upload-url`.
@@ -110,7 +114,7 @@ Phase 2 Supabase (matches how `stock_notifications` / `international_orders` wer
 
 ## 9. Phases
 
-1. ✅ **UI + dummy data**: §3–5 working with fake reviews (v3: no stats, drifting rows); form has no backend.
+1. ✅ **UI + dummy data**: §3–5 working with fake reviews (v5: masonry, uniform paper cards, per-review stars); form has no backend.
 2. **Backend** — tables, bucket, API, moderation, swap dummy data for Supabase, delete the dummy-data flag.
 3. **Growth** — post-delivery "drop yours" email (link prefilled with order email), reshare the best ones to Instagram.
 

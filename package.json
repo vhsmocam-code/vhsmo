@@ -13,7 +13,10 @@
     "test:early-access": "node --experimental-strip-types --no-warnings --test tests/early-access.test.mjs"
   },
   "dependencies": {
+    "@aws-sdk/client-s3": "^3.1184.0",
     "@aws-sdk/client-sesv2": "^3.1100.0",
+    "@aws-sdk/s3-presigned-post": "^3.1184.0",
+    "@aws-sdk/s3-request-presigner": "^3.1184.0",
     "@getbrevo/brevo": "^6.0.2",
     "@radix-ui/react-accordion": "^1.2.3",
     "@radix-ui/react-dialog": "^1.1.6",
