@@ -33,16 +33,18 @@ export type WallReview = {
 
 /**
  * Two switches, both build-time:
- *  - SHOW_REVIEW_WALL: whether the wall section renders at all. On in dev, on a
- *    preview deploy that sets NEXT_PUBLIC_SHOW_DUMMY_REVIEWS=1, and on
- *    production only once NEXT_PUBLIC_SHOW_REVIEW_WALL=1 is set (the go-live flag).
+ *  - SHOW_REVIEW_WALL: whether the wall section renders on the landing page at
+ *    all. OFF everywhere (dev, staging, production) until
+ *    NEXT_PUBLIC_SHOW_REVIEW_WALL=1 is set - that is the go-live flag.
  *  - SHOW_DUMMY_REVIEWS: whether the fake cards below may fill an empty wall.
- *    Dev and preview only - fake reviews must never reach customers.
+ *    Only when the wall is on AND it's dev or a preview deploy with
+ *    NEXT_PUBLIC_SHOW_DUMMY_REVIEWS=1 - fake reviews must never reach customers.
  * Real approved reviews (lib/approved-reviews.ts) show whenever the wall does.
+ * The review form (/write-review) and admin (/admin/reviews) work regardless.
  */
+export const SHOW_REVIEW_WALL = process.env.NEXT_PUBLIC_SHOW_REVIEW_WALL === "1";
 export const SHOW_DUMMY_REVIEWS =
-  process.env.NODE_ENV !== "production" || process.env.NEXT_PUBLIC_SHOW_DUMMY_REVIEWS === "1";
-export const SHOW_REVIEW_WALL = SHOW_DUMMY_REVIEWS || process.env.NEXT_PUBLIC_SHOW_REVIEW_WALL === "1";
+  SHOW_REVIEW_WALL && (process.env.NODE_ENV !== "production" || process.env.NEXT_PUBLIC_SHOW_DUMMY_REVIEWS === "1");
 
 export const reviewWallCopy = {
   headline: "they said it,",
