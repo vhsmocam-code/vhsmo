@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils";
 import { Stars } from "./Stars";
 
 /**
- * One review in the masonry columns. Every card is the same paper card: the
+ * One review in the masonry columns. Every card is the same white card: the
  * photo or clip on top when there is one, then the @ with the finish sticker,
  * the reviewer's stars, and their line in marker so it reads like a note.
  * Stars are per review only - never averaged or counted.
@@ -28,7 +28,7 @@ export function ReviewCard({
   const bigLine = !first && !isLongQuote(review.quote);
 
   return (
-    <figure className="overflow-hidden rounded-[1.25rem] bg-halide text-darkroom shadow-[0.4rem_0.8rem_1.8rem_rgba(0,0,0,0.35)]">
+    <figure className="overflow-hidden rounded-[1.25rem] bg-overexpose text-darkroom shadow-[0.35rem_0.7rem_1.6rem_rgba(6,46,102,0.35)]">
       {first && <MediaButton review={review} media={first} tall={tall} onOpen={() => onOpenMedia(0)} />}
 
       <figcaption className="p-3.5 sm:p-4">
@@ -95,7 +95,7 @@ function MediaButton({
         </span>
       )}
       {extra > 0 && (
-        <span className="absolute right-2 top-2 inline-flex items-center gap-1 rounded-full bg-halide/90 px-2 py-1 text-xs font-bold text-darkroom backdrop-blur-sm sm:right-3 sm:top-3">
+        <span className="absolute right-2 top-2 inline-flex items-center gap-1 rounded-full bg-overexpose/90 px-2 py-1 text-xs font-bold text-darkroom backdrop-blur-sm sm:right-3 sm:top-3">
           <svg aria-hidden viewBox="0 0 24 24" className="size-3.5" fill="none" stroke="currentColor" strokeWidth={2}>
             <rect x="7" y="7" width="13" height="13" rx="2" />
             <path d="M4 16V6a2 2 0 0 1 2-2h10" strokeLinecap="round" />

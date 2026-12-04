@@ -23,8 +23,8 @@ function collapsedClass(index: number) {
 }
 
 /**
- * The second half of the Reviews chapter, under the story reel on the same
- * Darkroom band. Masonry columns of uniform paper cards: the shot on top, then
+ * The second half of the Reviews chapter, under the story reel, on its own
+ * Blue Hour band. Masonry columns of uniform paper cards: the shot on top, then
  * the @, the reviewer's stars and their line in marker. Stars are per review
  * only - no averages, totals, dates, filters or counts.
  *
@@ -56,14 +56,12 @@ export function ReviewWall({ reviews }: { reviews: WallReview[] }) {
     <section
       id="review-wall"
       aria-label="What people said"
-      className="scroll-mt-20 bg-darkroom pb-[clamp(4.5rem,8vw,7.5rem)] text-halide"
+      className="scroll-mt-20 bg-bluehour py-[clamp(4.5rem,8vw,7.5rem)] text-overexpose"
     >
       <div className="shell">
-        <div className="hairline text-halide" />
-
-        <Reveal className="mt-14 lg:mt-16">
+        <Reveal>
           {REVIEW_DATA_IS_DUMMY && (
-            <p className="mb-5 inline-flex rounded-full bg-red-500/15 px-3 py-1 text-xs font-semibold text-red-300">
+            <p className="mb-5 inline-flex rounded-full bg-darkroom/25 px-3 py-1 text-xs font-semibold text-overexpose">
               Preview · dummy data · not live
             </p>
           )}
@@ -73,7 +71,7 @@ export function ReviewWall({ reviews }: { reviews: WallReview[] }) {
               {reviewWallCopy.highlight}
             </span>
           </h2>
-          <p className="measure mt-5 text-[clamp(1rem,1.5vw,1.15rem)] leading-relaxed text-halide/70">
+          <p className="measure mt-5 text-[clamp(1rem,1.5vw,1.15rem)] leading-relaxed text-overexpose/90">
             {reviewWallCopy.sub}
           </p>
         </Reveal>
@@ -81,7 +79,7 @@ export function ReviewWall({ reviews }: { reviews: WallReview[] }) {
         <button
           type="button"
           onClick={() => setWriting(true)}
-          className="mt-8 w-full rounded-full border-2 border-halide/25 px-6 py-3.5 text-sm font-bold tracking-tight text-overexpose transition-colors hover:border-kodak hover:bg-kodak hover:text-darkroom focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-kodak sm:text-base lg:mt-10"
+          className="mt-8 w-full rounded-full border-2 border-overexpose/45 px-6 py-3.5 text-sm font-bold tracking-tight text-overexpose transition-colors hover:border-kodak hover:bg-kodak hover:text-darkroom focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-kodak sm:text-base lg:mt-10"
         >
           {reviewWallCopy.cta} →
         </button>
@@ -99,7 +97,7 @@ export function ReviewWall({ reviews }: { reviews: WallReview[] }) {
             <button
               type="button"
               onClick={() => setExpanded(true)}
-              className="rounded-full border-2 border-halide/30 px-7 py-2.5 text-sm font-bold tracking-tight text-overexpose transition-colors hover:border-overexpose"
+              className="rounded-full border-2 border-overexpose/45 px-7 py-2.5 text-sm font-bold tracking-tight text-overexpose transition-colors hover:border-overexpose hover:bg-overexpose hover:text-bluehour"
             >
               see more
             </button>
