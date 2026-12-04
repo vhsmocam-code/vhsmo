@@ -3,13 +3,15 @@ import { createHmac, timingSafeEqual } from "node:crypto";
 /**
  * Gate for the staging-only review moderation page (/admin/reviews) and its API.
  *
- * The page and API answer 404 as if they didn't exist unless REVIEWS_ADMIN_ENABLED=1.
- * Set that on the STAGING deployment only - never on production. (Server-side env,
- * read at runtime, deliberately not NEXT_PUBLIC so it can't be baked into a build.)
+ * On staging the page is always on - nothing to set. This file exists only on the
+ * staging branch, so main has no admin page. The one hazard: if staging is ever
+ * merged into main as-is, production would get the page too. Before that, either
+ * drop these files or set REVIEWS_ADMIN_DISABLED=1 on the production host (the
+ * kill switch: the page and API then answer 404 as if they didn't exist).
  *
- * The password is hardcoded below for staging (this file lives on the staging
- * branch only). REVIEWS_ADMIN_PASSWORD, if set, overrides it. Anyone who can read
- * the repo can read this password - rotate it here if that ever matters.
+ * The password is hardcoded below for staging. REVIEWS_ADMIN_PASSWORD, if set,
+ * overrides it. Anyone who can read the repo can read this password - rotate it
+ * here if that ever matters.
  *
  * Login sets a signed, expiring, httpOnly cookie; nothing is stored server-side.
  * Changing the password invalidates every session.
@@ -20,7 +22,7 @@ const STAGING_ADMIN_PASSWORD = "vhsmo-Ni8gsZXQ6SxB5fSq";
 const adminPassword = () => process.env.REVIEWS_ADMIN_PASSWORD || STAGING_ADMIN_PASSWORD;
 const SESSION_SECONDS = 8 * 60 * 60;
 
-export const adminEnabled = () => process.env.REVIEWS_ADMIN_ENABLED === "1";
+export const adminEnabled = () => process.env.REVIEWS_ADMIN_DISABLED !== "1";
 
 const mac = (value: string) =>
   createHmac("sha256", adminPassword()).update(`reviews-admin:${value}`).digest("hex");

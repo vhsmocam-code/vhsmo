@@ -11,8 +11,8 @@ import { ReviewAdmin, type AdminReview } from "./ReviewAdmin";
 /**
  * /admin/reviews - STAGING ONLY. Moderate reviews submitted at /write-review:
  * see everything a reviewer sent, approve, take back to pending, or delete
- * (row + S3 files). 404 unless REVIEWS_ADMIN_ENABLED=1 (set on staging only),
- * and behind REVIEWS_ADMIN_PASSWORD. See lib/reviews-admin.ts.
+ * (row + S3 files). Always on in this branch, behind a password; REVIEWS_ADMIN_DISABLED=1
+ * turns it into a 404. See lib/reviews-admin.ts.
  */
 export const dynamic = "force-dynamic";
 
