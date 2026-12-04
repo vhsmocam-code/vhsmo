@@ -3,23 +3,22 @@ import { createHmac, timingSafeEqual } from "node:crypto";
 /**
  * Gate for the review moderation page (/admin/reviews) and its API.
  *
- * Always on, behind a password. Kill switch: set REVIEWS_ADMIN_DISABLED=1 on a
- * host and the page and API answer 404 as if they didn't exist.
- *
- * The password is hardcoded below. REVIEWS_ADMIN_PASSWORD, if set, overrides it
- * (set it on production to rotate without a code change). Anyone who can read the
- * repo can read the hardcoded one - change it here if that ever matters.
+ * The password comes only from the REVIEWS_ADMIN_PASSWORD env var (min 8 chars).
+ * If it isn't set - or REVIEWS_ADMIN_DISABLED=1 - the page and API answer 404 as
+ * if they didn't exist, so a missing variable can never leave the page open or
+ * accept an empty password. Nothing about the password lives in the repo.
  *
  * Login sets a signed, expiring, httpOnly cookie; nothing is stored server-side.
  * Changing the password invalidates every session.
  */
 
 export const ADMIN_COOKIE = "rv_admin";
-const ADMIN_PASSWORD = "vhsmo-Ni8gsZXQ6SxB5fSq";
-const adminPassword = () => process.env.REVIEWS_ADMIN_PASSWORD || ADMIN_PASSWORD;
+const MIN_PASSWORD_LENGTH = 8;
+const adminPassword = () => process.env.REVIEWS_ADMIN_PASSWORD ?? "";
 const SESSION_SECONDS = 8 * 60 * 60;
 
-export const adminEnabled = () => process.env.REVIEWS_ADMIN_DISABLED !== "1";
+export const adminEnabled = () =>
+  process.env.REVIEWS_ADMIN_DISABLED !== "1" && adminPassword().length >= MIN_PASSWORD_LENGTH;
 
 const mac = (value: string) =>
   createHmac("sha256", adminPassword()).update(`reviews-admin:${value}`).digest("hex");
@@ -31,6 +30,7 @@ function safeEqual(a: string, b: string) {
 }
 
 export function checkPassword(input: string): boolean {
+  if (!adminEnabled()) return false;
   // Compare digests so length differences don't leak through timing.
   return safeEqual(mac(`pw:${input}`), mac(`pw:${adminPassword()}`));
 }
