@@ -8,8 +8,7 @@ export interface ProductImage {
  * `products` table. Nothing about a buyable product is hardcoded here.
  *
  * The only thing that stays local is the artwork: the studio renders in
- * /public and the two hex values the swatch row and the 3D viewer need, keyed
- * by SKU. A row whose SKU has no entry here still sells - it just falls back
+ * /public and the hex the swatch row needs, keyed by SKU. A row whose SKU has no entry here still sells - it just falls back
  * to the default finish's photos.
  */
 export interface VariantAssets {
@@ -18,28 +17,6 @@ export interface VariantAssets {
   slug: string;
   /** Hex shown in the swatch row on the purchase panel. */
   swatch: string;
-  /**
-   * The shell colour the 3D viewer paints onto the body material.
-   *
-   * These are not eyeballed to match `swatch` - each one is the literal
-   * baseColorFactor of the body material in that colourway's export
-   * (vhsmo.glb, blackVhsmo.glb, newredVhsmo.glb), converted from linear to sRGB
-   * hex. Those three files are byte-identical apart from that single value:
-   * same geometry buffers, same other nine materials, same node tree. So the
-   * viewer loads one model and re-tints it rather than shipping 783 KB per
-   * finish and re-downloading on every swatch click - the pixels come out the
-   * same either way. Re-read the factor from the GLB if a colourway is
-   * re-exported; only if an export ever changes something *other* than this
-   * material does a per-colour model file start to earn its weight.
-   */
-  body: string;
-  /**
-   * Multiplier on the 3D viewer's lighting rig for this finish. The rig is
-   * balanced for the pale pink body; a dark saturated shell shows the same
-   * white environment sheen far more visibly and reads over-lit, so such a
-   * finish can run the lights at a fraction. Omit for 1 (the studio default).
-   */
-  lightScale?: number;
   images: ProductImage[];
 }
 
@@ -59,17 +36,32 @@ export interface ProductVariant {
   /** URL segment of this finish's product page. */
   slug: string;
   swatch: string;
-  body: string;
-  lightScale: number;
   images: ProductImage[];
 }
 
 /** Local artwork per SKU. Order here is the order the swatches render in. */
 export const variantAssets: Record<string, VariantAssets> = {
+  "VHSMO-CHR": {
+    slug: "vhsmo-cherry-red",
+    swatch: "#c02b25",
+    images: [
+      {
+        src: "/buyproduct/redFront.webp",
+        alt: "VHSMO Camera in Cherry Red, front view",
+      },
+      {
+        src: "/buyproduct/redBack.webp",
+        alt: "VHSMO Camera in Cherry Red, back view",
+      },
+      {
+        src: "/buyproduct/redSide.webp",
+        alt: "VHSMO Camera in Cherry Red, three-quarter side view",
+      },
+    ],
+  },
   "VHSMO-BPK": {
     slug: "vhsmo-baby-pink",
     swatch: "#f2a8bd",
-    body: "#ffc9d2",
     images: [
       {
         src: "/buyproduct/pinkFront.webp",
@@ -88,7 +80,6 @@ export const variantAssets: Record<string, VariantAssets> = {
   "VHSMO-BLK": {
     slug: "vhsmo-cosmic-black",
     swatch: "#1c1a19",
-    body: "#222222",
     images: [
       {
         src: "/buyproduct/blackFront.webp",
@@ -104,31 +95,11 @@ export const variantAssets: Record<string, VariantAssets> = {
       },
     ],
   },
-  "VHSMO-CHR": {
-    slug: "vhsmo-cherry-red",
-    swatch: "#c02b25",
-    body: "#950606",
-    lightScale: 0.7,
-    images: [
-      {
-        src: "/buyproduct/redFront.webp",
-        alt: "VHSMO Camera in Cherry Red, front view",
-      },
-      {
-        src: "/buyproduct/redBack.webp",
-        alt: "VHSMO Camera in Cherry Red, back view",
-      },
-      {
-        src: "/buyproduct/redSide.webp",
-        alt: "VHSMO Camera in Cherry Red, three-quarter side view",
-      },
-    ],
-  },
 };
 
 /** The shot used wherever the product stands in for itself outside the
  *  gallery (open graph, the in-the-box grid, the fly-to-cart ghost). */
-export const DEFAULT_PRODUCT_IMAGE = variantAssets["VHSMO-BPK"]!.images[0]!;
+export const DEFAULT_PRODUCT_IMAGE = variantAssets["VHSMO-CHR"]!.images[0]!;
 
 /** Copy that belongs to the product but has no column in the table. */
 export const productCopy = {
@@ -294,74 +265,6 @@ export const howItWorks: {
     detail:
       "Open the VHSMO app and your photos land on your phone, ready to keep or share. Nothing goes through a cloud.",
     illustration: "app-connect",
-  },
-];
-
-/** A feature callout in the 3D inspect section. Selecting one glides the
- *  orbit camera to `view` (spherical angles around the model, radians). */
-export interface InspectFeature {
-  id: string;
-  title: string;
-  detail: string;
-  view: { azimuth: number; polar: number; radius: number };
-}
-
-export const inspectFeatures: InspectFeature[] = [
-  {
-    id: "lens",
-    title: "True 2000s optics",
-    detail:
-      "A real CCD-era lens and flash that slightly soft, overexposed digicam look straight off the sensor. No filters faking it.",
-    view: { azimuth: 0.15, polar: 1.25, radius: 5.6 },
-  },
-  {
-    id: "button",
-    title: "One button",
-    detail:
-      "Point, press, done. No menus, no modes, no settings to scroll  the camera decides so you can stay in the moment.",
-    view: { azimuth: 0.35, polar: 0.5, radius: 6.4 },
-  },
-  {
-    id: "transfer",
-    title: "Instant transfer",
-    detail:
-      "Every shot lands in the VHSMO app within seconds of pressing the shutter. Shoot the night, post the night.",
-    view: { azimuth: Math.PI - 0.35, polar: 1.2, radius: 6.2 },
-  },
-  {
-    id: "pocket",
-    title: "Palm-sized body",
-    detail:
-      "Small enough for a jeans pocket, light enough to forget it's there  until the moment you don't want to miss.",
-    view: { azimuth: Math.PI / 2, polar: 1.45, radius: 7 },
-  },
-];
-
-/** Product-specific FAQ shown under the 3D inspect section. */
-export const productFaq: { q: string; a: string }[] = [
-  {
-    q: "Is this a film camera? Do I need to buy film?",
-    a: "No film, ever. VHSMO is digital with a sensor and lens tuned to shoot like the pocket cameras of the 2000s - you get the look without developing costs or waiting weeks for scans.",
-  },
-  {
-    q: "How do my photos get to my phone?",
-    a: "The camera pairs with the VHSMO app over wireless. Every shot appears in the app within seconds of taking it - no cables, no card readers, no exporting.",
-  },
-  {
-    q: "How long does the battery last?",
-    a: "A full night out and then some - hundreds of shots on one charge. When it does run flat, it charges over USB-C with the same cable as your phone.",
-  },
-  {
-    q: "How many photos can it hold?",
-    a: "Thousands. And since everything syncs to your phone as you shoot, the camera's storage is a backup, not a limit.",
-  },
-  {
-    q: "Will it survive a night out?",
-    a: "It's built for exactly that - a solid, pocket-proof body that shrugs off bags, jackets and dance floors. Treat it like your keys, not like glassware.",
-  },
-  {
-    q: "When does it ship, and can I get my money back?",
-    a: "First batch ships in 2026. Reserving locks the early price and is fully refundable - nothing is charged until your camera actually ships.",
   },
 ];
 

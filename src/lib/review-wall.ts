@@ -32,15 +32,17 @@ export type WallReview = {
 };
 
 /**
- * STAGING ONLY: the wall always renders here, because staging exists to test
- * it. The data is still fake, so the "dummy data" tag stays on screen.
- *
- * Fake reviews must never reach customers. Before this branch is merged into
- * main, either wire real reviews (and drop both flags) or restore the gate:
- *   process.env.NODE_ENV !== "production" || process.env.NEXT_PUBLIC_SHOW_DUMMY_REVIEWS === "1"
+ * Two switches, both build-time:
+ *  - SHOW_REVIEW_WALL: whether the wall section renders at all. On in dev, on a
+ *    preview deploy that sets NEXT_PUBLIC_SHOW_DUMMY_REVIEWS=1, and on
+ *    production only once NEXT_PUBLIC_SHOW_REVIEW_WALL=1 is set (the go-live flag).
+ *  - SHOW_DUMMY_REVIEWS: whether the fake cards below may fill an empty wall.
+ *    Dev and preview only - fake reviews must never reach customers.
+ * Real approved reviews (lib/approved-reviews.ts) show whenever the wall does.
  */
-export const REVIEW_DATA_IS_DUMMY = true;
-export const SHOW_REVIEW_WALL = true;
+export const SHOW_DUMMY_REVIEWS =
+  process.env.NODE_ENV !== "production" || process.env.NEXT_PUBLIC_SHOW_DUMMY_REVIEWS === "1";
+export const SHOW_REVIEW_WALL = SHOW_DUMMY_REVIEWS || process.env.NEXT_PUBLIC_SHOW_REVIEW_WALL === "1";
 
 export const reviewWallCopy = {
   headline: "they said it,",

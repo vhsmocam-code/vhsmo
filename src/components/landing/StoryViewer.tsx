@@ -318,7 +318,7 @@ export function StoryViewer({ stories, index, onIndexChange, onClose }: StoryVie
                     onClick={onClose}
                     className="inline-flex shrink-0 items-center gap-2 rounded-full bg-kodak px-5 py-3 text-sm font-bold text-darkroom transition-shadow hover:shadow-[0_0_0_5px_rgba(253,241,0,0.25)] sm:text-base"
                   >
-                    Get yours{product ? ` — ${formatCurrency(product.price)}` : ""}
+                    Get yours{product ? ` - ${formatCurrency(product.price)}` : ""}
                   </Link>
                 </div>
               </div>

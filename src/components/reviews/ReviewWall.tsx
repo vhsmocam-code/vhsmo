@@ -1,13 +1,13 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import Link from "next/link";
 import { Reveal } from "@/components/brand/Reveal";
-import { REVIEW_DATA_IS_DUMMY, reviewWallCopy, type WallReview } from "@/lib/review-wall";
+import { reviewWallCopy, type WallReview } from "@/lib/review-wall";
 import { cn } from "@/lib/utils";
 import { flattenMedia } from "./media";
 import { MediaLightbox } from "./MediaLightbox";
 import { ReviewCard } from "./ReviewCard";
-import { WriteReviewDialog } from "./WriteReviewDialog";
 
 /**
  * Before "see more": three cards per column - 6 on phones (2 cols), 9 on
@@ -31,9 +31,8 @@ function collapsedClass(index: number) {
  * Takes `reviews` as a prop so Phase 2 (Supabase) only changes what the page
  * passes in.
  */
-export function ReviewWall({ reviews }: { reviews: WallReview[] }) {
+export function ReviewWall({ reviews, isDummy = false }: { reviews: WallReview[]; isDummy?: boolean }) {
   const [lightbox, setLightbox] = useState<number | null>(null);
-  const [writing, setWriting] = useState(false);
   const [expanded, setExpanded] = useState(false);
 
   const media = useMemo(() => flattenMedia(reviews), [reviews]);
@@ -60,7 +59,7 @@ export function ReviewWall({ reviews }: { reviews: WallReview[] }) {
     >
       <div className="shell">
         <Reveal>
-          {REVIEW_DATA_IS_DUMMY && (
+          {isDummy && (
             <p className="mb-5 inline-flex rounded-full bg-darkroom/25 px-3 py-1 text-xs font-semibold text-overexpose">
               Preview · dummy data · not live
             </p>
@@ -76,13 +75,12 @@ export function ReviewWall({ reviews }: { reviews: WallReview[] }) {
           </p>
         </Reveal>
 
-        <button
-          type="button"
-          onClick={() => setWriting(true)}
-          className="mt-8 w-full rounded-full border-2 border-overexpose/45 px-6 py-3.5 text-sm font-bold tracking-tight text-overexpose transition-colors hover:border-kodak hover:bg-kodak hover:text-darkroom focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-kodak sm:text-base lg:mt-10"
+        <Link
+          href="/write-review"
+          className="mt-8 block w-full rounded-full border-2 border-overexpose/45 px-6 py-3.5 text-center text-sm font-bold tracking-tight text-overexpose transition-colors hover:border-kodak hover:bg-kodak hover:text-darkroom focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-kodak sm:text-base lg:mt-10"
         >
           {reviewWallCopy.cta} →
-        </button>
+        </Link>
 
         <ul className="mt-6 columns-2 gap-3 sm:columns-3 sm:gap-4 lg:mt-8 lg:columns-4 lg:gap-5">
           {cards.map(({ review, tall }, i) => (
@@ -106,7 +104,6 @@ export function ReviewWall({ reviews }: { reviews: WallReview[] }) {
       </div>
 
       <MediaLightbox items={media} index={lightbox} onIndexChange={setLightbox} onClose={() => setLightbox(null)} />
-      <WriteReviewDialog open={writing} onOpenChange={setWriting} />
     </section>
   );
 }

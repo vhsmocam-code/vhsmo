@@ -62,7 +62,7 @@ components/reviews/
   ReviewCard.tsx        one paper card: optional photo/clip, @handle + finish sticker, stars, line (read more)
   Stars.tsx             Stars (display, onDark for the lightbox) + StarInput (form radiogroup)
   MediaLightbox.tsx     Radix dialog: media left; line, @handle, finish, "get yours" right
-  WriteReviewDialog.tsx "drop yours" form (checkout field styles)
+  WriteReviewForm.tsx   "drop yours" form on its own page, /write-review (checkout field styles, public-use notice)
   media.ts              flattenMedia() for the lightbox
 lib/review-wall.ts      types, copy, DUMMY data
 components/brand/DriftRow.tsx   drift/drag row, only used by Shot On

@@ -18,7 +18,11 @@ import { productCopy } from "@/lib/products";
 import { SITE_URL } from "@/lib/site";
 import { SHOP_HREF } from "@/lib/landing";
 import { ReviewWall } from "@/components/reviews/ReviewWall";
-import { reviewWallData, SHOW_REVIEW_WALL } from "@/lib/review-wall";
+import { reviewWallData, SHOW_DUMMY_REVIEWS, SHOW_REVIEW_WALL } from "@/lib/review-wall";
+import { getApprovedReviews } from "@/lib/approved-reviews";
+
+/** Re-read approved reviews at most every 5 minutes. */
+export const revalidate = 300;
 
 
 
@@ -46,6 +50,12 @@ export default async function HomePage() {
       },
     }),
   };
+
+  // The wall is hidden in production until NEXT_PUBLIC_SHOW_REVIEW_WALL=1 (see
+  // lib/review-wall.ts). When it shows, real approved reviews win; with none,
+  // dev / preview deploys fall back to dummy cards and production shows nothing.
+  const approved = SHOW_REVIEW_WALL ? await getApprovedReviews() : [];
+  const wall = approved.length ? approved : SHOW_DUMMY_REVIEWS ? reviewWallData : null;
 
   return (
     <>
@@ -92,9 +102,8 @@ export default async function HomePage() {
       </div>
       <Reviews />
 
-      {/* Review wall - DUMMY data, dev / preview deploys only. See
-          docs/review-wall-ui-plan.md before wiring real reviews. */}
-      {SHOW_REVIEW_WALL && <ReviewWall reviews={reviewWallData} />}
+      {/* Review wall: approved rows from Supabase (see lib/approved-reviews.ts). */}
+      {wall && <ReviewWall reviews={wall} isDummy={!approved.length} />}
 
       <LandingFaq />
       <FinalCta />

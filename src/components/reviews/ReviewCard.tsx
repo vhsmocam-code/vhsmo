@@ -78,6 +78,8 @@ function MediaButton({
     >
       <Image
         src={media.type === "video" ? media.poster : media.src}
+        // Uploaded media comes from our own signed-redirect route, not the optimizer.
+        unoptimized={(media.type === "video" ? media.poster : media.src).startsWith("/api/")}
         alt={media.alt}
         fill
         draggable={false}
