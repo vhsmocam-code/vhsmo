@@ -16,7 +16,7 @@ create table if not exists review_submissions (
                check (status in ('pending', 'approved', 'rejected')),
 
   rating       smallint not null check (rating between 1 and 5),
-  quote        text not null check (char_length(quote) between 5 and 600),
+  quote        text not null check (char_length(quote) between 5 and 800),
   finish       text not null check (finish in ('Baby Pink', 'Cosmic Black', 'Cherry Red')),
   handle       text not null,                          -- shown on the wall, no leading @
   email        text not null,                          -- private, for verification only

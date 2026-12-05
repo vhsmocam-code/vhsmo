@@ -17,7 +17,7 @@ export const REVIEW_LIMITS = {
   imageMb: 10,
   videoMb: 50,
   quoteMin: 5,
-  quoteMax: 600,
+  quoteMax: 800,
   handleMax: 40,
 } as const;
 
