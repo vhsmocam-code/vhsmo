@@ -8,7 +8,6 @@ import { FinalCta } from "@/components/landing/FinalCta";
 import { Gallery } from "@/components/product/Gallery";
 import { ColorProvider } from "@/lib/color-context";
 import { PurchasePanel } from "@/components/product/PurchasePanel";
-import { ProductFeatures } from "@/components/product/ProductFeatures";
 import { ProductAccordion } from "@/components/product/ProductAccordion";
 import AnalyticsTracker from "@/components/layout/AnalyticsTracker";
 import { CouponPopup } from "@/components/promo/CouponPopup";
@@ -65,7 +64,6 @@ export default async function HomePage() {
             <ProductAccordion />
           </div>
         </section>
-        <ProductFeatures />
       </div>
       {/* Review wall: approved rows from Supabase (see lib/approved-reviews.ts). */}
       {wall && <ReviewWall reviews={wall} isDummy={!approved.length} />}
