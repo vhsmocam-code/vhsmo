@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Stars } from "@/components/reviews/Stars";
 import { cn } from "@/lib/utils";
 
@@ -139,6 +140,8 @@ export function ReviewAdmin({ reviews }: { reviews: AdminReview[] }) {
       <ul className="mt-6 space-y-5">
         {shown.map((r) => {
           const busy = busyId === r.id;
+          // The wall card leads with the first photo that isn't hidden.
+          const leadIndex = r.media.findIndex((m) => !m.hidden);
           return (
             <li key={r.id} className={cn("rounded-[1.5rem] bg-halide p-5 text-darkroom sm:p-6", busy && "opacity-60")}>
               <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
@@ -178,6 +181,31 @@ export function ReviewAdmin({ reviews }: { reviews: AdminReview[] }) {
                             Hidden
                           </span>
                         )}
+                      </div>
+                      <div className="flex items-center gap-1" role="group" aria-label={`Order of photo ${i + 1}`}>
+                        <button
+                          type="button"
+                          disabled={busy || i === 0}
+                          onClick={() => call(r.id, "PATCH", { mediaIndex: i, move: "left" })}
+                          aria-label="Move earlier"
+                          title="Move earlier"
+                          className="grid size-7 place-items-center rounded-full border-2 border-darkroom/25 transition-colors hover:border-darkroom disabled:opacity-30 disabled:hover:border-darkroom/25"
+                        >
+                          <ChevronLeft aria-hidden className="size-4" />
+                        </button>
+                        <span className="min-w-[4.5rem] text-center text-xs font-bold text-darkroom/70">
+                          {i === leadIndex ? "Lead photo" : `Position ${i + 1}`}
+                        </span>
+                        <button
+                          type="button"
+                          disabled={busy || i === r.media.length - 1}
+                          onClick={() => call(r.id, "PATCH", { mediaIndex: i, move: "right" })}
+                          aria-label="Move later"
+                          title="Move later"
+                          className="grid size-7 place-items-center rounded-full border-2 border-darkroom/25 transition-colors hover:border-darkroom disabled:opacity-30 disabled:hover:border-darkroom/25"
+                        >
+                          <ChevronRight aria-hidden className="size-4" />
+                        </button>
                       </div>
                       <button
                         type="button"

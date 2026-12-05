@@ -8,6 +8,7 @@ import type { StoredMedia } from "@/lib/review-submission";
  * Review moderation API.
  *   PATCH  { id, status: "approved" | "pending" }   approve / take back
  *   PATCH  { id, mediaIndex, hidden }                hide / show one photo (kept in the row + S3)
+ *   PATCH  { id, mediaIndex, move: "left"|"right" }  reorder; position 1 is the wall card's lead photo
  *   DELETE { id }                                  remove the row AND its S3 files
  * Both answer 404 unless the admin flag is on, and 401 without a valid session.
  */
@@ -34,7 +35,9 @@ export async function PATCH(req: NextRequest) {
   // Hide / show one photo or video. The file stays in S3 and the row; it just isn't shown publicly.
   if (body && "mediaIndex" in body) {
     const index = body.mediaIndex;
-    if (!UUID_RE.test(id) || !Number.isInteger(index) || index < 0 || typeof body.hidden !== "boolean") {
+    const move = body.move;
+    const isMove = move === "left" || move === "right";
+    if (!UUID_RE.test(id) || !Number.isInteger(index) || index < 0 || (!isMove && typeof body.hidden !== "boolean")) {
       return fail("Invalid request.");
     }
     const { data: row, error: readError } = await supabase.from("review_submissions").select("media").eq("id", id).maybeSingle();
@@ -44,8 +47,16 @@ export async function PATCH(req: NextRequest) {
     const media = [...((row.media ?? []) as StoredMedia[])];
     const item = media[index];
     if (!item) return fail("That photo doesn't exist.", 404);
-    const { hidden: _old, ...rest } = item;
-    media[index] = body.hidden ? { ...rest, hidden: true } : rest;
+
+    if (isMove) {
+      // Swap with its neighbour. The first item is the wall card's lead photo.
+      const to = move === "left" ? index - 1 : index + 1;
+      if (to < 0 || to >= media.length) return fail("Can't move it further.");
+      [media[index], media[to]] = [media[to]!, media[index]!];
+    } else {
+      const { hidden: _old, ...rest } = item;
+      media[index] = body.hidden ? { ...rest, hidden: true } : rest;
+    }
 
     const { error } = await supabase.from("review_submissions").update({ media }).eq("id", id);
     if (error) return fail("Couldn't update the photo.", 500);
