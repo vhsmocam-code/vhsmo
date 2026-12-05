@@ -3,7 +3,6 @@ import { Story } from "@/components/landing/Story";
 import { Showcase } from "@/components/landing/Showcase";
 import { InstantTransfer } from "@/components/landing/InstantTransfer";
 import { ShotOn } from "@/components/landing/ShotOn";
-import { Reviews } from "@/components/landing/Reviews";
 import { LandingFaq } from "@/components/landing/Faq";
 import { FinalCta } from "@/components/landing/FinalCta";
 import { Gallery } from "@/components/product/Gallery";
@@ -68,8 +67,6 @@ export default async function HomePage() {
         </section>
         <ProductFeatures />
       </div>
-      <Reviews />
-
       {/* Review wall: approved rows from Supabase (see lib/approved-reviews.ts). */}
       {wall && <ReviewWall reviews={wall} isDummy={!approved.length} />}
 

@@ -47,8 +47,8 @@ export const SHOW_DUMMY_REVIEWS =
   SHOW_REVIEW_WALL && (process.env.NODE_ENV !== "production" || process.env.NEXT_PUBLIC_SHOW_DUMMY_REVIEWS === "1");
 
 export const reviewWallCopy = {
-  headline: "they said it,",
-  highlight: "not us.",
+  headline: "customer",
+  highlight: "reviews.",
   sub: "real notes from people who carry one. we just pinned them up.",
   cta: "got one? drop yours",
 };
