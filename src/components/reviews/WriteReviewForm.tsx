@@ -399,7 +399,7 @@ export function WriteReviewForm() {
         <div className="grid gap-4 sm:grid-cols-2">
           <div data-invalid={!!errors.handle}>
             <label htmlFor="rv-handle" className={card(errors.handle)}>
-              <span className={fieldLabel}>Name or Instagram handle</span>
+              <span className={fieldLabel}>Instagram handle</span>
               <input
                 id="rv-handle"
                 value={handle}
@@ -443,7 +443,7 @@ export function WriteReviewForm() {
       <div className="rounded-2xl bg-darkroom p-5 text-halide sm:p-6" data-invalid={!!errors.consent}>
         <p className="text-sm font-bold uppercase tracking-[0.12em] text-kodak">How we may use your review</p>
         <p className="mt-3 text-sm leading-relaxed text-halide/80">
-          If selected, your review, your name or Instagram handle, and any {MEDIA_WORD} you upload may be published
+          If selected, your review, your Instagram handle, and any {MEDIA_WORD} you upload may be published
           publicly on:
         </p>
         <ul className="mt-3 flex flex-wrap gap-2">

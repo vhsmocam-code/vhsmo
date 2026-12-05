@@ -51,6 +51,7 @@ export default async function Page() {
           type: m.type,
           w: m.w,
           h: m.h,
+          hidden: Boolean(m.hidden),
           url: await signedReadUrl(m.key).catch(() => ""),
           posterUrl: m.posterKey ? await signedReadUrl(m.posterKey).catch(() => "") : undefined,
         })),

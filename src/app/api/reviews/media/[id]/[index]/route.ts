@@ -27,7 +27,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
     .maybeSingle();
 
   const item = (data?.media as StoredMedia[] | undefined)?.[i];
-  if (!item) return new NextResponse("Not found", { status: 404 });
+  if (!item || item.hidden) return new NextResponse("Not found", { status: 404 });
 
   const wantsPoster = new URL(req.url).searchParams.get("poster") === "1";
   const key = wantsPoster ? item.posterKey : item.key;

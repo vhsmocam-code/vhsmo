@@ -7,7 +7,8 @@ import type { StoredMedia } from "@/lib/review-submission";
 /**
  * Review moderation API.
  *   PATCH  { id, status: "approved" | "pending" }   approve / take back
- *   DELETE { id }                                    remove the row AND its S3 files
+ *   PATCH  { id, mediaIndex, hidden }                hide / show one photo (kept in the row + S3)
+ *   DELETE { id }                                  remove the row AND its S3 files
  * Both answer 404 unless the admin flag is on, and 401 without a valid session.
  */
 
@@ -29,6 +30,28 @@ export async function PATCH(req: NextRequest) {
 
   const body = await req.json().catch(() => null);
   const id = typeof body?.id === "string" ? body.id : "";
+
+  // Hide / show one photo or video. The file stays in S3 and the row; it just isn't shown publicly.
+  if (body && "mediaIndex" in body) {
+    const index = body.mediaIndex;
+    if (!UUID_RE.test(id) || !Number.isInteger(index) || index < 0 || typeof body.hidden !== "boolean") {
+      return fail("Invalid request.");
+    }
+    const { data: row, error: readError } = await supabase.from("review_submissions").select("media").eq("id", id).maybeSingle();
+    if (readError) return fail("Couldn't read the review.", 500);
+    if (!row) return fail("Review not found.", 404);
+
+    const media = [...((row.media ?? []) as StoredMedia[])];
+    const item = media[index];
+    if (!item) return fail("That photo doesn't exist.", 404);
+    const { hidden: _old, ...rest } = item;
+    media[index] = body.hidden ? { ...rest, hidden: true } : rest;
+
+    const { error } = await supabase.from("review_submissions").update({ media }).eq("id", id);
+    if (error) return fail("Couldn't update the photo.", 500);
+    return NextResponse.json({ success: true });
+  }
+
   const status = body?.status;
   if (!UUID_RE.test(id) || (status !== "approved" && status !== "pending")) return fail("Invalid request.");
 

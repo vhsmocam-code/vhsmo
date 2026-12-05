@@ -17,7 +17,7 @@ export type AdminReview = {
   consentAt: string;
   consentText: string;
   userAgent: string;
-  media: { type: "photo" | "video"; url: string; posterUrl?: string; w: number; h: number }[];
+  media: { type: "photo" | "video"; url: string; posterUrl?: string; w: number; h: number; hidden: boolean }[];
 };
 
 type Tab = "pending" | "approved" | "all";
@@ -156,22 +156,54 @@ export function ReviewAdmin({ reviews }: { reviews: AdminReview[] }) {
               {r.media.length > 0 && (
                 <ul className="mt-4 flex flex-wrap gap-3">
                   {r.media.map((m, i) => (
-                    <li key={i}>
-                      {m.type === "video" ? (
-                        <video
-                          src={m.url}
-                          poster={m.posterUrl}
-                          controls
-                          preload="metadata"
-                          playsInline
-                          className="h-56 rounded-xl bg-black"
-                        />
-                      ) : (
-                        <a href={m.url} target="_blank" rel="noreferrer" title="Open full size">
-                          {/* eslint-disable-next-line @next/next/no-img-element */}
-                          <img src={m.url} alt={`Photo ${i + 1} from @${r.handle}`} className="h-56 w-auto rounded-xl bg-black object-cover" />
-                        </a>
-                      )}
+                    <li key={i} className="flex flex-col items-start gap-2">
+                      <div className={cn("relative", m.hidden && "opacity-40")}>
+                        {m.type === "video" ? (
+                          <video
+                            src={m.url}
+                            poster={m.posterUrl}
+                            controls
+                            preload="metadata"
+                            playsInline
+                            className="h-56 rounded-xl bg-black"
+                          />
+                        ) : (
+                          <a href={m.url} target="_blank" rel="noreferrer" title="Open full size">
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                            <img src={m.url} alt={`Photo ${i + 1} from @${r.handle}`} className="h-56 w-auto rounded-xl bg-black object-cover" />
+                          </a>
+                        )}
+                        {m.hidden && (
+                          <span className="pointer-events-none absolute left-2 top-2 rounded-full bg-darkroom px-2.5 py-0.5 text-xs font-bold uppercase tracking-wide text-halide">
+                            Hidden
+                          </span>
+                        )}
+                      </div>
+                      <button
+                        type="button"
+                        role="switch"
+                        aria-checked={!m.hidden}
+                        disabled={busy}
+                        onClick={() => call(r.id, "PATCH", { mediaIndex: i, hidden: !m.hidden })}
+                        title="Off = removed from the wall (still kept in the database and S3)"
+                        className="group inline-flex items-center gap-2 text-xs font-bold disabled:opacity-60"
+                      >
+                        <span
+                          aria-hidden
+                          className={cn(
+                            "relative h-5 w-9 shrink-0 rounded-full transition-colors",
+                            m.hidden ? "bg-darkroom/25" : "bg-emerald-600",
+                          )}
+                        >
+                          <span
+                            className={cn(
+                              "absolute left-0.5 top-0.5 size-4 rounded-full bg-white shadow transition-transform",
+                              !m.hidden && "translate-x-4",
+                            )}
+                          />
+                        </span>
+                        {m.hidden ? "Hidden" : "On wall"}
+                      </button>
                     </li>
                   ))}
                 </ul>
