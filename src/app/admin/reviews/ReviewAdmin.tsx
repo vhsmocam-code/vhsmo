@@ -4,6 +4,8 @@ import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Stars } from "@/components/reviews/Stars";
+import { prepareImage, uploadToSlot } from "@/lib/review-media";
+import { REVIEW_LIMITS } from "@/lib/review-submission";
 import { cn } from "@/lib/utils";
 
 export type AdminReview = {
@@ -21,6 +23,9 @@ export type AdminReview = {
   media: { type: "photo" | "video"; url: string; posterUrl?: string; w: number; h: number; hidden: boolean }[];
 };
 
+/** Matches ADMIN_MAX_MEDIA in the API; more than the public form allows. */
+const ADMIN_MAX_PHOTOS = 10;
+
 type Tab = "pending" | "approved" | "all";
 
 const when = new Intl.DateTimeFormat("en-IN", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Kolkata" });
@@ -37,6 +42,8 @@ export function ReviewAdmin({ reviews }: { reviews: AdminReview[] }) {
   const [tab, setTab] = useState<Tab>("pending");
   const [busyId, setBusyId] = useState<string | null>(null);
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const [editing, setEditing] = useState<{ id: string; handle: string; email: string } | null>(null);
+  const [progress, setProgress] = useState("");
 
   const counts = useMemo(
     () => ({
@@ -48,7 +55,7 @@ export function ReviewAdmin({ reviews }: { reviews: AdminReview[] }) {
   );
   const shown = reviews.filter((r) => tab === "all" || r.status === tab);
 
-  async function call(id: string, method: "PATCH" | "DELETE", body: object) {
+  async function call(id: string, method: "PATCH" | "DELETE", body: object): Promise<boolean> {
     setBusyId(id);
     setErrors((e) => ({ ...e, [id]: "" }));
     try {
@@ -60,13 +67,69 @@ export function ReviewAdmin({ reviews }: { reviews: AdminReview[] }) {
       const out = await res.json().catch(() => null);
       if (res.status === 401) {
         router.refresh(); // session expired -> login form
-        return;
+        return false;
       }
       if (!res.ok || !out?.success) throw new Error(out?.message || "Something went wrong.");
       router.refresh();
+      return true;
     } catch (err) {
       setErrors((e) => ({ ...e, [id]: err instanceof Error ? err.message : "Something went wrong." }));
+      return false;
     } finally {
+      setBusyId(null);
+    }
+  }
+
+  async function saveEdit() {
+    if (!editing) return;
+    if (await call(editing.id, "PATCH", { edit: { handle: editing.handle, email: editing.email } })) setEditing(null);
+  }
+
+  /** Shrink in the browser (drops EXIF), upload straight to S3, then attach to the review. */
+  async function addPhotos(r: AdminReview, files: File[]) {
+    if (!files.length) return;
+    if (r.media.length + files.length > ADMIN_MAX_PHOTOS) {
+      setErrors((e) => ({ ...e, [r.id]: `A review can hold up to ${ADMIN_MAX_PHOTOS} photos (it has ${r.media.length}).` }));
+      return;
+    }
+    setBusyId(r.id);
+    setErrors((e) => ({ ...e, [r.id]: "" }));
+    try {
+      setProgress("Preparing photos…");
+      const prepared = await Promise.all(files.map((f) => prepareImage(f)));
+      const slotsRes = await fetch("/api/admin/reviews/upload-urls", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id: r.id, count: prepared.length }),
+      });
+      if (slotsRes.status === 401) {
+        router.refresh();
+        return;
+      }
+      const slots = await slotsRes.json().catch(() => null);
+      if (!slotsRes.ok || !slots?.success) throw new Error(slots?.message || "Couldn't prepare the upload.");
+
+      for (let i = 0; i < prepared.length; i++) {
+        setProgress(`Uploading ${i + 1} of ${prepared.length}…`);
+        await uploadToSlot(slots.uploads[i], prepared[i]!.blob);
+      }
+
+      setProgress("Saving…");
+      const res = await fetch("/api/admin/reviews", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          id: r.id,
+          addMedia: prepared.map((p, i) => ({ key: slots.uploads[i].key, w: p.w, h: p.h })),
+        }),
+      });
+      const out = await res.json().catch(() => null);
+      if (!res.ok || !out?.success) throw new Error(out?.message || "Couldn't attach the photos.");
+      router.refresh();
+    } catch (err) {
+      setErrors((e) => ({ ...e, [r.id]: err instanceof Error ? err.message : "Couldn't add the photos." }));
+    } finally {
+      setProgress("");
       setBusyId(null);
     }
   }
@@ -155,6 +218,52 @@ export function ReviewAdmin({ reviews }: { reviews: AdminReview[] }) {
               </div>
 
               <p className="mt-4 whitespace-pre-wrap break-words text-[0.95rem] leading-relaxed">{r.quote}</p>
+
+              {editing?.id === r.id && (
+                <form
+                  className="mt-4 grid gap-3 rounded-xl bg-darkroom/5 p-4 sm:grid-cols-2"
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    void saveEdit();
+                  }}
+                >
+                  <label className="text-xs font-semibold text-darkroom/70">
+                    Instagram handle
+                    <input
+                      value={editing.handle}
+                      onChange={(e) => setEditing({ ...editing, handle: e.target.value })}
+                      maxLength={REVIEW_LIMITS.handleMax + 1}
+                      placeholder="@yourhandle"
+                      className="mt-1 w-full rounded-lg border-2 border-darkroom/20 bg-white px-3 py-2 text-sm font-normal text-darkroom outline-none focus:border-darkroom"
+                    />
+                  </label>
+                  <label className="text-xs font-semibold text-darkroom/70">
+                    Email
+                    <input
+                      type="email"
+                      value={editing.email}
+                      onChange={(e) => setEditing({ ...editing, email: e.target.value })}
+                      className="mt-1 w-full rounded-lg border-2 border-darkroom/20 bg-white px-3 py-2 text-sm font-normal text-darkroom outline-none focus:border-darkroom"
+                    />
+                  </label>
+                  <div className="flex gap-2 sm:col-span-2">
+                    <button
+                      type="submit"
+                      disabled={busy}
+                      className="rounded-full bg-kodak px-5 py-2 text-sm font-bold shadow-[0_0.2rem_0_rgba(31,26,24,0.9)] transition-transform active:translate-y-[0.1rem]"
+                    >
+                      Save
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setEditing(null)}
+                      className="rounded-full border-2 border-darkroom/25 px-5 py-2 text-sm font-bold transition-colors hover:border-darkroom"
+                    >
+                      Cancel
+                    </button>
+                  </div>
+                </form>
+              )}
 
               {r.media.length > 0 && (
                 <ul className="mt-4 flex flex-wrap gap-3">
@@ -288,12 +397,40 @@ export function ReviewAdmin({ reviews }: { reviews: AdminReview[] }) {
                 <button
                   type="button"
                   disabled={busy}
+                  onClick={() => setEditing({ id: r.id, handle: r.handle, email: r.email })}
+                  className="rounded-full border-2 border-darkroom/25 px-5 py-2 text-sm font-bold transition-colors hover:border-darkroom"
+                >
+                  Edit handle / email
+                </button>
+                <label
+                  className={cn(
+                    "cursor-pointer rounded-full border-2 border-darkroom/25 px-5 py-2 text-sm font-bold transition-colors hover:border-darkroom",
+                    (busy || r.media.length >= ADMIN_MAX_PHOTOS) && "pointer-events-none opacity-50",
+                  )}
+                >
+                  Add photos
+                  <input
+                    type="file"
+                    accept="image/*"
+                    multiple
+                    className="sr-only"
+                    disabled={busy || r.media.length >= ADMIN_MAX_PHOTOS}
+                    onChange={(e) => {
+                      const files = Array.from(e.target.files ?? []);
+                      e.target.value = "";
+                      void addPhotos(r, files);
+                    }}
+                  />
+                </label>
+                <button
+                  type="button"
+                  disabled={busy}
                   onClick={() => remove(r)}
                   className="rounded-full border-2 border-red-700/40 px-5 py-2 text-sm font-bold text-red-800 transition-colors hover:bg-red-700 hover:text-white"
                 >
                   Delete
                 </button>
-                {busy && <span className="text-sm text-darkroom/60">Working…</span>}
+                {busy && <span className="text-sm text-darkroom/60">{progress || "Working…"}</span>}
               </div>
               {errors[r.id] && <p className="mt-3 rounded-lg bg-red-100 px-3 py-2 text-sm font-medium text-red-800">{errors[r.id]}</p>}
             </li>
