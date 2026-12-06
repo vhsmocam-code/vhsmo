@@ -1,5 +1,6 @@
 "use client";
 
+import { useSyncExternalStore } from "react";
 import Image from "next/image";
 import * as Dialog from "@radix-ui/react-dialog";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
@@ -10,10 +11,33 @@ import { cn } from "@/lib/utils";
 import type { MediaItem } from "./media";
 import { Stars } from "./Stars";
 
+const DESKTOP_QUERY = "(min-width: 1024px)";
+
+function subscribeDesktop(cb: () => void) {
+  const mq = window.matchMedia(DESKTOP_QUERY);
+  mq.addEventListener("change", cb);
+  return () => mq.removeEventListener("change", cb);
+}
+
+/** True from Tailwind's `lg` up. The dialog only mounts after a click, so the
+ *  server snapshot is never what the user sees. */
+function useIsDesktop() {
+  return useSyncExternalStore(
+    subscribeDesktop,
+    () => window.matchMedia(DESKTOP_QUERY).matches,
+    () => false,
+  );
+}
+
+const arrowBtn =
+  "absolute top-1/2 grid size-11 -translate-y-1/2 place-items-center rounded-full bg-darkroom-deep/70 text-overexpose backdrop-blur-sm transition-colors hover:bg-kodak hover:text-darkroom";
+
 /**
- * Full-screen viewer for review media. Media on the left (or top on phones),
- * the review it came from on the right so the photo never loses its story.
- * Arrow buttons and ←/→ move through every photo and clip on the wall.
+ * Viewer for review media. Phones: full-screen, media on top, review below,
+ * arrows step through every photo and clip on the wall. Desktop: a compact
+ * centred card - the photo at (at most) its natural size, a thumbnail strip
+ * for that review's other photos, and the review text beside it - so small
+ * phone photos are never blown up to fill the screen.
  */
 export function MediaLightbox({
   items,
@@ -26,91 +50,172 @@ export function MediaLightbox({
   onIndexChange: (i: number) => void;
   onClose: () => void;
 }) {
+  const isDesktop = useIsDesktop();
   const open = index !== null && items[index] !== undefined;
   const item = open ? items[index] : undefined;
+
+  // Phones: step through the whole wall.
   const go = (dir: 1 | -1) => {
     if (index === null) return;
     onIndexChange((index + dir + items.length) % items.length);
   };
 
+  // Desktop: step through the photos of the review that is open.
+  const reviewMedia = item?.review.media ?? [];
+  const goToMedia = (n: number) => {
+    if (!item) return;
+    const target = items.findIndex((i) => i.review.id === item.review.id && i.mediaIndex === n);
+    if (target >= 0) onIndexChange(target);
+  };
+  const stepMedia = (dir: 1 | -1) => {
+    if (!item || reviewMedia.length < 2) return;
+    goToMedia((item.mediaIndex + dir + reviewMedia.length) % reviewMedia.length);
+  };
+  const step = (dir: 1 | -1) => (isDesktop ? stepMedia(dir) : go(dir));
+
+  const media = item?.media;
+  const showThumbs = isDesktop && reviewMedia.length > 1;
+
   return (
     <Dialog.Root open={open} onOpenChange={(o) => !o && onClose()}>
       <Dialog.Portal>
-        <Dialog.Overlay className="wall-fade fixed inset-0 z-[90] bg-darkroom-deep/95" />
+        <Dialog.Overlay className="wall-fade fixed inset-0 z-[90] bg-darkroom-deep/95 lg:bg-black/75" />
         <Dialog.Content
           onKeyDown={(e) => {
-            if (e.key === "ArrowRight") go(1);
-            if (e.key === "ArrowLeft") go(-1);
+            if (e.key === "ArrowRight") step(1);
+            if (e.key === "ArrowLeft") step(-1);
           }}
           aria-describedby={undefined}
-          className="wall-rise fixed inset-0 z-[91] flex flex-col overflow-y-auto bg-darkroom-deep outline-none lg:grid lg:grid-cols-[1fr_26rem] lg:overflow-hidden"
+          className={cn(
+            "wall-rise fixed z-[91] bg-darkroom-deep outline-none",
+            isDesktop
+              ? // inset-0 + m-auto centres a fixed-size box without a transform,
+                // which the wall-rise animation would otherwise fight.
+                "inset-0 m-auto grid h-[min(44rem,88vh)] w-[min(66rem,92vw)] grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] overflow-hidden rounded-2xl border border-halide/10 shadow-2xl"
+              : "inset-0 flex flex-col overflow-y-auto",
+          )}
         >
-          {item && (
+          {item && media && (
             <>
               <Dialog.Title className="sr-only">
-                {item.media.type === "video" ? "Clip" : "Photo"} from @{item.review.handle}
+                {media.type === "video" ? "Clip" : "Photo"} from @{item.review.handle}
               </Dialog.Title>
 
-              <div className="relative h-[58dvh] shrink-0 bg-black lg:h-auto">
-                {item.media.type === "video" ? (
-                  <video
-                    key={item.media.src}
-                    src={item.media.src}
-                    poster={item.media.poster}
-                    controls
-                    autoPlay
-                    muted
-                    loop
-                    playsInline
-                    className="absolute inset-0 h-full w-full object-contain"
-                  />
-                ) : (
-                  <Image
-                    key={item.media.src}
-                    src={item.media.src}
-                    unoptimized={item.media.src.startsWith("/api/")}
-                    alt={item.media.alt}
-                    fill
-                    sizes="(min-width: 1024px) 70vw, 100vw"
-                    className="object-contain"
-                    priority
-                  />
-                )}
+              {/* Media pane */}
+              <div className={cn("flex min-h-0 flex-col bg-black", isDesktop ? "h-full" : "h-[58dvh] shrink-0")}>
+                <div className="relative flex min-h-0 flex-1 items-center justify-center">
+                  {media.type === "video" ? (
+                    <video
+                      key={media.src}
+                      src={media.src}
+                      poster={media.poster}
+                      controls
+                      autoPlay
+                      muted
+                      loop
+                      playsInline
+                      className="absolute inset-0 h-full w-full object-contain"
+                    />
+                  ) : isDesktop ? (
+                    <Image
+                      key={media.src}
+                      src={media.src}
+                      unoptimized={media.src.startsWith("/api/")}
+                      alt={media.alt}
+                      width={media.w || 1200}
+                      height={media.h || 1600}
+                      sizes="(min-width: 1024px) 45vw, 100vw"
+                      // Natural size, shrunk to fit: never stretched past its pixels.
+                      className="h-auto max-h-full w-auto max-w-full object-contain"
+                      priority
+                    />
+                  ) : (
+                    <Image
+                      key={media.src}
+                      src={media.src}
+                      unoptimized={media.src.startsWith("/api/")}
+                      alt={media.alt}
+                      fill
+                      sizes="100vw"
+                      className="object-contain"
+                      priority
+                    />
+                  )}
 
-                {items.length > 1 && (
-                  <>
-                    <button
-                      type="button"
-                      onClick={() => go(-1)}
-                      aria-label="Previous"
-                      className="absolute left-3 top-1/2 grid size-11 -translate-y-1/2 place-items-center rounded-full bg-darkroom-deep/70 text-overexpose backdrop-blur-sm transition-colors hover:bg-kodak hover:text-darkroom"
-                    >
-                      <ChevronLeft className="size-6" />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => go(1)}
-                      aria-label="Next"
-                      className="absolute right-3 top-1/2 grid size-11 -translate-y-1/2 place-items-center rounded-full bg-darkroom-deep/70 text-overexpose backdrop-blur-sm transition-colors hover:bg-kodak hover:text-darkroom"
-                    >
-                      <ChevronRight className="size-6" />
-                    </button>
-                  </>
-                )}
+                  {(isDesktop ? reviewMedia.length > 1 : items.length > 1) && (
+                    <>
+                      <button
+                        type="button"
+                        onClick={() => step(-1)}
+                        aria-label="Previous"
+                        className={cn(arrowBtn, "left-3")}
+                      >
+                        <ChevronLeft className="size-6" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => step(1)}
+                        aria-label="Next"
+                        className={cn(arrowBtn, "right-3")}
+                      >
+                        <ChevronRight className="size-6" />
+                      </button>
+                    </>
+                  )}
 
-                <p className="absolute left-3 top-3 rounded-full bg-darkroom-deep/70 px-3 py-1 text-xs font-semibold tabular-nums text-overexpose backdrop-blur-sm">
-                  {(index ?? 0) + 1} / {items.length}
-                </p>
+                  {!isDesktop && (
+                    <p className="absolute left-3 top-3 rounded-full bg-darkroom-deep/70 px-3 py-1 text-xs font-semibold tabular-nums text-overexpose backdrop-blur-sm">
+                      {(index ?? 0) + 1} / {items.length}
+                    </p>
+                  )}
+                </div>
+
+                {showThumbs && (
+                  <div className="flex shrink-0 justify-center gap-2 px-4 pb-4 pt-3">
+                    {reviewMedia.map((m, n) => (
+                      <button
+                        key={m.src}
+                        type="button"
+                        onClick={() => goToMedia(n)}
+                        aria-label={`Show ${m.type === "video" ? "clip" : "photo"} ${n + 1} of ${reviewMedia.length}`}
+                        aria-current={n === item.mediaIndex}
+                        className={cn(
+                          "relative size-14 overflow-hidden rounded-lg bg-darkroom transition-all",
+                          n === item.mediaIndex
+                            ? "ring-2 ring-kodak"
+                            : "opacity-60 ring-1 ring-halide/20 hover:opacity-100",
+                        )}
+                      >
+                        <Image
+                          src={m.type === "video" ? m.poster : m.src}
+                          unoptimized
+                          alt=""
+                          fill
+                          sizes="56px"
+                          className="object-cover"
+                        />
+                      </button>
+                    ))}
+                  </div>
+                )}
               </div>
 
-              <aside className="relative flex flex-col justify-center border-t border-halide/10 bg-darkroom p-6 text-halide sm:p-8 lg:overflow-y-auto lg:border-l lg:border-t-0">
+              {/* Review */}
+              <aside
+                className={cn(
+                  "relative flex flex-col bg-darkroom p-6 text-halide sm:p-8",
+                  isDesktop ? "min-h-0 overflow-y-auto border-l border-halide/10 pt-16" : "justify-center border-t border-halide/10",
+                )}
+              >
                 <Stars rating={item.review.rating} onDark className="mb-4" starClassName="size-5" />
                 <blockquote
                   className={cn(
                     "whitespace-pre-line tracking-tight text-overexpose",
                     isLongQuote(item.review.quote)
                       ? "text-[1.1rem] font-semibold leading-relaxed sm:text-[1.25rem]"
-                      : "text-[clamp(1.6rem,3vw,2.2rem)] font-bold leading-[1.15]",
+                      : isDesktop
+                        ? "text-[clamp(1.5rem,2.2vw,1.9rem)] font-bold leading-[1.15]"
+                        : "text-[clamp(1.6rem,3vw,2.2rem)] font-bold leading-[1.15]",
                   )}
                 >
                   {item.review.quote}
@@ -125,7 +230,10 @@ export function MediaLightbox({
                 <a
                   href={RESERVE_HREF}
                   onClick={onClose}
-                  className="mt-10 flex w-full items-center justify-center gap-2 rounded-full bg-kodak px-8 py-4 text-base font-bold tracking-tight text-darkroom transition-all duration-300 hover:shadow-[0_0_0_5px_rgba(253,241,0,0.25)] active:scale-[0.98]"
+                  className={cn(
+                    "flex w-full items-center justify-center gap-2 rounded-full bg-kodak px-8 py-4 text-base font-bold tracking-tight text-darkroom transition-all duration-300 hover:shadow-[0_0_0_5px_rgba(253,241,0,0.25)] active:scale-[0.98]",
+                    isDesktop ? "mt-8" : "mt-10",
+                  )}
                 >
                   get yours →
                 </a>

@@ -47,9 +47,9 @@ export const SHOW_DUMMY_REVIEWS =
   SHOW_REVIEW_WALL && (process.env.NODE_ENV !== "production" || process.env.NEXT_PUBLIC_SHOW_DUMMY_REVIEWS === "1");
 
 export const reviewWallCopy = {
-  headline: "customer",
-  highlight: "reviews.",
-  sub: "real notes from people who carry one. we just pinned them up.",
+  headline: "Customer",
+  highlight: "Reviews",
+  sub: "Real reviews from people who made VHSMO a part of their lives.",
   cta: "got one? drop yours",
 };
 
