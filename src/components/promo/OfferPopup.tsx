@@ -157,7 +157,7 @@ export function OfferPopup() {
               <div className="relative flex items-center justify-between bg-kodak px-5 py-3">
                 <span className="font-marker inline-flex items-center gap-1.5 text-sm uppercase tracking-wide text-darkroom">
                   <TicketPercent className="size-[1.15rem]" strokeWidth={2.25} />
-                  Limited offer
+                  Limited-time price
                 </span>
                 <button
                   type="button"
@@ -176,14 +176,14 @@ export function OfferPopup() {
                   <span className="text-darkroom/70">OFF</span>
                 </p>
                 <p className="mt-1 text-sm text-darkroom/65">
-                  already taken off - no code needed
+                  Already applied to every finish. No code, no catch.
                 </p>
 
                 {/* The price - a torn ticket stub */}
                 <div className="mt-4 flex items-center justify-between gap-3 rounded-xl border-2 border-dashed border-darkroom/35 px-4 py-3">
                   <div className="flex flex-col">
                     <span className="text-xs uppercase tracking-[0.18em] text-darkroom/50 sm:text-[0.65rem]">
-                      Sale price
+                      Your price
                     </span>
                     <span className="display text-3xl leading-tight text-darkroom">
                       {formatCurrency(SALE_PRICE_INR)}
@@ -191,7 +191,7 @@ export function OfferPopup() {
                   </div>
                   <div className="flex flex-col items-end">
                     <span className="text-xs uppercase tracking-[0.18em] text-darkroom/50 sm:text-[0.65rem]">
-                      Was
+                      Usually
                     </span>
                     <span className="text-xl tabular-nums text-darkroom/45 line-through">
                       {formatCurrency(REGULAR_PRICE_INR)}
@@ -203,7 +203,7 @@ export function OfferPopup() {
                 <div className="mt-4">
                   <p className="mb-2 flex items-center justify-center gap-1.5 text-center text-[0.7rem] uppercase tracking-[0.18em] text-darkroom/50">
                     <Clock className="size-3.5" strokeWidth={2.25} />
-                    Back to {formatCurrency(REGULAR_PRICE_INR)} in
+                    Price returns to {formatCurrency(REGULAR_PRICE_INR)} in
                   </p>
                   <div className="flex items-stretch justify-center gap-1.5">
                     <TimeCell value={time.days} label="days" />
@@ -221,7 +221,7 @@ export function OfferPopup() {
                   onClick={collapse}
                   className="mt-5 flex w-full items-center justify-center rounded-full bg-darkroom px-5 py-3 text-sm font-semibold text-halide transition-colors hover:bg-darkroom-deep"
                 >
-                  Shop now at {formatCurrency(SALE_PRICE_INR)}
+                  Get yours for {formatCurrency(SALE_PRICE_INR)}
                 </a>
               </div>
             </motion.div>
