@@ -175,9 +175,6 @@ export function OfferPopup() {
                   {formatCurrency(SALE_DISCOUNT_INR)}{" "}
                   <span className="text-darkroom/70">OFF</span>
                 </p>
-                <p className="mt-1 text-sm text-darkroom/65">
-                  Already applied to every finish. No code, no catch.
-                </p>
 
                 {/* The price - a torn ticket stub */}
                 <div className="mt-4 flex items-center justify-between gap-3 rounded-xl border-2 border-dashed border-darkroom/35 px-4 py-3">
