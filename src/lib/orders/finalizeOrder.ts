@@ -2,7 +2,6 @@ import { revalidateTag } from "next/cache";
 import { after } from "next/server";
 import { supabase } from "@/lib/supabase";
 import { emailAssetBase, sendEmail } from "@/lib/email";
-import { redeemCoupon } from "@/lib/coupons/redeemCoupon";
 import { DELIVERY_NOTE, DISPATCH_ETA } from "@/lib/shipping";
 import { enqueueEasyEcomOrder, processOrder } from "@/lib/easyecom";
 import { ORDERS_TABLE } from "@/lib/orders/table";
@@ -244,17 +243,5 @@ async function runConfirmedOrderSideEffects(
       `Confirmation email failed for order ${razorpayOrderId}:`,
       mailError,
     );
-  }
-
-  // 7. Bump the coupon's used_count (never in createOrder). This runs last -
-  //    payment already succeeded and the confirmation email is out - so a
-  //    limit-reached / lookup problem is logged but must not fail the order.
-  if (order.coupon_code) {
-    const result = await redeemCoupon(order.coupon_code);
-    if (!result.redeemed) {
-      console.error(
-        `Coupon ${order.coupon_code} used_count not incremented for order ${razorpayOrderId}: ${result.reason}`,
-      );
-    }
   }
 }

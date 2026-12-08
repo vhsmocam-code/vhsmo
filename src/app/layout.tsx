@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { SALE_PRICE_INR } from "@/lib/sale";
 import { Inter_Tight } from "next/font/google";
 import localFont from "next/font/local";
 import "./globals.css";
@@ -99,7 +100,7 @@ const productJsonLd = {
     availability: "https://schema.org/InStock",
     url: `${SITE_URL}/product`,
     priceCurrency: "INR",
-    price: "6999",
+    price: String(SALE_PRICE_INR),
   },
 };
 

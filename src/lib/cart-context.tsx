@@ -35,7 +35,8 @@ type CartAction =
 // v1 ("aperture-cart-v1") predates the Supabase products table - its lines
 // carried made-up ids and colours ("vhsmo-camera" / "Blush") that polluted
 // real orders. Bumping the key abandons those carts rather than migrating.
-const STORAGE_KEY = "vhsmo-cart-v2";
+// v3: prices dropped by ₹1,000 (sale) - old carts held the 6,999 price.
+const STORAGE_KEY = "vhsmo-cart-v3";
 const TAX_RATE = 0.0; // Placeholder - calculated at real checkout
 const FREE_SHIPPING = true;
 

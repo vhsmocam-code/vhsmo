@@ -1,4 +1,5 @@
 import { supabase } from "@/lib/supabase";
+import { applySalePrice } from "@/lib/sale";
 
 /** The authoritative, backend-owned price for a single product. */
 export interface ProductPrice {
@@ -43,7 +44,7 @@ export async function loadProductPrices(
         id: row.id as string,
         name: (row.name ?? "").trim(),
         variant: row.color ?? "",
-        price: row.selling_price as number,
+        price: applySalePrice(row.selling_price as number),
         stock: row.stock ?? null,
       },
     ]),

@@ -28,7 +28,7 @@ export function PaymentMethodSelect({ value, onChange, cod, codTotal, disabled }
           onSelect={() => onChange("prepaid")}
           icon={<CreditCard className="size-4" />}
           title="Pay online"
-          subtitle="UPI, cards, net banking · coupons apply"
+          subtitle="UPI, cards, net banking"
         />
         <Option
           checked={value === "cod"}

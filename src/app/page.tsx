@@ -10,7 +10,7 @@ import { ColorProvider } from "@/lib/color-context";
 import { PurchasePanel } from "@/components/product/PurchasePanel";
 import { ProductAccordion } from "@/components/product/ProductAccordion";
 import AnalyticsTracker from "@/components/layout/AnalyticsTracker";
-import { CouponPopup } from "@/components/promo/CouponPopup";
+import { OfferPopup } from "@/components/promo/OfferPopup";
 import { ReviewWall } from "@/components/reviews/ReviewWall";
 import { reviewWallData, SHOW_DUMMY_REVIEWS, SHOW_REVIEW_WALL } from "@/lib/review-wall";
 import { getApprovedReviews } from "@/lib/approved-reviews";
@@ -72,7 +72,7 @@ export default async function HomePage() {
       <FinalCta />
 
       {/* Promo popup + side tab — landing page only */}
-      <CouponPopup />
+      <OfferPopup />
     </>
   );
 }

@@ -2,34 +2,27 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { Check, Clock, Copy, TicketPercent, X } from "lucide-react";
+import { Clock, TicketPercent, X } from "lucide-react";
 import { formatCurrency } from "@/lib/utils";
+import {
+  REGULAR_PRICE_INR,
+  SALE_DISCOUNT_INR,
+  SALE_PRICE_INR,
+} from "@/lib/sale";
 
 /**
- * A promo popup. It opens centered on first load (a dim-backdrop modal), and
+ * The sale popup. It opens centered on first load (a dim-backdrop modal), and
  * closing slides it off toward the right edge, leaving a slim ribbon tab behind
- * — click the tab and it re-opens centered. Paper + darkroom + kodak only, so
+ * - click the tab and it re-opens centered. Paper + darkroom + kodak only, so
  * it reads as part of the scrapbook brand rather than a generic marketing
- * modal. Collapsed state is remembered per browser, so it never nags. The
- * countdown is an evergreen 48-hour loop: it restarts the moment it reaches
+ * modal. Collapsed state is remembered per browser, so it never nags.
+ *
+ * There is no code to copy: the discount is already in the price (lib/sale.ts).
+ * The countdown is an evergreen 48-hour loop: it restarts the moment it reaches
  * zero, so the popup never goes away.
  */
 
-// Display copy only - the coupons table is what the server actually enforces
-// (value, minimum order, expiry), so keep this in step with the C9R3L6 row
-// (sql/2026-12-coupon-c9r3l6-evergreen.sql), which is valid on the server for
-// a year.
-const COUPON = {
-  code: "C9R3L6",
-  type: "fixed" as "fixed" | "percent",
-  value: 1000,
-  /** 0 = no minimum; the line under the amount is then generic. */
-  minimumOrder: 0,
-  /** Shows the live "Ends in" countdown (otherwise "Till the stock lasts"). */
-  showCountdown: true,
-};
-
-// The "Ends in" countdown is display only. It counts down to the end of the
+// The "back to regular price" countdown is display only. It counts down to the end of the
 // current 48-hour window and then rolls straight into the next one. Windows are
 // laid end to end from a fixed anchor (explicit offset), so every visitor sees
 // the same moment whatever their timezone, with nothing stored or fetched.
@@ -45,7 +38,7 @@ function nextWindowEnd(now: number): number {
 
 // Persisted across sessions so the modal auto-opens only on the very first
 // visit. After that it stays collapsed as the tab until the user re-opens it.
-const SEEN_KEY = "vhsmo-coupon-C9R3L6-seen";
+const SEEN_KEY = "vhsmo-offer-sale-seen";
 const REVEAL_DELAY = 2000; // ms before it opens on first visit
 
 type TimeLeft = {
@@ -66,11 +59,10 @@ function getTimeLeft(): TimeLeft {
   };
 }
 
-export function CouponPopup() {
+export function OfferPopup() {
   const reduceMotion = useReducedMotion();
 
   const [open, setOpen] = useState(false);
-  const [copied, setCopied] = useState(false);
   const [time, setTime] = useState<TimeLeft>(() => getTimeLeft());
 
   // Auto-open only on the very first visit, after a short beat — unless this
@@ -124,19 +116,6 @@ export function CouponPopup() {
     return () => window.removeEventListener("keydown", onKey);
   }, [open, collapse]);
 
-  const copy = useCallback(async () => {
-    try {
-      await navigator.clipboard.writeText(COUPON.code);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
-    } catch {
-      /* clipboard blocked - the code is still on screen to type manually */
-    }
-  }, []);
-
-  const valueLabel =
-    COUPON.type === "fixed" ? formatCurrency(COUPON.value) : `${COUPON.value}%`;
-
   return (
     <>
       {/* Centered modal — how the offer opens on load and every time it's
@@ -146,7 +125,7 @@ export function CouponPopup() {
           <div
             role="dialog"
             aria-modal="true"
-            aria-label="Discount coupon offer"
+            aria-label="Limited sale offer"
             className="fixed inset-0 z-[91] flex items-center justify-center px-4"
           >
             {/* Dim backdrop — click anywhere to hide */}
@@ -193,49 +172,38 @@ export function CouponPopup() {
               <div className="px-5 pb-5 pt-4">
                 {/* Value */}
                 <p className="display text-[clamp(2.2rem,7vw,2.8rem)] leading-[0.95] text-darkroom">
-                  {valueLabel} <span className="text-darkroom/70">OFF</span>
+                  {formatCurrency(SALE_DISCOUNT_INR)}{" "}
+                  <span className="text-darkroom/70">OFF</span>
                 </p>
                 <p className="mt-1 text-sm text-darkroom/65">
-                  {COUPON.minimumOrder > 0
-                    ? `on orders over ${formatCurrency(COUPON.minimumOrder)}`
-                    : "on your order"}
+                  already taken off - no code needed
                 </p>
 
-                {/* Code - a torn ticket stub */}
-                <div className="mt-4 flex items-stretch overflow-hidden rounded-xl border-2 border-dashed border-darkroom/35">
-                  <div className="flex flex-1 flex-col justify-center px-4 py-2.5">
+                {/* The price - a torn ticket stub */}
+                <div className="mt-4 flex items-center justify-between gap-3 rounded-xl border-2 border-dashed border-darkroom/35 px-4 py-3">
+                  <div className="flex flex-col">
                     <span className="text-xs uppercase tracking-[0.18em] text-darkroom/50 sm:text-[0.65rem]">
-                      Use code
+                      Sale price
                     </span>
-                    <span className=" text-xl leading-tight tracking-wide text-darkroom">
-                      {COUPON.code}
+                    <span className="display text-3xl leading-tight text-darkroom">
+                      {formatCurrency(SALE_PRICE_INR)}
                     </span>
                   </div>
-                  <button
-                    type="button"
-                    onClick={copy}
-                    aria-label={copied ? "Code copied" : "Copy code"}
-                    className="flex items-center gap-1.5 bg-darkroom px-4 text-sm font-semibold text-halide transition-colors hover:bg-darkroom-deep"
-                  >
-                    {copied ? (
-                      <>
-                        <Check className="size-4" /> Copied
-                      </>
-                    ) : (
-                      <>
-                        <Copy className="size-4" /> Copy
-                      </>
-                    )}
-                  </button>
+                  <div className="flex flex-col items-end">
+                    <span className="text-xs uppercase tracking-[0.18em] text-darkroom/50 sm:text-[0.65rem]">
+                      Was
+                    </span>
+                    <span className="text-xl tabular-nums text-darkroom/45 line-through">
+                      {formatCurrency(REGULAR_PRICE_INR)}
+                    </span>
+                  </div>
                 </div>
 
                 {/* Countdown */}
-                {
-COUPON.showCountdown ? (
-               <div className="mt-4">
+                <div className="mt-4">
                   <p className="mb-2 flex items-center justify-center gap-1.5 text-center text-[0.7rem] uppercase tracking-[0.18em] text-darkroom/50">
                     <Clock className="size-3.5" strokeWidth={2.25} />
-                    Ends in
+                    Back to {formatCurrency(REGULAR_PRICE_INR)} in
                   </p>
                   <div className="flex items-stretch justify-center gap-1.5">
                     <TimeCell value={time.days} label="days" />
@@ -246,14 +214,15 @@ COUPON.showCountdown ? (
                     <Colon />
                     <TimeCell value={time.seconds} label="sec" />
                   </div>
-                </div>) :( <div className="mt-4">
-                  <p className="mb-2 flex items-center justify-center gap-1.5 text-center text-[0.7rem] uppercase tracking-[0.18em] text-darkroom/50">
-                    <Clock className="size-3.5" strokeWidth={2.25} />
-                   Till the stock lasts
-                  </p>
-</div>)
+                </div>
 
-                }
+                <a
+                  href="#reserve"
+                  onClick={collapse}
+                  className="mt-5 flex w-full items-center justify-center rounded-full bg-darkroom px-5 py-3 text-sm font-semibold text-halide transition-colors hover:bg-darkroom-deep"
+                >
+                  Shop now at {formatCurrency(SALE_PRICE_INR)}
+                </a>
               </div>
             </motion.div>
           </div>
@@ -267,7 +236,7 @@ COUPON.showCountdown ? (
           <motion.button
             type="button"
             onClick={expand}
-            aria-label="Open discount offer"
+            aria-label="Open sale offer"
             initial={reduceMotion ? { opacity: 0 } : { x: "110%" }}
             animate={reduceMotion ? { opacity: 1 } : { x: 0 }}
             exit={reduceMotion ? { opacity: 0 } : { x: "110%" }}
@@ -281,7 +250,7 @@ COUPON.showCountdown ? (
             </span>
             <TicketPercent className="size-5" strokeWidth={2.25} />
             <span className="font-marker text-[0.7rem] uppercase tracking-[0.18em] [writing-mode:vertical-rl] rotate-180">
-              {valueLabel} off
+              {formatCurrency(SALE_DISCOUNT_INR)} off
             </span>
           </motion.button>
         )}
