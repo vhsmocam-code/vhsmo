@@ -24,8 +24,7 @@ const LABEL_CLASS =
 
 /**
  * The form behind /track-order. One box takes an order ID (`order_XXXX`,
- * `VHSMO-XXXX` or the bare suffix) or the phone number on the order, and asks
- * /api/track-order for the order(s). The API attaches live tracking scraped
+ * `VHSMO-XXXX` or the bare suffix) and asks /api/track-order for the order. The API attaches live tracking scraped
  * from WareIQ, which renders right here below the box - customers never leave
  * the site.
  */
@@ -123,7 +122,7 @@ export function TrackOrderForm() {
         noValidate
       >
         <label className="flex flex-col gap-1.5">
-          <span className={LABEL_CLASS}>Order ID or phone number</span>
+          <span className={LABEL_CLASS}>Order ID</span>
           <input
             type="text"
             name="query"
@@ -137,7 +136,7 @@ export function TrackOrderForm() {
             }}
             disabled={searching}
             required
-            placeholder="order_XXXX or 98765 43210"
+            placeholder="order_XXXX"
             autoComplete="off"
             autoCapitalize="none"
             spellCheck={false}
@@ -157,8 +156,7 @@ export function TrackOrderForm() {
             </p>
           ) : (
             <span id="track-hint" className="text-xs text-darkroom/45">
-              Your order ID is in your order confirmation email. Or use the
-              phone number you checked out with.
+              Your order ID is in your order confirmation email.
             </span>
           )}
         </label>

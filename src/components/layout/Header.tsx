@@ -19,6 +19,7 @@ const navLinks = [
   { label: "Shot on VHSMO", href: "/#photos" },
   { label: "Reviews", href: "/#review-wall" },
   { label: "FAQ", href: "/#faq" },
+  { label: "Track order", href: "/track-order" },
 ];
 
 export function Header() {
