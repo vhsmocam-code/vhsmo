@@ -15,7 +15,8 @@ export const TRACKING_BASE_URL = "https://wareiq.wiq.app/tracking/";
 /** Max characters accepted in the single search box. */
 export const QUERY_MAX = 64;
 
-const SUFFIX_RE = /^[A-Za-z0-9]{6,30}$/;
+// WareIQ re-creates edited orders as `VHSMO-XXXX-C` / `-R`, so hyphens are allowed.
+const SUFFIX_RE = /^[A-Za-z0-9][A-Za-z0-9-]{5,40}$/;
 
 /**
  * `order_XXXX`, `VHSMO-XXXX` (any case, `-` or `_`), or the bare `XXXX` →

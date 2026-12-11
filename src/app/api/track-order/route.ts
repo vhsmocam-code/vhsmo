@@ -173,10 +173,13 @@ export async function POST(req: Request) {
       );
     }
 
+    // WareIQ re-creates an edited order as `VHSMO-XXXX-C` (or `-R`); the order
+    // itself is still `order_XXXX` in final_orders.
+    const base = query.value.replace(/-[CR]$/, "");
     const { data, error } = await supabase
       .from("final_orders")
       .select(ORDER_COLUMNS)
-      .eq("razorpay_order_id", toRazorpayOrderId(query.value))
+      .eq("razorpay_order_id", toRazorpayOrderId(base))
       .limit(1)
       .returns<OrderRow[]>();
     if (error) throw error;
@@ -191,13 +194,21 @@ export async function POST(req: Request) {
 
     // An order ID with no final_orders row may still have a shipment (orders
     // created outside the site), so always check tracking for it.
-    const ids = [query.value];
-    const tracking = await fetchTracking(ids);
+    // The ID as typed wins; for a bare ID, prefer its live `-C` re-creation
+    // (the base row is then the cancelled original).
+    const tracking = await fetchTracking([...new Set([query.value, base, `${base}-C`])]);
+    const live = tracking.get(`${base}-C`);
+    const id =
+      tracking.has(query.value) && (query.value !== base || !live?.awb)
+        ? query.value
+        : live
+          ? `${base}-C`
+          : query.value;
 
     const shipments = await attachLive(
-      ids
-        .filter((id) => byId.has(id) || tracking.has(id))
-        .map((id) => buildShipment(id, byId.get(id), tracking.get(id))),
+      byId.has(base) || tracking.has(id)
+        ? [buildShipment(id, byId.get(base), tracking.get(id))]
+        : [],
     );
 
     if (shipments.length === 0) {
