@@ -29,6 +29,9 @@ function useIsDesktop() {
   );
 }
 
+/** How many items either side of the open one a phone fetches ahead. */
+const PRELOAD_AHEAD = 4;
+
 const arrowBtn =
   "absolute top-1/2 grid size-11 -translate-y-1/2 place-items-center rounded-full bg-darkroom-deep/70 text-overexpose backdrop-blur-sm transition-colors hover:bg-kodak hover:text-darkroom";
 
@@ -74,6 +77,29 @@ export function MediaLightbox({
   const step = (dir: 1 | -1) => (isDesktop ? stepMedia(dir) : go(dir));
 
   const media = item?.media;
+
+  // Items to fetch ahead of the click, nearest first. Phones step through the
+  // whole wall (wrapping), desktop only through the open review's own media.
+  const preload: MediaItem[] = [];
+  if (item && index !== null) {
+    if (isDesktop) {
+      for (const other of items) {
+        if (other.review.id === item.review.id && other !== item) preload.push(other);
+      }
+    } else {
+      const seen = new Set<number>([index]);
+      for (let d = 1; d <= PRELOAD_AHEAD; d++) {
+        for (const dir of [1, -1]) {
+          const n = (index + dir * d + items.length * PRELOAD_AHEAD) % items.length;
+          if (!seen.has(n)) {
+            seen.add(n);
+            preload.push(items[n]!);
+          }
+        }
+      }
+    }
+  }
+
   const showThumbs = isDesktop && reviewMedia.length > 1;
 
   return (
@@ -186,7 +212,6 @@ export function MediaLightbox({
                       >
                         <Image
                           src={m.type === "video" ? m.poster : m.src}
-                          unoptimized
                           alt=""
                           fill
                           sizes="56px"
@@ -236,6 +261,35 @@ export function MediaLightbox({
                   get yours →
                 </a>
               </aside>
+
+              {/* Off-screen copies of the neighbouring items. They request the exact
+                  same /_next/image URLs the visible <Image> will, so stepping
+                  to them is a cache hit. Keyed by src, so they persist as you step. */}
+              <div
+                aria-hidden
+                className="pointer-events-none fixed -left-[200vw] top-0 size-px overflow-hidden opacity-0"
+              >
+                {preload.map((p) =>
+                  p.media.type === "video" ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img key={p.media.src} src={p.media.poster} alt="" loading="eager" decoding="async" />
+                  ) : isDesktop ? (
+                    <Image
+                      key={p.media.src}
+                      src={p.media.src}
+                      alt=""
+                      width={p.media.w || 1200}
+                      height={p.media.h || 1600}
+                      sizes="(min-width: 1024px) 45vw, 100vw"
+                      loading="eager"
+                    />
+                  ) : (
+                    <div key={p.media.src} className="relative size-px">
+                      <Image src={p.media.src} alt="" fill sizes="100vw" loading="eager" />
+                    </div>
+                  ),
+                )}
+              </div>
 
               <Dialog.Close
                 aria-label="Close"
