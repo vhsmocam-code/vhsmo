@@ -1,12 +1,13 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { Reveal } from "@/components/brand/Reveal";
 import { reviewWallCopy, type WallReview } from "@/lib/review-wall";
 import { cn } from "@/lib/utils";
 import { flattenMedia } from "./media";
-import { MediaLightbox } from "./MediaLightbox";
+import { LightboxPrefetch } from "./LightboxPrefetch";
+import { MediaLightbox, useIsDesktop } from "./MediaLightbox";
 import { ReviewCard } from "./ReviewCard";
 
 /**
@@ -34,6 +35,8 @@ function collapsedClass(index: number) {
 export function ReviewWall({ reviews, isDummy = false }: { reviews: WallReview[]; isDummy?: boolean }) {
   const [lightbox, setLightbox] = useState<number | null>(null);
   const [expanded, setExpanded] = useState(false);
+  const sectionRef = useRef<HTMLElement>(null);
+  const isDesktop = useIsDesktop();
 
   const media = useMemo(() => flattenMedia(reviews), [reviews]);
 
@@ -53,6 +56,7 @@ export function ReviewWall({ reviews, isDummy = false }: { reviews: WallReview[]
 
   return (
     <section
+      ref={sectionRef}
       id="review-wall"
       aria-label="What people said"
       className="scroll-mt-20 bg-bluehour py-[clamp(4.5rem,8vw,7.5rem)] text-overexpose"
@@ -103,6 +107,7 @@ export function ReviewWall({ reviews, isDummy = false }: { reviews: WallReview[]
         )}
       </div>
 
+      <LightboxPrefetch items={media} isDesktop={isDesktop} watch={sectionRef} />
       <MediaLightbox items={media} index={lightbox} onIndexChange={setLightbox} onClose={() => setLightbox(null)} />
     </section>
   );

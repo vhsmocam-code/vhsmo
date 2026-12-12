@@ -21,7 +21,7 @@ function subscribeDesktop(cb: () => void) {
 
 /** True from Tailwind's `lg` up. The dialog only mounts after a click, so the
  *  server snapshot is never what the user sees. */
-function useIsDesktop() {
+export function useIsDesktop() {
   return useSyncExternalStore(
     subscribeDesktop,
     () => window.matchMedia(DESKTOP_QUERY).matches,
