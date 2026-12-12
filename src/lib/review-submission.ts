@@ -17,7 +17,7 @@ export const REVIEW_LIMITS = {
   imageMb: 10,
   videoMb: 50,
   quoteMin: 5,
-  quoteMax: 600,
+  quoteMax: 800,
   handleMax: 40,
 } as const;
 
@@ -35,7 +35,7 @@ export const UPLOAD_MAX_BYTES = {
 
 /** What the reviewer agrees to; stored with the row as proof. */
 export const MEDIA_WORD = ALLOW_VIDEO ? "photos or videos" : "photos";
-export const CONSENT_TEXT = `I agree that VHSMO may publish my review, my name or handle, and any ${MEDIA_WORD} I submit on its website, Instagram and other marketing channels.`;
+export const CONSENT_TEXT = `I agree that VHSMO may publish my review, my Instagram handle, and any ${MEDIA_WORD} I submit on its website, Instagram and other marketing channels.`;
 
 export type ReviewField = "rating" | "quote" | "finish" | "handle" | "email" | "consent";
 
@@ -70,7 +70,7 @@ export function validateReviewField(field: ReviewField, v: ReviewValues): string
     case "finish":
       return (REVIEW_FINISHES as readonly string[]).includes(v.finish) ? undefined : "Please select your finish.";
     case "handle":
-      return cleanHandle(v.handle).length >= 2 ? undefined : "Please enter your name or Instagram handle.";
+      return cleanHandle(v.handle).length >= 2 ? undefined : "Please enter your Instagram handle.";
     case "email":
       return EMAIL_RE.test(v.email.trim()) ? undefined : "Please enter a valid email address.";
     case "consent":
@@ -105,8 +105,12 @@ export type SubmittedMedia = {
   h: number;
 };
 
-/** What we store per item (same shape). */
-export type StoredMedia = SubmittedMedia;
+/**
+ * What we store per item: the submitted shape plus an admin-only `hidden` flag.
+ * Hidden items stay in the row and in S3 but are not shown or served publicly.
+ * Array positions never change, so /api/reviews/media/<id>/<index> stays stable.
+ */
+export type StoredMedia = SubmittedMedia & { hidden?: boolean };
 
 export const MIME_EXT: Record<string, string> = {
   "image/jpeg": "jpg",

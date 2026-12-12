@@ -21,7 +21,6 @@ const columns = [
     Icon: ShoppingBag,
     links: [
       { label: "Order Now", href: SHOP_HREF },
-      { label: "International Orders", href: "/international-order" },
     ],
   },
   {

@@ -3,16 +3,14 @@ import { Story } from "@/components/landing/Story";
 import { Showcase } from "@/components/landing/Showcase";
 import { InstantTransfer } from "@/components/landing/InstantTransfer";
 import { ShotOn } from "@/components/landing/ShotOn";
-import { Reviews } from "@/components/landing/Reviews";
 import { LandingFaq } from "@/components/landing/Faq";
 import { FinalCta } from "@/components/landing/FinalCta";
 import { Gallery } from "@/components/product/Gallery";
 import { ColorProvider } from "@/lib/color-context";
 import { PurchasePanel } from "@/components/product/PurchasePanel";
-import { ProductFeatures } from "@/components/product/ProductFeatures";
 import { ProductAccordion } from "@/components/product/ProductAccordion";
 import AnalyticsTracker from "@/components/layout/AnalyticsTracker";
-import { CouponPopup } from "@/components/promo/CouponPopup";
+import { OfferPopup } from "@/components/promo/OfferPopup";
 import { getProducts } from "@/lib/get-products";
 import { productCopy } from "@/lib/products";
 import { SITE_URL } from "@/lib/site";
@@ -98,10 +96,7 @@ export default async function HomePage() {
             <ProductAccordion />
           </div>
         </section>
-        <ProductFeatures />
       </div>
-      <Reviews />
-
       {/* Review wall: approved rows from Supabase (see lib/approved-reviews.ts). */}
       {wall && <ReviewWall reviews={wall} isDummy={!approved.length} />}
 
@@ -109,7 +104,7 @@ export default async function HomePage() {
       <FinalCta />
 
       {/* Promo popup + side tab — landing page only */}
-      <CouponPopup />
+      <OfferPopup />
     </>
   );
 }

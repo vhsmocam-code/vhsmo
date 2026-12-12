@@ -1,5 +1,6 @@
 import { unstable_cache } from "next/cache";
 import { supabase } from "@/lib/supabase";
+import { applySalePrice } from "@/lib/sale";
 import {
   variantAssets,
   DEFAULT_PRODUCT_IMAGE,
@@ -34,8 +35,11 @@ function joinAssets(row: ProductRow): ProductVariant {
     name: row.name.trim(),
     color: row.color.trim(),
     description: row.description ?? "",
-    price: row.selling_price,
-    mrp: row.mrp ?? 0,
+    // Sale price is what's shown and charged; the DB price is the "was" price.
+    price: applySalePrice(row.selling_price),
+    mrp: applySalePrice(row.selling_price) < row.selling_price
+      ? row.selling_price
+      : (row.mrp ?? 0),
     stock: row.stock ?? 0,
     slug: assets?.slug ?? slugForColor(row.color),
     swatch: assets?.swatch ?? "#d9d5d0",

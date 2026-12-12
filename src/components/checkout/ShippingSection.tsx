@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useState } from "react";
-import Link from "next/link";
 import { City, Country, State } from "country-state-city";
 import { Building2, Globe, Home, Landmark, MapPin, User } from "lucide-react";
 import type { Address } from "@/components/address/types";
@@ -207,15 +206,6 @@ export function ShippingSection({
               onSelect={() => {}}
               error={errors.country}
             />
-            <p className="mt-1.5 text-xs text-darkroom/55">
-              Outside India?{" "}
-              <Link
-                href="/international-order?from=checkout"
-                className="font-bold text-darkroom underline underline-offset-2 transition-colors hover:text-bluehour"
-              >
-                Use the international order form
-              </Link>
-            </p>
           </div>
           <LocationSelect
             label="State / Province"

@@ -4,11 +4,11 @@ import { TrackOrderForm } from "@/components/track/TrackOrderForm";
 export const metadata: Metadata = {
   title: "Track your order",
   description:
-    "Track your VHSMO order with your order ID or the phone number you ordered with.",
+    "Track your VHSMO order with your order ID.",
 };
 
 /**
- * /track-order - customers enter an order ID or phone number, we look up the
+ * /track-order - customers enter an order ID, we look up the
  * AWB in `order_tracking` and open WareIQ's live tracking page.
  */
 export default function Page() {
@@ -21,8 +21,7 @@ export default function Page() {
         order
       </h1>
       <p className="mt-6 text-halide/70">
-        Enter your order ID or the phone number on your order to see where
-        your VHSMO is right now. Orders ship within 48-72 hours and usually arrive in
+        Enter your order ID to see where your VHSMO is right now. Orders ship within 48-72 hours and usually arrive in
         2-7 business days.
       </p>
 

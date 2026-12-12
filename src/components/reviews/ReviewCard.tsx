@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { useState } from "react";
+import { Instagram } from "lucide-react";
 import { Sticker } from "@/components/brand/Sticker";
 import { isLongQuote, type ReviewMedia, type WallReview } from "@/lib/review-wall";
 import { cn } from "@/lib/utils";
@@ -33,7 +34,10 @@ export function ReviewCard({
 
       <figcaption className="p-3.5 sm:p-4">
         <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1.5">
-          <span className="min-w-0 truncate text-sm font-semibold text-darkroom/75">@{review.handle}</span>
+          <span className="flex min-w-0 items-center gap-1.5 text-sm font-semibold text-darkroom/75">
+            <Instagram aria-hidden className="size-3.5 shrink-0" />
+            <span className="truncate">@{review.handle}</span>
+          </span>
           <Sticker size="sm" rotate={-3} variant="darkroom" className="shrink-0 !px-2 !py-0.5 text-[0.7rem]">
             {review.finish}
           </Sticker>
@@ -78,8 +82,6 @@ function MediaButton({
     >
       <Image
         src={media.type === "video" ? media.poster : media.src}
-        // Uploaded media comes from our own signed-redirect route, not the optimizer.
-        unoptimized={(media.type === "video" ? media.poster : media.src).startsWith("/api/")}
         alt={media.alt}
         fill
         draggable={false}

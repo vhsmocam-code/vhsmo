@@ -2,8 +2,6 @@ import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import {
-  BadgeCheck,
-  Clock,
   Headphones,
   Info,
   Loader2,
@@ -11,7 +9,6 @@ import {
   PackageX,
   ShieldCheck,
   Truck,
-  X,
 } from "lucide-react";
 import { track } from "@vercel/analytics";
 import { formatCurrency } from "@/lib/utils";
@@ -20,7 +17,6 @@ import { buildContents, pixel } from "@/lib/meta-pixel";
 import type { CartItem } from "@/lib/cart-context";
 import type { Address } from "@/components/address/types";
 import { COD_FEE_DISPLAY } from "@/lib/cod/fee";
-import { CouponInput } from "./CouponInput";
 import {
   PaymentMethodSelect,
   type CodAvailability,
@@ -97,16 +93,6 @@ export function OrderSummary({
   const [codError, setCodError] = useState("");
   const isCod = method === "cod";
   const buttonRef = useRef<HTMLButtonElement>(null);
-  const [coupon, setCoupon] = useState<{
-    code: string;
-    discount: number;
-    expiresAt: string | null;
-  } | null>(null);
-
-  const [couponLoading, setCouponLoading] = useState(false);
-
-  const [couponError, setCouponError] = useState("");
-
   // Fetch the payment script while the shopper fills in the form.
   useEffect(() => {
     loadRazorpay().catch(() => {});
@@ -155,7 +141,7 @@ export function OrderSummary({
       "AddPaymentInfo",
       buildContents(
         items,
-        total - (coupon?.discount ?? 0) + (isCod ? COD_FEE_DISPLAY : 0),
+        total + (isCod ? COD_FEE_DISPLAY : 0),
       ),
     );
 
@@ -200,7 +186,6 @@ export function OrderSummary({
             productId: item.id,
             quantity: item.quantity,
           })),
-          couponCode: coupon?.code ?? null,
           otpToken: emailToken,
         }),
       });
@@ -287,8 +272,8 @@ track("pay_securely_clicked", {
                     subtotal,
                     shipping,
                     tax,
-                    discount: coupon?.discount ?? 0,
-                    couponCode: coupon?.code ?? null,
+                    discount: 0,
+                    couponCode: null,
                     total: finalTotal,
                                     }),
                 );
@@ -342,7 +327,6 @@ track("pay_securely_clicked", {
         body: JSON.stringify({
           paymentMethod: "cod",
           otpToken,
-          couponCode: coupon?.code ?? null,
           customer: { name: fullName, email: customer.email, phone: customer.phone },
           shipping: shippingInfo,
           items: items.map((item) => ({ productId: item.id, quantity: item.quantity })),
@@ -382,8 +366,8 @@ track("pay_securely_clicked", {
             subtotal,
             shipping,
             tax,
-            discount: coupon?.discount ?? 0,
-            couponCode: coupon?.code ?? null,
+            discount: 0,
+            couponCode: null,
             codFee: data.codFee,
             total: data.total,
           }),
@@ -402,53 +386,9 @@ track("pay_securely_clicked", {
     }
   };
 
-  const applyCoupon = async (code: string) => {
-    // Require a valid email before any coupon can be applied - coupons are
-    // tied to the shopper's email, so we can't validate one without it.
-    const email = customer.email.trim();
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      setCoupon(null);
-      setCouponError("Enter your email above before applying a coupon.");
-      return;
-    }
-
-    try {
-      setCouponLoading(true);
-      setCouponError("");
-
-      const res = await fetch("/api/coupon/validate", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          code,
-          subtotal,
-          email: customer.email,
-        }),
-      });
-
-      const data = await res.json();
-
-      if (!data.valid) {
-        setCoupon(null);
-        setCouponError(data.message);
-        return;
-      }
-
-      setCoupon({
-        code: data.code,
-        discount: data.discount,
-        expiresAt: data.expiresAt ?? null,
-      });
-    } finally {
-      setCouponLoading(false);
-    }
-  };
   // Display only - the server recomputes every rupee.
-  const discount = coupon?.discount ?? 0;
-  const codTotal = total - discount + COD_FEE_DISPLAY;
-  const finalTotal = isCod ? codTotal : total - discount;
+  const codTotal = total + COD_FEE_DISPLAY;
+  const finalTotal = isCod ? codTotal : total;
 
   return (
     <aside className="space-y-4 lg:sticky lg:top-8 lg:h-fit">
@@ -500,51 +440,10 @@ track("pay_securely_clicked", {
             );
           })}
         </ul>
-        {coupon ? (
-          <div className="mt-4 flex items-center gap-3 rounded-xl border-2 border-green-600/25 bg-green-600/[0.06] p-3.5">
-            <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-green-600/15 text-green-700">
-              <BadgeCheck className="size-5" />
-            </span>
-            <div className="flex-1 leading-tight">
-              <p className="text-sm font-bold text-darkroom">
-                {coupon.code} applied
-              </p>
-              <p className="text-xs text-darkroom/55">
-                You saved {formatCurrency(coupon.discount)}
-              </p>
-            </div>
-            <button
-              type="button"
-              onClick={() => {
-                setCoupon(null);
-                setCouponError("");
-              }}
-              aria-label="Remove coupon"
-              className="tap-target flex size-8 shrink-0 items-center justify-center rounded-full text-darkroom/45 transition-colors hover:bg-darkroom/[0.06] hover:text-darkroom/70"
-            >
-              <X className="size-4" />
-            </button>
-          </div>
-        ) : (
-          <CouponInput
-            loading={couponLoading}
-            onApply={applyCoupon}
-            error={couponError}
-          />
-        )}
-        {coupon && (
-          <CouponCountdown expiresAt={coupon.expiresAt} />
-        )}
         {/* Totals */}
         <div className="space-y-2.5 pt-4 text-sm">
           <Row label="Subtotal" value={formatCurrency(subtotal)} />
 
-          {coupon && (
-            <Row
-              label={`Coupon (${coupon.code})`}
-              value={`- ${formatCurrency(coupon.discount)}`}
-            />
-          )}
           <Row
             label="Shipping"
             value={shipping === 0 ? "Free" : formatCurrency(shipping)}
@@ -691,58 +590,6 @@ track("pay_securely_clicked", {
         </div>
       </div>
     </aside>
-  );
-}
-
-/**
- * Live warning banner that ticks down to a coupon's `expires_at`, one second at
- * a time. Renders nothing when there is no expiry, the date is unparseable, or
- * the offer has already lapsed.
- */
-function CouponCountdown({ expiresAt }: { expiresAt: string | null }) {
-  const expiryMs = expiresAt ? new Date(expiresAt).getTime() : NaN;
-  const valid = !Number.isNaN(expiryMs);
-
-  // Re-render every second while the offer is still live.
-  const [now, setNow] = useState(() => Date.now());
-  useEffect(() => {
-    if (!valid) return;
-    const id = setInterval(() => setNow(Date.now()), 1000);
-    return () => clearInterval(id);
-  }, [valid, expiryMs]);
-
-  if (!valid) return null;
-
-  const remaining = expiryMs - now;
-  if (remaining <= 0) return null;
-  // Only nudge on genuinely near-term expiries - no timer for coupons that
-  // have more than 10 days left to run.
-  if (remaining > 10 * 86400 * 1000) return null;
-
-  const totalSeconds = Math.floor(remaining / 1000);
-  const days = Math.floor(totalSeconds / 86400);
-  const hours = Math.floor((totalSeconds % 86400) / 3600);
-  const minutes = Math.floor((totalSeconds % 3600) / 60);
-  const seconds = totalSeconds % 60;
-  const pad = (n: number) => String(n).padStart(2, "0");
-
-  const clock =
-    days > 0
-      ? `${days}d ${pad(hours)}:${pad(minutes)}:${pad(seconds)}`
-      : `${pad(hours)}:${pad(minutes)}:${pad(seconds)}`;
-
-  return (
-    <div
-      role="status"
-      aria-live="off"
-      className="mt-3 flex items-center gap-2.5 rounded-xl border-2 border-amber-500/30 bg-amber-500/[0.08] p-3 text-amber-900"
-    >
-      <Clock className="size-4 shrink-0 text-amber-600" />
-      <p className="text-xs font-semibold leading-tight">
-        Hurry — this coupon expires in{" "}
-        <span className="font-bold tabular-nums">{clock}</span>
-      </p>
-    </div>
   );
 }
 

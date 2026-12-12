@@ -208,7 +208,7 @@ export const faqs: FaqItem[] = [
   {
     question: "Do you offer Cash on Delivery?",
     answer:
-      "Yes, on PIN codes where our courier supports it. A ₹200 COD fee is added and shown at checkout, and we verify your email address with a one-time code. Pay the full amount in cash or UPI when your VHSMO arrives. Coupons apply to online payment only.",
+      "Yes, on PIN codes where our courier supports it. A ₹200 COD fee is added and shown at checkout, and we verify your email address with a one-time code. Pay the full amount in cash or UPI when your VHSMO arrives.",
   },
   {
     question: "What's covered by the warranty?",
@@ -218,11 +218,7 @@ export const faqs: FaqItem[] = [
   {
     question: "Do you ship internationally?",
     answer:
-      "Checkout currently delivers within India and its union territories. Ordering from anywhere else? Fill in the international order form and we'll arrange shipping and pricing for your country directly.",
-    link: {
-      href: "/international-order",
-      label: "Open the international order form",
-    },
+      "Not yet. We currently ship within India and its union territories only.",
   },
 ];
 

@@ -25,11 +25,15 @@ export async function getApprovedReviews(limit = 60): Promise<WallReview[]> {
 
     return data.map((row) => {
       const stored = (row.media ?? []) as StoredMedia[];
-      const media: ReviewMedia[] = stored.map((m, i) => {
+      // The URL index is the position in the stored array, so map first and drop hidden items after.
+      const media: ReviewMedia[] = stored.flatMap((m, i): ReviewMedia[] => {
+        if (m.hidden) return [];
         const src = `/api/reviews/media/${row.id}/${i}`;
-        return m.type === "video"
-          ? { type: "video", src, poster: `${src}?poster=1`, alt: `Video from @${row.handle}`, w: m.w, h: m.h }
-          : { type: "photo", src, alt: `Photo shot on the VHSMO by @${row.handle}`, w: m.w, h: m.h };
+        return [
+          m.type === "video"
+            ? { type: "video", src, poster: `${src}?poster=1`, alt: `Video from @${row.handle}`, w: m.w, h: m.h }
+            : { type: "photo", src, alt: `Photo shot on the VHSMO by @${row.handle}`, w: m.w, h: m.h },
+        ];
       });
       return {
         id: row.id as string,

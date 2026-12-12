@@ -5,7 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import * as Dialog from "@radix-ui/react-dialog";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { Volume2, VolumeX, X } from "lucide-react";
+import { Instagram, Volume2, VolumeX, X } from "lucide-react";
 import type { Story } from "@/lib/landing";
 import { productHrefForColor } from "@/lib/products";
 import { useDefaultProduct, useProducts } from "@/lib/products-context";
@@ -479,7 +479,14 @@ function StoryHeader({
         ))}
       </div>
       <p className="flex h-11 items-center truncate pr-24 text-sm font-semibold text-overexpose sm:pr-0">
-        {story.handle ? `@${story.handle}` : "A VHSMO buyer"}
+        {story.handle ? (
+          <>
+            <Instagram aria-hidden className="mr-1.5 size-4 shrink-0" />
+            @{story.handle}
+          </>
+        ) : (
+          "A VHSMO buyer"
+        )}
         <span className="ml-1.5 font-normal text-overexpose/60">· {story.finish}</span>
       </p>
     </div>

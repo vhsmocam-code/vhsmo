@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
+import { Instagram } from "lucide-react";
 import { Reveal } from "@/components/brand/Reveal";
 import { Sticker } from "@/components/brand/Sticker";
 import { MagneticButton } from "@/components/brand/MagneticButton";
@@ -55,8 +56,13 @@ function StoryCard({ story, index, eager, onOpen, onWarm }: { story: Story; inde
 
         {/* Who + which finish */}
         <span className="pointer-events-none absolute inset-x-0 bottom-0 flex items-end justify-between gap-2 bg-gradient-to-t from-darkroom-deep/85 via-darkroom-deep/40 to-transparent px-3 pb-3 pt-10">
-          <span className="min-w-0 truncate text-sm font-semibold text-overexpose">
-            {story.handle ? `@${story.handle}` : ""}
+          <span className="flex min-w-0 items-center gap-1.5 text-sm font-semibold text-overexpose">
+            {story.handle && (
+              <>
+                <Instagram aria-hidden className="size-3.5 shrink-0" />
+                <span className="truncate">@{story.handle}</span>
+              </>
+            )}
           </span>
           <Sticker size="sm" rotate={-3} className="shrink-0 !px-2.5 !py-0.5 text-xs">
             {story.finish}

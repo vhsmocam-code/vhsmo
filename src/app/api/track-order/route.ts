@@ -12,23 +12,21 @@ import { fetchWareiqTracking } from "@/lib/wareiq/tracking";
 import type { LiveTracking } from "@/lib/wareiq/types";
 
 /**
- * /track-order lookup. Takes one `query` - an order ID in any of its forms or
- * the phone number on the order - and returns the matching orders with their
- * shipment details so the page can open WareIQ tracking for the AWB.
+ * /track-order lookup. Takes one `query` - an order ID in any of its forms -
+ * and returns the matching order with its shipment details so the page can
+ * open WareIQ tracking for the AWB.
  *
  * Orders come from `final_orders` (keyed by `razorpay_order_id`, `order_XXXX`);
  * shipments from `order_tracking` (keyed by `VHSMO-XXXX`, the same suffix).
  *
- * - Order ID: normalised, then matched on both tables.
- * - Phone: `order_tracking.customer_phone` is masked by WareIQ, so we match
- *   `final_orders.phone`, map each `order_XXXX` to `VHSMO-XXXX`, then fetch
- *   those shipments.
+ * The order ID is normalised, then matched on both tables. There is no phone
+ * lookup: it would let anyone enumerate other customers' orders.
  *
  * A paid order with no tracking row yet is still returned (with a null AWB) so
  * the customer sees "preparing to ship" rather than "not found".
  *
  * Only order/shipment fields leave the server - never name, address, email or
- * amounts - so a phone lookup can't be used to harvest customer details.
+ * amounts.
  */
 
 const TRACKING_COLUMNS =
@@ -53,7 +51,7 @@ type OrderRow = {
 };
 
 // Best-effort per-IP throttle. In-memory, so it only holds per serverless
-// instance - a speed bump against scripted phone enumeration, not a hard limit.
+// instance - a speed bump against scripted order-ID guessing, not a hard limit.
 const WINDOW_MS = 60_000;
 const MAX_PER_WINDOW = 10;
 const hits = new Map<string, { count: number; resetAt: number }>();
@@ -175,33 +173,17 @@ export async function POST(req: Request) {
       );
     }
 
-    let orders: OrderRow[] = [];
-
-    if (query.kind === "orderId") {
-      const { data, error } = await supabase
-        .from("final_orders")
-        .select(ORDER_COLUMNS)
-        .eq("razorpay_order_id", toRazorpayOrderId(query.value))
-        .limit(1)
-        .returns<OrderRow[]>();
-      if (error) throw error;
-      orders = data ?? [];
-    } else {
-      const d = query.value;
-      // final_orders.phone is stored as `9876543210`, `+919876543210` or
-      // `98765 43210` - the suffix match covers the first two.
-      const { data, error } = await supabase
-        .from("final_orders")
-        .select(ORDER_COLUMNS)
-        .or(`phone.ilike.%${d},phone.eq."${d.slice(0, 5)} ${d.slice(5)}"`)
-        .order("created_at", { ascending: false })
-        .limit(20)
-        .returns<OrderRow[]>();
-      if (error) throw error;
-      orders = (data ?? []).filter((o) =>
-        o.razorpay_order_id?.startsWith("order_"),
-      );
-    }
+    // WareIQ re-creates an edited order as `VHSMO-XXXX-C` (or `-R`); the order
+    // itself is still `order_XXXX` in final_orders.
+    const base = query.value.replace(/-[CR]$/, "");
+    const { data, error } = await supabase
+      .from("final_orders")
+      .select(ORDER_COLUMNS)
+      .eq("razorpay_order_id", toRazorpayOrderId(base))
+      .limit(1)
+      .returns<OrderRow[]>();
+    if (error) throw error;
+    const orders: OrderRow[] = data ?? [];
 
     // Dedupe by order id, newest first.
     const byId = new Map<string, OrderRow>();
@@ -212,14 +194,21 @@ export async function POST(req: Request) {
 
     // An order ID with no final_orders row may still have a shipment (orders
     // created outside the site), so always check tracking for it.
-    const ids =
-      query.kind === "orderId" ? [query.value] : [...byId.keys()];
-    const tracking = await fetchTracking(ids);
+    // The ID as typed wins; for a bare ID, prefer its live `-C` re-creation
+    // (the base row is then the cancelled original).
+    const tracking = await fetchTracking([...new Set([query.value, base, `${base}-C`])]);
+    const live = tracking.get(`${base}-C`);
+    const id =
+      tracking.has(query.value) && (query.value !== base || !live?.awb)
+        ? query.value
+        : live
+          ? `${base}-C`
+          : query.value;
 
     const shipments = await attachLive(
-      ids
-        .filter((id) => byId.has(id) || tracking.has(id))
-        .map((id) => buildShipment(id, byId.get(id), tracking.get(id))),
+      byId.has(base) || tracking.has(id)
+        ? [buildShipment(id, byId.get(base), tracking.get(id))]
+        : [],
     );
 
     if (shipments.length === 0) {
@@ -227,9 +216,7 @@ export async function POST(req: Request) {
         {
           success: false,
           message:
-            query.kind === "orderId"
-              ? "We couldn't find an order with that ID. Check it against your confirmation email."
-              : "We couldn't find an order with that phone number. Try the number you used at checkout, or your order ID.",
+            "We couldn't find an order with that ID. Check it against your confirmation email.",
         },
         { status: 404 },
       );

@@ -24,7 +24,7 @@ Order: `… Reserve → feature strip → [story reel | hairline | review wall] 
 History: v1 Play-Store wall (scores, bars, filters). v2 site-shaped but still stats. v3 two drifting rows, no numbers. v4 bento grid. **v5 (current): masonry columns** modelled on a KLIK reviews page the user shared (photo on top, short handwritten line underneath), with per-review stars but minus KLIK's review count, filter and "verified" tick. All cards share one colour (uniform paper).
 
 - **Shapes:** `rounded-[1.25rem]` cards with the reel-card shadow; `rounded-full` pills (the full-width "drop yours" bar, "see more").
-- **Voice:** lowercase, short, nonchalant ("ngl i haven't opened my phone camera since", "worth the wait fr"). Copy: "they said it, **not us.**" / "real notes from people who carry one. we just pinned them up." / "got one? drop yours →".
+- **Voice:** lowercase, short, nonchalant ("ngl i haven't opened my phone camera since", "worth the wait fr"). Copy: "Customer **Reviews**" / "Real reviews from people who made VHSMO a part of their lives." / "got one? drop yours →".
 - **Type:** review lines in Kids Word (`font-marker`) so they read handwritten, like KLIK. @handles, buttons and UI in Sequel. This is the one place the marker font carries body text.
 - **Colour:** uniform. Every card, with or without media, has the same Halide (paper) body with Darkroom text, standing out on the Darkroom band like KLIK's white cards. Stars are Kodak with a Darkroom outline (plain Kodak vanishes on paper). The play button is a Kodak circle; the photo-count chip is a paper pill.
 - **Motion:** only a slight image zoom on hover (`motion-safe`). Shot On keeps the drift.
@@ -34,8 +34,8 @@ History: v1 Play-Store wall (scores, bars, filters). v2 site-shaped but still st
 ```
 ──────────────── hairline (under the story reel) ────────────────
 [preview · dummy data]
-they said it, [not us.]
-real notes from people who carry one. we just pinned them up.
+Customer [Reviews]
+Real reviews from people who made VHSMO a part of their lives.
 (──────────────── got one? drop yours → ────────────────)   full-width bar
 
 ╭────────────╮ ╭────────────╮      phone 2 cols · tablet 3 · desktop (lg+) 4

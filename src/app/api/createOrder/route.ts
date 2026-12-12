@@ -42,7 +42,6 @@ interface CreateOrderBody {
     postalCode?: string;
   };
   items?: { productId: string; quantity: number }[];
-  couponCode?: string | null;
   /** "prepaid" (default, Razorpay) or "cod". */
   paymentMethod?: string;
   /** Required for both methods: the token /api/checkout/email/verify returned. */
@@ -59,7 +58,7 @@ export async function POST(req: Request) {
 
   try {
     const body = (await req.json()) as CreateOrderBody;
-    const { customer, shipping, items, couponCode } = body;
+    const { customer, shipping, items } = body;
 
     if (body.paymentMethod === "cod") {
       return await createCodOrder(req, body);
@@ -106,7 +105,7 @@ export async function POST(req: Request) {
     }
 
     // Backend is the single source of truth for every number below.
-    const result = await calculateOrder({ items: items ?? [], couponCode });
+    const result = await calculateOrder({ items: items ?? [] });
     if (!result.ok) {
       return NextResponse.json(
         { message: result.message },
@@ -212,10 +211,9 @@ async function createCodOrder(req: Request, body: CreateOrderBody) {
   const token = verifyOtpToken(secret, body.otpToken, contact);
   if (!token.ok) return bad(token.reason, 401);
 
-  // 2. Price on the server: cart (less any valid coupon) + COD fee, stock checked.
+  // 2. Price on the server: cart + COD fee, stock checked.
   const result = await calculateOrder({
     items: items ?? [],
-    couponCode: body.couponCode ?? null,
     paymentMethod: "cod",
   });
   if (!result.ok) return bad(result.message, result.status);

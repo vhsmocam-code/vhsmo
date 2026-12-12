@@ -104,6 +104,16 @@ export function PurchasePanel({
           </span>
           <Scribble className="absolute -bottom-2 left-0 h-2.5 w-full" />
         </span>
+        {variant.mrp > variant.price && (
+          <span className="text-lg text-darkroom/45 line-through">
+            {formatCurrency(variant.mrp)}
+          </span>
+        )}
+        {variant.mrp > variant.price && (
+          <span className="font-marker -rotate-2 bg-kodak px-2 py-0.5 text-sm text-darkroom">
+            {formatCurrency(variant.mrp - variant.price)} off
+          </span>
+        )}
       </div>
 
       {/* Free shipping / returns */}
