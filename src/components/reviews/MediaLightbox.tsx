@@ -120,7 +120,6 @@ export function MediaLightbox({
                     <Image
                       key={media.src}
                       src={media.src}
-                      unoptimized={media.src.startsWith("/api/")}
                       alt={media.alt}
                       width={media.w || 1200}
                       height={media.h || 1600}
@@ -133,7 +132,6 @@ export function MediaLightbox({
                     <Image
                       key={media.src}
                       src={media.src}
-                      unoptimized={media.src.startsWith("/api/")}
                       alt={media.alt}
                       fill
                       sizes="100vw"
