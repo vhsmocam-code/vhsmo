@@ -4,17 +4,23 @@ import Image from "next/image";
 import { useEffect, useState } from "react";
 import { useReducedMotion } from "framer-motion";
 import { useColor } from "@/lib/color-context";
-import { DEFAULT_PRODUCT_IMAGE } from "@/lib/products";
+import { DEFAULT_PRODUCT_IMAGE, galleryLifestyleShots } from "@/lib/products";
+import { ImagePlaceholder } from "@/components/product/ImagePlaceholder";
+import { Camera, ChevronLeft, ChevronRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 /**
  * The product gallery: photo thumbs in the rail, the selected shot on the
  * stage, like a print in the darkroom.
  */
-export function Gallery() {
+export function Gallery({ lifestyle = false }: { lifestyle?: boolean } = {}) {
   const { color, variant } = useColor();
   // The photos are local artwork; only which set to show comes from the row.
   const images = variant?.images ?? [DEFAULT_PRODUCT_IMAGE];
+  // The product page adds in-hand / in-pocket frames after the studio
+  // renders; until they're shot they show as labelled placeholders.
+  const extras = lifestyle ? galleryLifestyleShots : [];
+  const total = images.length + extras.length;
   const [active, setActive] = useState(0);
 
   // Picking a new finish shows that body from the front again.
@@ -51,6 +57,31 @@ export function Gallery() {
               />
             </button>
           ))}
+          {extras.map((shot, j) => {
+            const i = images.length + j;
+            return (
+              <button
+                key={shot.src}
+                onClick={() => setActive(i)}
+                aria-label={`View image ${i + 1}: ${shot.alt}`}
+                aria-current={i === active}
+                className={cn(
+                  "relative size-16 shrink-0 overflow-hidden rounded-lg bg-overexpose p-1 transition-all lg:size-[72px]",
+                  i === active
+                    ? "ring-2 ring-kodak ring-offset-2 ring-offset-halide"
+                    : "opacity-70 hover:opacity-100",
+                )}
+              >
+                {shot.ready ? (
+                  <Image src={shot.src} alt="" fill sizes="72px" className="object-cover" />
+                ) : (
+                  <span className="flex size-full items-center justify-center rounded border border-dashed border-darkroom/25 text-darkroom/40">
+                    <Camera className="size-5" strokeWidth={1.5} />
+                  </span>
+                )}
+              </button>
+            );
+          })}
         </div>
 
         {/* The stage - a print in the darkroom */}
@@ -92,6 +123,41 @@ export function Gallery() {
                   )}
                 />
               ))}
+              {extras.map((shot, j) => (
+                <div
+                  key={shot.src}
+                  aria-hidden={images.length + j !== active}
+                  className={cn(
+                    "absolute inset-0 transition-opacity duration-300",
+                    images.length + j === active ? "opacity-100" : "pointer-events-none opacity-0",
+                  )}
+                >
+                  <ImagePlaceholder shot={shot} className="size-full" />
+                </div>
+              ))}
+
+              {/* Step through every frame without hunting for thumbs */}
+              {lifestyle && total > 1 && (
+                <>
+                  <button
+                    onClick={() => setActive((a) => (a - 1 + total) % total)}
+                    aria-label="Previous image"
+                    className="absolute left-2 top-1/2 flex size-9 -translate-y-1/2 items-center justify-center rounded-full bg-overexpose/85 text-darkroom shadow-sm transition hover:bg-kodak"
+                  >
+                    <ChevronLeft className="size-5" />
+                  </button>
+                  <button
+                    onClick={() => setActive((a) => (a + 1) % total)}
+                    aria-label="Next image"
+                    className="absolute right-2 top-1/2 flex size-9 -translate-y-1/2 items-center justify-center rounded-full bg-overexpose/85 text-darkroom shadow-sm transition hover:bg-kodak"
+                  >
+                    <ChevronRight className="size-5" />
+                  </button>
+                  <span className="eyebrow absolute bottom-2 right-3 rounded-full bg-darkroom/70 px-2 py-0.5 text-[0.65rem] text-overexpose">
+                    {active + 1} / {total}
+                  </span>
+                </>
+              )}
             </div>
           </div>
         </div>

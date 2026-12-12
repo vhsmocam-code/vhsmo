@@ -11,6 +11,8 @@ import { Scribble } from "@/components/brand/Scribble";
 import dynamic from "next/dynamic";
 import { instantTransfer } from "@/lib/landing";
 import { ANDROID_STORE_URL, IOS_STORE_URL } from "@/lib/app-links";
+import { DELIVERY_ETA, DISPATCH_ETA } from "@/lib/shipping";
+import { TrustGrid } from "@/components/product/TrustGrid";
 
 // Only loaded when someone opens it (it carries the country list).
 const NotifyMeModal = dynamic(
@@ -43,7 +45,10 @@ function PlayLogo() {
 export function PurchasePanel({
   source = "product_page",
   specsHref,
+  pdp = false,
 }: {
+  /** Product page extras: reviews link, delivery promise, trust grid. */
+  pdp?: boolean;
   /** Analytics `source` on the panel's events. The homepage keeps the
    *  historical "product_page" value so its event series stays continuous. */
   source?: string;
@@ -95,6 +100,19 @@ export function PurchasePanel({
       <p className="font-marker mt-2 text-xl text-darkroom/70 sm:text-2xl">
         {variant.description || productCopy.tagline}
       </p>
+      {pdp && (
+        <a
+          href="#reviews"
+          className="mt-3 inline-flex items-center gap-2 text-sm font-semibold text-darkroom/75 underline decoration-darkroom/25 underline-offset-4 hover:text-bluehour"
+        >
+          <span className="flex -space-x-1.5" aria-hidden>
+            {["bg-[#f4b6c2]", "bg-[#c02b25]", "bg-darkroom"].map((c) => (
+              <span key={c} className={`size-4 rounded-full ring-2 ring-halide ${c}`} />
+            ))}
+          </span>
+          See real unboxings &amp; photos from buyers
+        </a>
+      )}
 
       {/* Price */}
       <div className="mt-6 flex flex-wrap items-baseline gap-x-3 gap-y-1">
@@ -116,7 +134,8 @@ export function PurchasePanel({
         )}
       </div>
 
-      {/* Free shipping / returns */}
+      {/* Free shipping / returns - the product page shows the fuller trust grid instead */}
+      <div className={pdp ? "hidden" : undefined}>
       <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-darkroom/70">
         <span className="flex items-center gap-2">
           <Truck className="size-4" /> Free shipping
@@ -124,6 +143,8 @@ export function PurchasePanel({
         <span className="flex items-center gap-2">
           <ShieldCheck className="size-4" /> 12-month defect warranty
         </span>
+      </div>
+
       </div>
 
       {/* What it is */}
@@ -216,8 +237,18 @@ export function PurchasePanel({
         </div>
       </div>
 
+      {pdp && !soldOut && (
+        <p className="mt-5 flex items-start gap-2.5 rounded-xl bg-bluehour/[0.08] px-4 py-3 text-sm leading-snug text-darkroom/80">
+          <Truck className="mt-0.5 size-4 shrink-0 text-bluehour" />
+          <span>
+            <span className="font-semibold text-darkroom">Order today</span> - ships in{" "}
+            {DISPATCH_ETA}, delivered in {DELIVERY_ETA}. Free across India.
+          </span>
+        </p>
+      )}
+
       {/* Actions */}
-      <div className="mt-7">
+      <div className={pdp ? "mt-5" : "mt-7"}>
         {soldOut ? (
           <div className="flex flex-col gap-3">
             <button
@@ -250,6 +281,8 @@ export function PurchasePanel({
           </button>
         )}
       </div>
+
+      {pdp && <TrustGrid />}
 
       {/* Restock signup - only meaningful for the sold-out finish */}
       {notifyUsed && (

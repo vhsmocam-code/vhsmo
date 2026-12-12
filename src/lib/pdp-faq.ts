@@ -1,0 +1,33 @@
+import { faq } from "@/lib/landing";
+import { COD_FEE_DISPLAY as COD_FEE } from "@/lib/cod/fee";
+import { DELIVERY_NOTE, DISPATCH_ETA } from "@/lib/shipping";
+
+/** The product page's FAQ: the buying questions first (shipping, payment,
+ *  warranty), then the homepage's product questions. Answers only restate
+ *  lib/shipping.ts and the legal policies. */
+const buying = [
+  {
+    q: "Can I pay cash on delivery?",
+    a: `Yes. Pick Cash on Delivery at checkout and confirm with a one-time code sent to your email. COD orders carry a flat ₹${COD_FEE} fee; prepaid orders (UPI, cards, net banking via Razorpay) don't.`,
+  },
+  {
+    q: "How soon will my VHSMO arrive?",
+    a: `Shipping is free across India. Orders ship within ${DISPATCH_ETA}, with delivery taking ${DELIVERY_NOTE}. You'll get tracking by email, and you can check it any time on the Track Order page.`,
+  },
+  {
+    q: "What if it arrives damaged or stops working?",
+    a: "If your camera arrives damaged, dead on arrival or with a manufacturing defect, email team@vhsmo.com with your order number and a photo or video - we'll repair or replace it at no cost.\n\nEvery VHSMO also has a one-year limited warranty from delivery covering manufacturing defects and hardware faults under normal use.",
+  },
+  {
+    q: "Can I return it if I change my mind?",
+    a: "We don't accept change-of-mind or colour-preference returns, and orders can't be cancelled once placed - so pick your finish carefully. Damaged, defective or incorrect orders are always replaced or refunded.",
+  },
+  {
+    q: "Does the app work on iPhone and Android?",
+    a: "Yes - the VHSMO app is on the App Store and Google Play. Transfers happen over the camera's own direct Wi-Fi, so you don't need internet or a cloud account.",
+  },
+];
+
+const skip = new Set(["How soon will my VHSMO ship?"]);
+
+export const pdpFaq = [...buying, ...faq.items.filter((i) => !skip.has(i.q))];

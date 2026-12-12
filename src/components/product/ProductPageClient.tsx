@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import type { ReactNode } from "react";
 import { ColorProvider, useColor } from "@/lib/color-context";
 import { productHref, PRODUCT_SLUG } from "@/lib/products";
 import { Gallery } from "@/components/product/Gallery";
@@ -12,6 +13,13 @@ import { Specifications } from "@/components/product/Specifications";
 import { WhatsInBox } from "@/components/product/WhatsInBox";
 import { StickyBuyBar } from "@/components/product/StickyBuyBar";
 import { LandingFaq } from "@/components/landing/Faq";
+import { ShotOn } from "@/components/landing/ShotOn";
+import { Reviews } from "@/components/landing/Reviews";
+import { TrustStrip } from "@/components/product/TrustStrip";
+import { UseCases } from "@/components/product/UseCases";
+import { Comparison } from "@/components/product/Comparison";
+import { FinalBuy } from "@/components/product/FinalBuy";
+import { pdpFaq } from "@/lib/pdp-faq";
 
 /** Analytics source for everything bought from this page. */
 const SOURCE = "pdp";
@@ -51,7 +59,14 @@ function Breadcrumb() {
  * same finish. Picking a swatch rewrites the URL to that finish's page in
  * place - shareable, refresh-safe, and no server round trip.
  */
-export function ProductPageClient({ initialId }: { initialId?: string }) {
+export function ProductPageClient({
+  initialId,
+  reviewWall,
+}: {
+  initialId?: string;
+  /** The server-rendered review wall, when it's switched on. */
+  reviewWall?: ReactNode;
+}) {
   return (
     <ColorProvider
       initialId={initialId}
@@ -65,18 +80,18 @@ export function ProductPageClient({ initialId }: { initialId?: string }) {
         {/* Top padding clears the fixed header, as on the other inner pages */}
         <section className="shell pt-24 pb-16 sm:pt-28 lg:pb-24">
           <Breadcrumb />
-          <div className="mt-8 grid gap-10 lg:grid-cols-2 lg:gap-16">
+          <div className="mt-8 grid grid-cols-[minmax(0,1fr)] gap-10 lg:grid-cols-2 lg:gap-16">
             <div>
               {/* Bounds the gallery's sticky box so it can't slide over the
                   accordion sharing its column */}
               <div className="relative">
-                <Gallery />
+                <Gallery lifestyle />
               </div>
               <div className="mt-14 hidden lg:block">
                 <ProductAccordion only={ACCORDION_ITEMS} />
               </div>
             </div>
-            <PurchasePanel source={SOURCE} specsHref="#specs" />
+            <PurchasePanel source={SOURCE} specsHref="#specs" pdp />
           </div>
           <div className="mt-16 lg:hidden">
             <ProductAccordion only={ACCORDION_ITEMS} />
@@ -84,11 +99,21 @@ export function ProductPageClient({ initialId }: { initialId?: string }) {
         </section>
       </div>
 
+      {/* Order of persuasion: reassure → what it does → proof it's good →
+          where you'd use it → how → why not the alternatives → what buyers
+          say → the details → objections → the ask */}
+      <TrustStrip />
       <ProductFeatures />
+      <ShotOn />
+      <UseCases />
       <HowItWorks />
+      <Comparison />
+      <Reviews />
+      {reviewWall}
       <Specifications />
       <WhatsInBox />
-      <LandingFaq />
+      <LandingFaq items={pdpFaq} />
+      <FinalBuy source={SOURCE} />
 
       <StickyBuyBar source={SOURCE} />
     </ColorProvider>

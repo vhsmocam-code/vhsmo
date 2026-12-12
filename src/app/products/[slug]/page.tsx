@@ -10,6 +10,9 @@ import {
 } from "@/lib/products";
 import { SITE_URL } from "@/lib/site";
 import { ProductPageClient } from "@/components/product/ProductPageClient";
+import { ReviewWall } from "@/components/reviews/ReviewWall";
+import { reviewWallData, SHOW_DUMMY_REVIEWS, SHOW_REVIEW_WALL } from "@/lib/review-wall";
+import { getApprovedReviews } from "@/lib/approved-reviews";
 
 // One page per finish plus the product-level page; anything else is a 404.
 // Price and stock revalidate on the same minute as getProducts' cache.
@@ -80,6 +83,11 @@ export default async function ProductPage({ params }: { params: Params }) {
   // nothing active at all, render anyway - the panel shows "orders closed".
   if (variant === null && products.length > 0) redirect(productHref());
 
+  // Same gating as the homepage wall (lib/review-wall.ts): real approved
+  // reviews win; dummy cards only outside production.
+  const approved = SHOW_REVIEW_WALL ? await getApprovedReviews() : [];
+  const wall = approved.length ? approved : SHOW_DUMMY_REVIEWS ? reviewWallData : null;
+
   const jsonLd = variant && {
     "@context": "https://schema.org",
     "@type": "Product",
@@ -110,7 +118,10 @@ export default async function ProductPage({ params }: { params: Params }) {
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
       )}
-      <ProductPageClient initialId={variant?.id} />
+      <ProductPageClient
+        initialId={variant?.id}
+        reviewWall={wall && <ReviewWall reviews={wall} isDummy={!approved.length} />}
+      />
     </>
   );
 }

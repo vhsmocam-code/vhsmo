@@ -9,7 +9,12 @@ import { faq } from "@/lib/landing";
  * The fine print, set as a ruled editorial index - hairlines, index
  * numbers, one accent. No boxes.
  */
-export function LandingFaq() {
+export function LandingFaq({
+  items = faq.items,
+}: {
+  /** The product page passes its own buying-first list. */
+  items?: { q: string; a: string }[];
+} = {}) {
   return (
     <section id="faq" aria-label="Frequently asked questions" className="section paper">
       <div className="shell grid grid-cols-12 gap-y-12">
@@ -42,7 +47,7 @@ export function LandingFaq() {
 
         <div className="col-span-12 lg:col-span-7 lg:col-start-6">
           <Accordion.Root type="single" collapsible className="border-t border-darkroom/25">
-            {faq.items.map((item, i) => (
+            {items.map((item, i) => (
               <Accordion.Item
                 key={item.q}
                 value={`item-${i}`}

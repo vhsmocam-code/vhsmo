@@ -299,3 +299,91 @@ export const accessories: Accessory[] = [
     comingSoon: true,
   },
 ];
+
+/* ------------------------------------------------------------------------ */
+/* Product page (PDP) copy. Every claim here is backed by the specs above,   */
+/* lib/shipping.ts or the legal policies - no invented numbers.             */
+/* ------------------------------------------------------------------------ */
+
+/**
+ * Photos the product page wants but we don't have yet. Each renders as a
+ * labelled placeholder until a file exists at `src` - drop the image in
+ * /public at that path and set `ready: true`.
+ */
+export interface PlannedShot {
+  src: string;
+  alt: string;
+  /** What the photographer should capture - shown on the placeholder. */
+  brief: string;
+  ready?: boolean;
+}
+
+/** Extra gallery frames after each finish's studio renders. */
+export const galleryLifestyleShots: PlannedShot[] = [
+  {
+    src: "/pdp/in-hand.jpg",
+    alt: "VHSMO held in one hand",
+    brief: "Camera held in one hand - shows true size",
+  },
+  {
+    src: "/pdp/in-pocket.jpg",
+    alt: "VHSMO sliding into a jeans pocket",
+    brief: "Half in a jeans pocket / on the lanyard",
+  },
+  {
+    src: "/pdp/shutter-detail.jpg",
+    alt: "Close-up of the VHSMO shutter and Wi-Fi buttons",
+    brief: "Close-up: shutter, Wi-Fi button, viewfinder",
+  },
+];
+
+/** The trust strip that runs under the hero. */
+export const trustStrip = [
+  "Free shipping across India",
+  "Cash on delivery",
+  "1-year warranty",
+  "No subscription. No cloud.",
+  "Photos on your phone in seconds",
+];
+
+/** "Made for…" use cases. */
+export const useCases: { title: string; line: string; shot: PlannedShot }[] = [
+  {
+    title: "Nights out",
+    line: "Direct flash, real faces, zero retakes.",
+    shot: { src: "/pdp/use-nights.jpg", alt: "Friends on a night out", brief: "Night out, direct flash, 2-3 people" },
+  },
+  {
+    title: "Trips",
+    line: "3,000+ photos on the card. Phone stays in your bag.",
+    shot: { src: "/pdp/use-trips.jpg", alt: "VHSMO on a road trip", brief: "Road trip / travel - camera in use" },
+  },
+  {
+    title: "Gigs & festivals",
+    line: "Small enough for the crowd, no screen to glow.",
+    shot: { src: "/pdp/use-gigs.jpg", alt: "VHSMO at a concert", brief: "Concert / festival crowd" },
+  },
+  {
+    title: "Weddings & get-togethers",
+    line: "Pass it around. Everyone's photos, one roll.",
+    shot: { src: "/pdp/use-weddings.jpg", alt: "VHSMO passed around at a party", brief: "Wedding / house party - camera passed around" },
+  },
+];
+
+/** VHSMO vs the two things buyers actually weigh it against. */
+export const comparison: {
+  columns: [string, string, string];
+  rows: { label: string; values: [string | boolean, string | boolean, string | boolean] }[];
+} = {
+  columns: ["VHSMO", "Phone camera", "Film / disposable"],
+  rows: [
+    { label: "2000s digicam look, no filters", values: [true, false, true] },
+    { label: "No screen pulling you out of the moment", values: [true, false, true] },
+    { label: "No notifications mid-moment", values: [true, false, true] },
+    { label: "Cost per photo", values: ["₹0", "₹0", "₹40–₹80+"] },
+    { label: "See your photos", values: ["In seconds", "Instantly", "Days later"] },
+    { label: "Photos on your phone", values: ["Wireless, no internet", "Already there", "Scan required"] },
+    { label: "Shots before you run out", values: ["3,000+", "Storage-bound", "24–36"] },
+    { label: "Reusable & rechargeable", values: [true, true, false] },
+  ],
+};
