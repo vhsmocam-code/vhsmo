@@ -85,8 +85,23 @@ export default async function ProductPage({ params }: { params: Params }) {
 
   // Same gating as the homepage wall (lib/review-wall.ts): real approved
   // reviews win; dummy cards only outside production.
-  const approved = SHOW_REVIEW_WALL ? await getApprovedReviews() : [];
-  const wall = approved.length ? approved : SHOW_DUMMY_REVIEWS ? reviewWallData : null;
+  // The star summary always uses real approved reviews, even while the wall
+  // itself is switched off - never the dummy cards.
+  const approved = await getApprovedReviews();
+  const wall = !SHOW_REVIEW_WALL
+    ? null
+    : approved.length
+      ? approved
+      : SHOW_DUMMY_REVIEWS
+        ? reviewWallData
+        : null;
+  const rating = approved.length
+    ? {
+        average: Math.round((approved.reduce((sum, r) => sum + r.rating, 0) / approved.length) * 10) / 10,
+        count: approved.length,
+        href: wall && approved.length ? "#review-wall" : "#reviews",
+      }
+    : undefined;
 
   const jsonLd = variant && {
     "@context": "https://schema.org",
@@ -97,6 +112,14 @@ export default async function ProductPage({ params }: { params: Params }) {
     color: variant.color,
     image: variant.images.map((i) => `${SITE_URL}${i.src}`),
     brand: { "@type": "Brand", name: "VHSMO" },
+    ...(rating && {
+      aggregateRating: {
+        "@type": "AggregateRating",
+        ratingValue: String(rating.average),
+        reviewCount: String(rating.count),
+        bestRating: "5",
+      },
+    }),
     offers: {
       "@type": "Offer",
       url: `${SITE_URL}${productHref(variant)}`,
@@ -120,6 +143,7 @@ export default async function ProductPage({ params }: { params: Params }) {
       )}
       <ProductPageClient
         initialId={variant?.id}
+        rating={rating}
         reviewWall={wall && <ReviewWall reviews={wall} isDummy={!approved.length} />}
       />
     </>

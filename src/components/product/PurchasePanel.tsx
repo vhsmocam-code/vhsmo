@@ -8,6 +8,7 @@ import { useColor } from "@/lib/color-context";
 import { formatCurrency } from "@/lib/utils";
 import { useOrderNow } from "@/components/product/useOrderNow";
 import { Scribble } from "@/components/brand/Scribble";
+import { Stars } from "@/components/reviews/Stars";
 import dynamic from "next/dynamic";
 import { instantTransfer } from "@/lib/landing";
 import { ANDROID_STORE_URL, IOS_STORE_URL } from "@/lib/app-links";
@@ -42,11 +43,17 @@ function PlayLogo() {
   );
 }
 
+/** Real approved reviews, summarised server-side. */
+export type ReviewSummary = { average: number; count: number; href: string };
+
 export function PurchasePanel({
   source = "product_page",
   specsHref,
   pdp = false,
+  rating,
 }: {
+  /** Stars by the title - only passed when real approved reviews exist. */
+  rating?: ReviewSummary;
   /** Product page extras: reviews link, delivery promise, trust grid. */
   pdp?: boolean;
   /** Analytics `source` on the panel's events. The homepage keeps the
@@ -100,7 +107,20 @@ export function PurchasePanel({
       <p className="font-marker mt-2 text-xl text-darkroom/70 sm:text-2xl">
         {variant.description || productCopy.tagline}
       </p>
-      {pdp && (
+      {pdp && rating && (
+        <a
+          href={rating.href}
+          aria-label={`Rated ${rating.average} out of 5 from ${rating.count} reviews - read them`}
+          className="group mt-3 inline-flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-darkroom/75"
+        >
+          <Stars rating={Math.round(rating.average)} starClassName="size-[1.1rem]" />
+          <span className="font-bold text-darkroom">{rating.average.toFixed(1)}</span>
+          <span className="underline decoration-darkroom/25 underline-offset-4 group-hover:text-bluehour">
+            {rating.count} {rating.count === 1 ? "review" : "reviews"} · real unboxings &amp; photos
+          </span>
+        </a>
+      )}
+      {pdp && !rating && (
         <a
           href="#reviews"
           className="mt-3 inline-flex items-center gap-2 text-sm font-semibold text-darkroom/75 underline decoration-darkroom/25 underline-offset-4 hover:text-bluehour"

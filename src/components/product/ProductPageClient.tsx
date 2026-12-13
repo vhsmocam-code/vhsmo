@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import type { ReactNode } from "react";
+import type { ReviewSummary } from "@/components/product/PurchasePanel";
 import { ColorProvider, useColor } from "@/lib/color-context";
 import { productHref, PRODUCT_SLUG } from "@/lib/products";
 import { Gallery } from "@/components/product/Gallery";
@@ -62,7 +63,10 @@ function Breadcrumb() {
 export function ProductPageClient({
   initialId,
   reviewWall,
+  rating,
 }: {
+  /** Average and count of real approved reviews, for the stars by the title. */
+  rating?: ReviewSummary;
   initialId?: string;
   /** The server-rendered review wall, when it's switched on. */
   reviewWall?: ReactNode;
@@ -91,7 +95,7 @@ export function ProductPageClient({
                 <ProductAccordion only={ACCORDION_ITEMS} />
               </div>
             </div>
-            <PurchasePanel source={SOURCE} specsHref="#specs" pdp />
+            <PurchasePanel source={SOURCE} specsHref="#specs" pdp rating={rating} />
           </div>
           <div className="mt-16 lg:hidden">
             <ProductAccordion only={ACCORDION_ITEMS} />
