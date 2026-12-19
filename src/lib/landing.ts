@@ -96,16 +96,16 @@ export const story = {
     {
       src: "/story/story3.webp",
       alt: "Friends piled together at night, shot on VHSMO Prototype Version 3.1",
-      caption: "an iconic night, in 3MP",
+      caption: "an iconic night, in retro",
       story:
         "Captured on Prototype Version 3.1 of VHSMO - imperfect, unforgettable, and exactly how it felt.",
     },
     {
       src: "/story/story4.avif",
-      alt: "A frame shot on VHSMO Prototype Version 2.3 with a 2MP lens",
+      alt: "A frame shot on VHSMO Prototype Version 2.3",
       caption: "the photo that put us on the map",
       story:
-        "Shot on VHSMO Prototype Version 2.3 with a 2MP lens - the frame that started our social media journey.",
+        "Shot on VHSMO Prototype Version 2.3 - the frame that started our social media journey.",
     },
     {
       src: "/story/story5.jpg",
@@ -175,57 +175,36 @@ export const careers = {
 export const shotOn = {
   kicker: "Shot on VHSMO / Vol. I",
   headline: "Real moments. No filters.",
-  photos: [
-    {
-      src: "/vhsmoclicks/one.jpg",
-      alt: "Two friends dressed up at a house party",
-    },
-    {
-      src: "/vhsmoclicks/two.JPEG",
-      alt: "A night out, caught in direct flash",
-    },
-    {
-      src: "/vhsmoclicks/three.jpg",
-      alt: "An in-between moment shot on VHSMO",
-    },
-    { src: "/vhsmoclicks/four.jpeg", alt: "A trip photographed on VHSMO" },
-    { src: "/vhsmoclicks/five.JPG", alt: "Golden hour shot on VHSMO" },
-    { src: "/vhsmoclicks/six.jpg", alt: "Friends shot on VHSMO" },
-    { src: "/vhsmoclicks/seven.jpg", alt: "A quiet moment shot on VHSMO" },
-    { src: "/vhsmoclicks/eight.jpg", alt: "A night out shot on VHSMO" },
-    {
-      src: "/vhsmoclicks/nine.jpg",
-      alt: "Friends in direct flash, shot on VHSMO",
-    },
-    { src: "/vhsmoclicks/eleven.jpg", alt: "A candid moment shot on VHSMO" },
-    {
-      src: "/vhsmoclicks/twentythree.jpg",
-      alt: "An evening out shot on VHSMO",
-    },
-    { src: "/vhsmoclicks/twelve.jpg", alt: "A quiet moment shot on VHSMO" },
-    { src: "/vhsmoclicks/twentyone.jpg", alt: "A day out shot on VHSMO" },
-    {
-      src: "/vhsmoclicks/fourteen.JPEG",
-      alt: "A moment between friends, shot on VHSMO",
-    },
-    { src: "/vhsmoclicks/eighteen.jpg", alt: "Golden hour, shot on VHSMO" },
-    { src: "/vhsmoclicks/sixteen.JPEG", alt: "A night in, shot on VHSMO" },
-    { src: "/vhsmoclicks/seventeen.jpg", alt: "A trip photographed on VHSMO" },
-    { src: "/vhsmoclicks/fifteen.jpg", alt: "A party caught on VHSMO" },
-    {
-      src: "/vhsmoclicks/nineteen.jpg",
-      alt: "An in-between moment shot on VHSMO",
-    },
-    { src: "/vhsmoclicks/twenty.jpg", alt: "A quiet moment shot on VHSMO" },
-    { src: "/vhsmoclicks/thirteen.JPEG", alt: "Friends shot on VHSMO" },
-    { src: "/vhsmoclicks/twentytwo.jpg", alt: "A late night shot on VHSMO" },
-    {
-      src: "/vhsmoclicks/ten.jpg",
-      alt: "A candid frame shot on VHSMO",
-    },
-    { src: "/vhsmoclicks/twentyfour.jpg", alt: "A weekend shot on VHSMO" },
-    { src: "/vhsmoclicks/twentyfive.jpg", alt: "A moment caught on VHSMO" },
+  /** First row of the roll (drifts left). Listed in on-screen order. */
+  topPhotos: [
+    { src: "/vhsmoclicks/twentythree.jpg", alt: "An evening out shot on VHSMO" },
+    { src: "/vhsmoclicks/new-05.jpg", alt: "A moment shot on VHSMO" },
+    { src: "/vhsmoclicks/new-08.jpg", alt: "A moment shot on VHSMO" },
     { src: "/vhsmoclicks/twentysix.JPEG", alt: "A night out shot on VHSMO" },
+    { src: "/vhsmoclicks/twentyone.jpg", alt: "A day out shot on VHSMO" },
+    { src: "/vhsmoclicks/new-03.jpg", alt: "A moment shot on VHSMO" },
+    { src: "/vhsmoclicks/two.JPEG", alt: "A night out, caught in direct flash" },
+    { src: "/vhsmoclicks/new-12.jpg", alt: "A moment shot on VHSMO" },
+    { src: "/vhsmoclicks/new-10.jpg", alt: "A moment shot on VHSMO" },
+    { src: "/vhsmoclicks/new-04.jpg", alt: "A moment shot on VHSMO" },
+    { src: "/vhsmoclicks/new-14.jpg", alt: "A moment shot on VHSMO" },
+    { src: "/vhsmoclicks/new-02.jpg", alt: "A moment shot on VHSMO" },
+  ],
+  /** Second row of the roll (drifts right). Listed in on-screen order. */
+  bottomPhotos: [
+    { src: "/vhsmoclicks/new-01.jpg", alt: "A moment shot on VHSMO" },
+    { src: "/vhsmoclicks/eighteen.jpg", alt: "Golden hour, shot on VHSMO" },
+    { src: "/vhsmoclicks/new-09.jpg", alt: "A moment shot on VHSMO" },
+    { src: "/vhsmoclicks/thirteen.JPEG", alt: "Friends shot on VHSMO" },
+    { src: "/vhsmoclicks/new-06.jpg", alt: "A moment shot on VHSMO" },
+    { src: "/vhsmoclicks/new-11.jpg", alt: "A moment shot on VHSMO" },
+    { src: "/vhsmoclicks/twentyfour.jpg", alt: "A weekend shot on VHSMO" },
+    { src: "/vhsmoclicks/seventeen.jpg", alt: "A trip photographed on VHSMO" },
+    { src: "/vhsmoclicks/new-07.jpg", alt: "A moment shot on VHSMO" },
+    { src: "/vhsmoclicks/twentytwo.jpg", alt: "A late night shot on VHSMO" },
+    { src: "/vhsmoclicks/new-13.jpg", alt: "A moment shot on VHSMO" },
+    { src: "/vhsmoclicks/twentyfive.jpg", alt: "A moment caught on VHSMO" },
+    { src: "/vhsmoclicks/nineteen.jpg", alt: "An in-between moment shot on VHSMO" },
   ],
   marquee: "now rolling",
 };
