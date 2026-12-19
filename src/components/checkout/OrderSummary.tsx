@@ -22,6 +22,7 @@ import {
   type CodAvailability,
   type PaymentChoice,
 } from "./PaymentMethodSelect";
+import { CodConfirmModal } from "./CodConfirmModal";
 
 type RazorpayResponse = {
   razorpay_order_id: string;
@@ -89,6 +90,7 @@ export function OrderSummary({
   const hasSoldOut = soldOutIds.size > 0;
   const router = useRouter();
   const [processing, setProcessing] = useState(false);
+  const [codConfirmOpen, setCodConfirmOpen] = useState(false);
   const [method, setMethod] = useState<PaymentChoice>("prepaid");
   const [codError, setCodError] = useState("");
   const isCod = method === "cod";
@@ -147,7 +149,8 @@ export function OrderSummary({
 
     if (isCod) {
       setCodError("");
-      await placeCodOrder(emailToken);
+      track("cod_confirm_shown", { source: "checkout" });
+      setCodConfirmOpen(true);
       return;
     }
 
@@ -386,6 +389,13 @@ track("pay_securely_clicked", {
     }
   };
 
+  const confirmCod = async () => {
+    if (processing || !emailToken) return;
+    track("cod_confirmed", { source: "checkout" });
+    await placeCodOrder(emailToken);
+    setCodConfirmOpen(false);
+  };
+
   // Display only - the server recomputes every rupee.
   const codTotal = total + COD_FEE_DISPLAY;
   const finalTotal = isCod ? codTotal : total;
@@ -500,6 +510,13 @@ track("pay_securely_clicked", {
             disabled={processing}
           />
         )}
+        <CodConfirmModal
+          open={codConfirmOpen}
+          total={codTotal}
+          loading={processing}
+          onConfirm={confirmCod}
+          onClose={() => setCodConfirmOpen(false)}
+        />
         {codError && (
           <p
             role="alert"
