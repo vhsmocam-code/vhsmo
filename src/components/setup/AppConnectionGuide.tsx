@@ -1,10 +1,9 @@
-import { ChevronDown, RefreshCw } from "lucide-react";
+import { ChevronDown, Download, RefreshCw } from "lucide-react";
 import { Reveal } from "@/components/brand/Reveal";
 import { cn } from "@/lib/utils";
 import { appGuide } from "@/lib/setup";
 import { LoopVideo } from "./LoopVideo";
 import { JoinDetails } from "./JoinDetails";
-import { MediaSlot } from "./MediaSlot";
 import { AppShowcase } from "./AppShowcase";
 import { StoreBadges } from "./StoreBadges";
 
@@ -21,7 +20,7 @@ export function AppConnectionGuide() {
     >
       <div className="shell">
         <div className="grid grid-cols-12 items-center gap-y-8 lg:gap-y-10 lg:gap-x-10 xl:gap-x-16">
-          <div className="col-span-12 lg:order-2 lg:col-span-5 lg:col-start-8">
+          <div className="col-span-12 lg:col-span-8 lg:col-start-3">
             <Reveal>
               <span className="font-marker block text-5xl leading-none tabular-nums text-kodak sm:text-7xl">
                 {appGuide.number}
@@ -44,13 +43,14 @@ export function AppConnectionGuide() {
               <FirmwareNotice compact />
             </Reveal>
           </div>
-          <div className="col-span-12 mx-auto w-full max-w-xl lg:order-1 lg:col-span-6 lg:max-w-none">
-            <MediaSlot config={appGuide.media} />
-          </div>
         </div>
 
         {/* The app itself: pinned phone on laptops, a plain list on phones */}
         <AppShowcase />
+
+        <Reveal className="mx-auto mt-16 max-w-4xl sm:mt-20">
+          <OffloadGuide />
+        </Reveal>
 
         {/* Laptops: the update notice follows the app tour */}
         <Reveal className="mx-auto mt-16 hidden max-w-3xl lg:block">
@@ -80,7 +80,7 @@ function FirmwareNotice({ compact = false }: { compact?: boolean }) {
         </div>
         <h3 className="display mt-2 text-xl text-halide">{f.title}</h3>
         <p className="mt-1.5 text-sm leading-relaxed text-halide/75">{f.short}</p>
-        <details className="group mt-3 border-t border-halide/15 pt-3">
+        <details open className="group mt-3 border-t border-halide/15 pt-3">
           <summary className="flex min-h-9 cursor-pointer list-none items-center justify-between gap-3 text-sm font-semibold text-kodak [&::-webkit-details-marker]:hidden">
             What to expect
             <ChevronDown aria-hidden className="size-4 transition-transform group-open:rotate-180" />
@@ -94,7 +94,7 @@ function FirmwareNotice({ compact = false }: { compact?: boolean }) {
               </li>
             ))}
           </ul>
-          <UpdateFlow className="mt-5" />
+          <PhoneFlow flow={f.flow} className="mt-5" />
         </details>
       </div>
     );
@@ -115,14 +115,20 @@ function FirmwareNotice({ compact = false }: { compact?: boolean }) {
           </li>
         ))}
       </ul>
-      <UpdateFlow className="mt-8" />
+      <PhoneFlow flow={f.flow} className="mt-8" />
     </div>
   );
 }
 
-/** The update, start to finish, in one phone: tap, wait, done. */
-function UpdateFlow({ className }: { className?: string }) {
-  const { flow } = appGuide.firmware;
+/** A flow recorded in the app, start to finish, in one phone. */
+type Flow = {
+  sources: { src: string; type: string }[];
+  poster: string;
+  label: string;
+  steps: string[];
+};
+
+function PhoneFlow({ flow, className }: { flow: Flow; className?: string }) {
   return (
     <figure className={cn("flex flex-col items-center sm:items-start", className)}>
       <div className="@container relative w-[min(56vw,13rem)]">
@@ -141,5 +147,31 @@ function UpdateFlow({ className }: { className?: string }) {
         ))}
       </figcaption>
     </figure>
+  );
+}
+
+/** Offloading: photos from the camera to the phone. Phone on the left, steps on the right. */
+function OffloadGuide() {
+  const o = appGuide.offload;
+  return (
+    <div className="grid items-center gap-8 border-2 border-halide/15 bg-darkroom-deep/40 p-5 sm:p-8 md:grid-cols-[auto_1fr] md:gap-12">
+      <PhoneFlow flow={o.flow} className="md:items-center" />
+      <div>
+        <div className="flex items-center gap-3">
+          <Download aria-hidden className="size-5 text-kodak" />
+          <span className="eyebrow text-kodak">{o.tag}</span>
+        </div>
+        <h3 className="display mt-4 text-[clamp(1.5rem,3vw,2.4rem)] text-halide">{o.title}</h3>
+        <p className="mt-4 max-w-xl text-base leading-relaxed text-halide/75">{o.body}</p>
+        <ul className="mt-6 flex flex-col gap-3 text-sm leading-relaxed text-halide/80 sm:text-base">
+          {o.points.map((point) => (
+            <li key={point} className="flex gap-3">
+              <span aria-hidden className="mt-2 size-1.5 shrink-0 rounded-full bg-kodak" />
+              <span>{point}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
   );
 }

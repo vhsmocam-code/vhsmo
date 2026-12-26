@@ -202,6 +202,26 @@ export const appGuide = {
       steps: ["Tap Update", "Wait ~30 sec", "Tap Done"],
     },
   },
+  /** Moving photos from the camera to the phone (iOS simulator capture, demo photos, looping). */
+  offload: {
+    tag: "Offloading",
+    title: "Bring your photos across.",
+    body: "When your camera shows Connected, tap Offload media. Your photos copy to your phone in a few moments and land in a new roll, ready to browse, favourite and share.",
+    points: [
+      "Keep the camera on and close to your phone while it copies.",
+      "Offloading frees up space on your camera for new photos.",
+      "Once your photos are saved to your phone, they are deleted from the camera. Check your roll before you shoot more.",
+    ],
+    flow: {
+      sources: [
+        { src: "/setup/step-05/offload-flow.webm", type: "video/webm" },
+        { src: "/setup/step-05/offload-flow.mp4", type: "video/mp4" },
+      ],
+      poster: "/setup/step-05/offload-1-button.webp",
+      label: "The VHSMO app offloading photos: tap Offload media, watch them save to your phone, then open the new roll",
+      steps: ["Tap Offload media", "Watch it save", "Find your roll"],
+    },
+  },
   /**
    * The scroll story: four real screens from the app (iOS simulator
    * captures, demo photos, mock camera) that change in one phone as the
