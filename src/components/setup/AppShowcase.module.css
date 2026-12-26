@@ -57,3 +57,12 @@
     width: calc(min(72svh, 46rem, 100svh - 8rem) * 0.46);
   }
 }
+
+/* Caption swap in the phone carousel. */
+.fade {
+  animation: carouselFade 350ms ease-out;
+}
+@keyframes carouselFade {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}

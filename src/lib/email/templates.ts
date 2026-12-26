@@ -377,3 +377,83 @@ ${codNote}
 
   return { html, text };
 }
+
+
+// ── Abandoned checkout reminder ─────────────────────────────────────────────
+
+export const ABANDONED_SUBJECT = "Complete your VHSMO order! 📸";
+
+const FIRST_NAME_FALLBACK = "there";
+
+/** First word of a customer name, tidied; "there" when there is none. */
+export function firstNameOf(name: unknown): string {
+  const first = String(name ?? "").trim().split(/\s+/)[0] ?? "";
+  return first || FIRST_NAME_FALLBACK;
+}
+
+/**
+ * "Complete your order" reminder for someone who started a prepaid checkout
+ * and left. Same family as the other emails (logo strip, white card, help
+ * band) with a plain, personal tone: left-aligned paragraphs, one button, a
+ * plain-text twin, and a real preheader.
+ */
+export function renderAbandonedEmail(a: {
+  name?: unknown;
+  checkoutUrl: string;
+  assetBase?: string;
+}): { html: string; text: string } {
+  const first = firstNameOf(a.name);
+  const url = a.checkoutUrl;
+  const p = (inner: string, extra = "") =>
+    `<p style="margin:0 0 16px;font-size:16px;line-height:1.65;color:${INK};${extra}">${inner}</p>`;
+
+  const body = `
+${p(`Hey ${esc(first)},`)}
+${p("Thank you for your interest in VHSMO! We noticed you were close to completing your purchase.")}
+${p("Just a quick heads-up - once you start checkout, your VHSMO is reserved for <strong>10 minutes</strong>. After this window, the unit may be released and made available to another customer.")}
+${p("We're currently offering <strong>FLAT ₹1,000 OFF</strong> on VHSMO Vol. 1 for a limited time. With limited stock available, we'd recommend securing your unit soon.")}
+${p("We already have hundreds of customers enjoying their VHSMO, and you can find customer reviews, experiences and photos shot on VHSMO online.")}
+<table role="presentation" cellpadding="0" cellspacing="0" style="margin:26px 0 28px;">
+<tr><td align="center" bgcolor="${BLUE}" style="background:${BLUE};border-radius:6px;">
+<a href="${esc(url)}" style="display:inline-block;padding:15px 36px;font-family:${FONT};font-size:15px;font-weight:700;color:#ffffff;text-decoration:none;">Complete your order</a>
+</td></tr>
+</table>
+${p('If you have any questions, concerns or need assistance before completing your purchase, please reach out to us at <a href="mailto:team@vhsmo.com" style="color:' + BLUE + ';font-weight:700;">team@vhsmo.com</a>. We\'d be more than happy to help you out!')}
+${p("We're excited to get a VHSMO into your hands and welcome you to the VHSMO family! 💛")}
+<p style="margin:0 0 4px;font-size:16px;line-height:1.65;color:${INK};">Best regards,<br>Team VHSMO</p>
+<p style="margin:24px 0 0;font-size:12px;line-height:1.5;color:${MUTE};">Button not working? Paste this link into your browser:<br><a href="${esc(url)}" style="color:${MUTE};word-break:break-all;">${esc(url)}</a></p>
+<p style="margin:10px 0 0;font-size:12px;line-height:1.5;color:${MUTE};">This is a one-time reminder about the checkout you started. Don't want reminders like this? Just reply with "unsubscribe".</p>`;
+
+  const html = emailShell({
+    preheader: "Your VHSMO is waiting - FLAT ₹1,000 OFF for a limited time.",
+    body,
+    assetBase: a.assetBase ?? DEFAULT_ASSET_BASE,
+    showTiles: false,
+  });
+
+  const text = [
+    `Hey ${first},`,
+    "",
+    "Thank you for your interest in VHSMO! We noticed you were close to completing your purchase.",
+    "",
+    "Just a quick heads-up - once you start checkout, your VHSMO is reserved for 10 minutes. After this window, the unit may be released and made available to another customer.",
+    "",
+    "We're currently offering FLAT ₹1,000 OFF on VHSMO Vol. 1 for a limited time. With limited stock available, we'd recommend securing your unit soon.",
+    "",
+    "We already have hundreds of customers enjoying their VHSMO, and you can find customer reviews, experiences and photos shot on VHSMO online.",
+    "",
+    `Complete your order: ${url}`,
+    "",
+    "If you have any questions, concerns or need assistance before completing your purchase, please reach out to us at team@vhsmo.com. We'd be more than happy to help you out!",
+    "",
+    "We're excited to get a VHSMO into your hands and welcome you to the VHSMO family! 💛",
+    "",
+    "Best regards,",
+    "Team VHSMO",
+    "",
+    '--',
+    'This is a one-time reminder about the checkout you started. Don\'t want reminders like this? Just reply with "unsubscribe".',
+  ].join("\n");
+
+  return { html, text };
+}

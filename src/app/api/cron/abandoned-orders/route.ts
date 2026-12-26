@@ -1,52 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
 import { supabase } from "@/lib/supabase";
-import { sendEmail } from "@/lib/email";
+import { emailAssetBase, sendEmail } from "@/lib/email";
+import { ABANDONED_SUBJECT, renderAbandonedEmail } from "@/lib/email/templates";
 import { ORDERS_TABLE } from "@/lib/orders/table";
 
-function abandonedCheckoutEmail({
-  name,
-  checkoutUrl,
-}: {
-  name: string;
-  checkoutUrl: string;
-}) {
-  return `
-<!DOCTYPE html>
-<html>
-<body style="font-family: Arial, Helvetica, sans-serif; color:#222; line-height:1.7; font-size:16px;">
-
-  <p>Hi ${name || "there"},</p>
-  
-<p>
-Thank you for your interest in <strong>VHSMO</strong> — we noticed you were close to completing your purchase.
-Just a quick heads-up: once you start checkout, your VHSMO is held for just <strong>10 minutes</strong>.
-Beyond that window, the unit may be released and assigned to another buyer.
-</p>
-
-<p>
-Availability is limited, so we'd recommend securing your unit soon.
-</p>
-
-<p>
-<a href="${checkoutUrl}">
-Complete your order
-    </a>
-  </p>
-
-<p>
-If you have any questions or need help completing your order, feel free to reply to this email—we're happy to assist.
-We're excited to get a VHSMO into your hands.
-</p>
-
-<p>
-Best regards,<br/>
-Team VHSMO
-</p>
-
-</body>
-</html>
-`;
-}
 export async function GET(request: NextRequest) {
   try {
     // Protect the endpoint
@@ -93,13 +50,20 @@ const { data: orders, error } = await supabase
     console.log(`Found ${orders.length} pending orders, ${uniqueOrders.length} unique customers.`);
     for (const order of uniqueOrders) {
       try {
+        const { html, text } = renderAbandonedEmail({
+          name: order.customer_name,
+          checkoutUrl: `${emailAssetBase()}/checkout`,
+          assetBase: emailAssetBase(),
+        });
         await sendEmail({
           to: order.email,
-          subject: "Complete your VHSMO order",
-          html: abandonedCheckoutEmail({
-            name: order.customer_name,
-            checkoutUrl: `${process.env.NEXT_PUBLIC_SITE_URL}/checkout`,
-          }),
+          subject: ABANDONED_SUBJECT,
+          html,
+          text,
+          replyTo: "team@vhsmo.com",
+          headers: {
+            "List-Unsubscribe": "<mailto:team@vhsmo.com?subject=unsubscribe>",
+          },
         });
 
         // Mark ALL pending orders of this email as emailed

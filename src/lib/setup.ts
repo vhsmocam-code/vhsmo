@@ -184,12 +184,23 @@ export const appGuide = {
   firmware: {
     tag: "Important",
     title: "Your first update is required.",
+    short: "Charge to 2+ bars, keep the camera on and follow the app.",
     body: "The first time you connect your VHSMO to the app, you'll be asked to install a firmware update. It includes important fixes and optimisations, so it's compulsory. Future updates arrive the same way.",
     points: [
       "Follow the instructions in the app.",
       "Keep your camera powered on and connected the whole time.",
       "Charge it first: updates need at least 2 battery bars.",
     ],
+    /** The update as it plays in the app (iOS simulator capture, looping). */
+    flow: {
+      sources: [
+        { src: "/setup/step-05/update-flow.webm", type: "video/webm" },
+        { src: "/setup/step-05/update-flow.mp4", type: "video/mp4" },
+      ],
+      poster: "/setup/step-05/update-1-prompt.webp",
+      label: "The VHSMO app's forced firmware update: tap Update firmware, wait about 30 seconds, then tap Done",
+      steps: ["Tap Update", "Wait ~30 sec", "Tap Done"],
+    },
   },
   /**
    * The scroll story: four real screens from the app (iOS simulator
