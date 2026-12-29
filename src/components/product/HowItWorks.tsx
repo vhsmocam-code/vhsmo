@@ -2,7 +2,9 @@
 
 import { Usb } from "lucide-react";
 import { Reveal } from "@/components/brand/Reveal";
-import { AppConnect, ReadyToShoot, WifiOn } from "@/components/setup/illustrations";
+import { AppConnect } from "@/components/setup/illustrations/AppConnect";
+import { ReadyToShoot } from "@/components/setup/illustrations/ReadyToShoot";
+import { WifiOn } from "@/components/setup/illustrations/WifiOn";
 import { howItWorks } from "@/lib/products";
 
 const scenes = {

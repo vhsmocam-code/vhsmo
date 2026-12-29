@@ -4,14 +4,12 @@ import { AnimatePresence, motion } from "framer-motion";
 import { Pause, Play } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
-import {
-  AppConnect,
-  Charging,
-  NotificationLight,
-  PowerOn,
-  ReadyToShoot,
-  WifiOn,
-} from "./illustrations";
+import { AppConnect } from "./illustrations/AppConnect";
+import { Charging } from "./illustrations/Charging";
+import { NotificationLight } from "./illustrations/NotificationLight";
+import { PowerOn } from "./illustrations/PowerOn";
+import { ReadyToShoot } from "./illustrations/ReadyToShoot";
+import { WifiOn } from "./illustrations/WifiOn";
 import styles from "./illustrations/illustrations.module.css";
 
 const scenes = [

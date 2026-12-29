@@ -52,6 +52,7 @@ export function Header() {
     !!pathname &&
     (pathname.startsWith("/product") ||
       pathname.startsWith("/checkout") ||
+      pathname.startsWith("/setup") ||
       pathname.startsWith("/legal"));
   const darkText = lightTop && !scrolled;
 
@@ -63,6 +64,7 @@ export function Header() {
     !!pathname &&
     !scrolled &&
     (pathname.startsWith("/legal") ||
+      pathname.startsWith("/setup") ||
       pathname.startsWith("/checkout/success"));
   const logo = brownLogoTop
     ? { src: "/brownTrans.png", width: 748, height: 679 }

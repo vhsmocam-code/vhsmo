@@ -1,0 +1,89 @@
+/* The marked-up camera. The stage carries data-step (0 = the whole camera,
+   labelled; 1 to 3 = a step); everything below reacts to that. */
+
+.stage {
+  position: relative;
+  aspect-ratio: 1080 / 900;
+  /* What to look at (fx, fy) and where it should land (cx, cy), in % */
+  --z: 1;
+  --fx: 50;
+  --fy: 50;
+  --cx: 50;
+  --cy: 50;
+}
+.zoom {
+  position: absolute;
+  inset: 0;
+  transform-origin: 0 0;
+  transform: translate(
+      calc((var(--cx) - var(--fx) * var(--z)) * 1%),
+      calc((var(--cy) - var(--fy) * var(--z)) * 1%)
+    )
+    scale(var(--z));
+  transition: transform 700ms cubic-bezier(0.3, 0, 0.1, 1);
+}
+.stage[data-step="1"] { --z: 2.1; --fx: 25; --fy: 62; --cx: 42; --cy: 50; }
+.stage[data-step="2"] { --z: 1.9; --fx: 66; --fy: 38; --cx: 48; --cy: 48; }
+.stage[data-step="3"] { --z: 1; }
+@media (min-width: 1024px) {
+  .stage[data-step="1"] { --z: 1.24; --fx: 20; --fy: 62; --cx: 22; --cy: 60; }
+  .stage[data-step="2"] { --z: 1.24; --fx: 61; --fy: 34; --cx: 72; --cy: 38; }
+}
+
+/* Soft ground shadow, so the cutout sits on the page */
+.body { filter: drop-shadow(0 0.3rem 0.35rem rgba(31, 26, 24, 0.25)); }
+@media (min-width: 1024px) {
+  .body { filter: drop-shadow(0 1.1rem 1.1rem rgba(31, 26, 24, 0.22)); }
+}
+
+/* ---- 1: the slider ---- */
+/* 29 units up is ON, measured on the photo; % is of the knob's own size */
+.knob { filter: drop-shadow(0 2px 2px rgba(31, 26, 24, 0.45)); }
+.stage[data-step="1"] .knob { animation: slide 500ms cubic-bezier(0.5, 0, 0.2, 1) 1300ms both; }
+.stage[data-step="2"] .knob,
+.stage[data-step="3"] .knob { transform: translateY(-35%); }
+@keyframes slide { from { transform: none; } to { transform: translateY(-35%); } }
+
+/* ---- 2: the light ---- */
+.light {
+  opacity: 0;
+  background: #ff2a1f;
+  box-shadow: 0 0 0.35rem 0.12rem rgba(255, 42, 31, 0.85), 0 0 1.4rem 0.5rem rgba(255, 42, 31, 0.5);
+}
+.stage[data-step="2"] .light { animation: glow 3000ms linear 200ms both; }
+@keyframes glow {
+  0% { opacity: 0; }
+  6%, 94% { opacity: 1; }
+  100% { opacity: 0; }
+}
+.stage[data-step="2"] .wait { animation: hold 2700ms linear 500ms both; }
+.stage[data-step="2"] .ready { animation: ready 200ms ease-out 3250ms both; }
+@keyframes ready { from { opacity: 0; } to { opacity: 1; } }
+@keyframes hold {
+  0% { opacity: 0; }
+  8%, 94% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+/* ---- 3: the shutter ---- */
+.stage[data-step="3"] .shutter { animation: press 320ms ease-in-out 1000ms both; }
+@keyframes press { 0%, 100% { transform: none; } 45% { transform: translateY(30%); } }
+.flash { background: #fff; opacity: 0; pointer-events: none; }
+.stage[data-step="3"] .flash { animation: flash 420ms ease-out 1130ms both; }
+@keyframes flash { 0%, 100% { opacity: 0; } 18% { opacity: 0.55; } }
+/* What was in the viewfinder grows out of it into a print */
+.shot {
+  opacity: 0;
+  transform: rotate(-5deg);
+  box-shadow: 0.3rem 0.6rem 1.2rem rgba(31, 26, 24, 0.32);
+}
+.stage[data-step="3"] .shot { animation: develop 620ms cubic-bezier(0.16, 1, 0.3, 1) 1350ms both; }
+@keyframes develop {
+  0% { opacity: 0; transform: translate(34%, -78%) scale(0.24); }
+  25% { opacity: 1; }
+  100% { opacity: 1; transform: rotate(-5deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .zoom { transition: none; }
+}

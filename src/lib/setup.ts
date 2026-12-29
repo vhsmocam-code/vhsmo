@@ -18,17 +18,7 @@ export const CAMERA_WIFI = {
  * while media loads.
  */
 /** Drawn, animated stand-ins (src/components/setup/illustrations). */
-export type IllustrationId =
-  | "power-on"
-  | "notification-light"
-  | "ready-to-shoot"
-  | "wifi-on"
-  | "app-connect"
-  | "charging"
-  | "charge-red"
-  | "charge-green"
-  | "usb-transfer"
-  | "reset-button";
+export type IllustrationId = "usb-transfer" | "reset-button";
 
 export type MediaSlotConfig = {
   slot: string;
@@ -45,15 +35,6 @@ export type MediaSlotConfig = {
   fallback?: string;
 };
 
-export const heroMedia: MediaSlotConfig = {
-  slot: "hero/camera",
-  ratio: "6 / 5",
-  fit: "contain",
-  alt: "The VHSMO camera in baby pink",
-  brief: "Hero shot of the VHSMO camera",
-  fallback: "/setup/camera-pink.webp",
-};
-
 export const setupVideo = {
   eyebrow: "Watch",
   title: "Prefer watching? We've got you.",
@@ -65,297 +46,261 @@ export const setupVideo = {
   alt: "VHSMO setup walkthrough video",
 } as const;
 
-export type SetupStepContent = {
+/** The page's three chapters plus help. Ids are the #anchors the chapter bar uses. */
+export const chapters = [
+  { id: "shoot", number: "1", tab: "Shoot", title: "Switch on and shoot.", line: "On, ready, click. That's all it takes." },
+  { id: "photos-app", number: "2", tab: "Get photos", title: "Your photos, right on your phone.", line: "Connect to the VHSMO app and bring your shots across." },
+  { id: "care", number: "3", tab: "Care", title: "Power up. Get back out there.", line: "Charging, battery life and good habits." },
+  { id: "help", number: "?", tab: "Help", title: "Any questions?", line: "Quick fixes, and a real team behind them." },
+] as const;
+
+export type ShootStep = {
   id: string;
-  number: string;
-  /** Short label used by the progress rail. */
-  label: string;
+  /** One word for the tab on phones. */
+  short: string;
   title: string;
   body: string;
-  note?: string;
-  /** Show the note as a highlighted callout with this icon instead of a quiet aside. */
-  noteIcon?: "flash" | "wifi" | "usb" | "reset";
-  media: MediaSlotConfig;
 };
 
-/** Steps 01-04 share one layout. 05 and 06 have their own sections. */
-export const setupSteps: SetupStepContent[] = [
+/** Chapter 1. Card order is the order people do it in. */
+export const shootSteps: ShootStep[] = [
   {
     id: "step-1",
-    number: "01",
-    label: "Switch on",
-    title: "First things first. Switch it on.",
-    body: "Pull the slider from OFF to ON to power up your VHSMO camera.",
-    media: {
-      slot: "step-01/media",
-      illustration: "power-on",
-      ratio: "1 / 1",
-      fit: "cover",
-      alt: "The slider button on the VHSMO camera being moved to ON",
-      brief: "GIF: slider moved to ON",
-    },
+    short: "On",
+    title: "Switch it on.",
+    body: "Pull the slider from OFF to ON to power up your VHSMO. Want flash? Slide it one further, up to Flash.",
   },
   {
     id: "step-2",
-    number: "02",
-    label: "Notification light",
-    title: "Look for the notification light.",
+    short: "Wait",
+    title: "Wait for the light to go out.",
     // Confirmed by the team: red while starting, then no light means ready.
-    body: "As soon as you switch it on, the notification light glows red for a few seconds while your VHSMO starts up, and you'll hear a startup sound. When the light goes out, your camera is on and ready to go. No light means it's ready.",
-    media: {
-      slot: "step-02/media",
-      illustration: "notification-light",
-      ratio: "1 / 1",
-      fit: "contain",
-      alt: "The notification light beside the viewfinder glowing red while the camera starts, then turning off when it is ready",
-      brief: "Close-up GIF: notification LED red during startup, then off",
-    },
+    body: "It glows red for a few seconds and you'll hear a startup sound. No light means it's ready.",
   },
   {
     id: "step-3",
-    number: "03",
-    label: "Ready",
-    title: "That's it. You're ready!",
-    body: "Point your VHSMO at whatever you'd like to capture and press the shutter button. Your photo is saved to the memory card automatically. No screens, no distractions. Just you and the moment.",
-    note: "Want flash? Slide the switch up to Flash and your camera will use flash for your photos.",
-    noteIcon: "flash",
-    media: {
-      slot: "step-03/media",
-      illustration: "ready-to-shoot",
-      ratio: "16 / 9",
-      fit: "cover",
-      alt: "Someone taking a photo with the VHSMO camera",
-      brief: "Wide lifestyle photo or GIF: camera in use",
-    },
-  },
-  {
-    id: "step-4",
-    number: "04",
-    label: "Wi-Fi",
-    title: "Want to see your memories? Connect.",
-    body: "When you want to view or, more importantly, offload your photos, press the Wi-Fi button on your VHSMO. The button will light up to indicate that Wi-Fi is enabled.",
-    note: "Wi-Fi is only needed when you access your photos through the VHSMO app.",
-    noteIcon: "wifi",
-    media: {
-      slot: "step-04/media",
-      illustration: "wifi-on",
-      ratio: "1 / 1",
-      fit: "cover",
-      alt: "The Wi-Fi button on the VHSMO camera being pressed and lighting up",
-      brief: "GIF: Wi-Fi button pressed and lighting up",
-    },
+    short: "Click",
+    title: "Press the shutter.",
+    body: "Point at whatever you'd like to capture and click. Your photo saves to the memory card automatically.",
   },
 ];
 
+/** Chapter 2, before the phone player. */
+export const connect = {
+  /** The first connection triggers a compulsory firmware update. */
+  firmware: {
+    tag: "read this first",
+    title: "Your first update is required.",
+    body: "The first time you connect, the app asks you to install a firmware update. It includes important fixes, so it's compulsory. Future updates arrive the same way.",
+    points: [
+      "Charge first: updates need at least 2 battery bars.",
+      "Keep your camera on and connected the whole time.",
+      "Follow the instructions in the app.",
+    ],
+    link: "See the update",
+  },
+  app: {
+    title: "Get the VHSMO app.",
+    body: "It's how your photos get from the camera to your phone.",
+  },
+  wifi: {
+    title: "Press the Wi-Fi button.",
+    body: "It lights up white when Wi-Fi is on. Then open the app and join your camera when it asks.",
+  },
+};
+
 /**
- * A yellow ring drawn around a button on an app screenshot. `x`/`y` place
- * its centre as a percent of the screenshot's width/height; `w`, `h` and
- * the corner radius `r` are a percent of the screenshot's width (so the
- * ring keeps its shape at any size). Without `r` the ring is a pill/circle.
+ * Handwriting beside the phone with an arrow to the button that matters.
+ * Coordinates are in the app screen's own 480 x 1044 units (outside that =
+ * beside the phone). On clips, `from`/`to` are the seconds it applies to.
  */
-export type TourHighlight = { x: number; y: number; w: number; h: number; r?: number };
-export type TourScreen = {
+export type PhoneNote = { lines: string[]; x: number; y: number; r?: number; arrow: string; from?: number; to?: number };
+type PlayerBase = {
   id: string;
   title: string;
   caption: string;
-  src: string;
+  /** Small label beside the title. */
+  tag?: string;
+  /** Something people must not miss, shown in yellow. */
+  warning?: string;
   alt: string;
-  /** Colour of the soft glow behind the phone. */
-  glow: string;
-  highlights: TourHighlight[];
+  notes: PhoneNote[];
+};
+/** One step of the phone player: a real app screenshot, or a clip recorded in the app. */
+export type PlayerStep = PlayerBase &
+  (
+    | { kind: "still"; src: string }
+    | { kind: "clip"; poster: string; sources: { src: string; type: string }[] }
+  );
+
+const refreshClip = [
+  { src: "/setup/step-05/refresh-flow.webm", type: "video/webm" },
+  { src: "/setup/step-05/refresh-flow.mp4", type: "video/mp4" },
+];
+
+/** The pull-to-refresh moment, right after the walkthrough. */
+export const pullToRefresh = {
+  steps: ["Press the shutter.", "Pull down on Live Gallery.", "There it is."],
+  note: "Photos you take with the yellow button in the app show up by themselves. No pulling needed.",
+  alt: "Live Gallery is pulled down, and a new group photo appears at the top",
+  poster: "/setup/step-05/refresh-1-gallery.webp",
+  sources: refreshClip,
 };
 
-/** Step 05: connect through the VHSMO app. */
-export const appGuide = {
-  id: "step-5",
-  number: "05",
-  label: "App",
-  title: "Your photos, right on your phone.",
-  body: "Open the VHSMO app and follow the on-screen instructions to connect your camera and access your photos.",
-  media: {
-    slot: "step-05/camera",
-    illustration: "app-connect",
-    ratio: "4 / 3",
-    fit: "cover",
-    alt: "The VHSMO camera connecting to the VHSMO app",
-    brief: "Camera + phone connecting (photo or GIF)",
-  } satisfies MediaSlotConfig,
-  /** The first connection triggers a compulsory firmware update. */
-  firmware: {
-    tag: "Important",
-    title: "Your first update is required.",
-    short: "Charge to 2+ bars, keep the camera on and follow the app.",
-    body: "The first time you connect your VHSMO to the app, you'll be asked to install a firmware update. It includes important fixes and optimisations, so it's compulsory. Future updates arrive the same way.",
-    points: [
-      "Follow the instructions in the app.",
-      "Keep your camera powered on and connected the whole time.",
-      "Charge it first: updates need at least 2 battery bars.",
-    ],
-    /** The update as it plays in the app (iOS simulator capture, looping). */
-    flow: {
+/**
+ * The phone player. Screens and clips are iOS simulator captures with demo
+ * photos and a mock camera. Arrows are measured from those screens; re-measure if they
+ * change.
+ */
+export const player = {
+  steps: [
+    {
+      id: "connect",
+      kind: "still",
+      title: "Connect",
+      caption: "You're in when Home says Connected and shows your camera's battery level.",
+      src: "/setup/step-05/tour-home.webp",
+      alt: "The VHSMO app's Home screen: the pink camera, Connected with 86% battery, and an Offload media button",
+      notes: [{ lines: ["all", "set!"], x: -156, y: 590, r: -5, arrow: "M-104 536 C -98 492, -50 466, 6 466 M-20 442 L 8 466 L -18 490" }],
+    },
+    {
+      id: "update",
+      kind: "clip",
+      title: "Update",
+      tag: "First time only",
+      caption: "Tap Update firmware, wait about 30 seconds, then tap Done.",
+      warning: "Keep the camera on until it finishes.",
+      alt: "The VHSMO app's required firmware update: tap Update firmware, wait about 30 seconds, then tap Done",
+      notes: [
+        { lines: ["tap", "this"], x: -160, y: 790, r: -5, arrow: "M-104 858 C -96 922, -44 966, 30 958 M2 932 L 32 957 L 5 984", from: 0, to: 1 },
+        { lines: ["keep", "it on!"], x: -168, y: 790, r: -5, arrow: "M-104 858 C -96 926, -44 986, 26 982 M-2 956 L 28 981 L 1 1008", from: 1.3, to: 4.9 },
+        { lines: ["tap", "done"], x: -160, y: 790, r: -5, arrow: "M-104 858 C -96 922, -44 966, 30 958 M2 932 L 32 957 L 5 984", from: 5.5, to: 99 },
+      ],
+      poster: "/setup/step-05/update-1-prompt.webp",
       sources: [
         { src: "/setup/step-05/update-flow.webm", type: "video/webm" },
         { src: "/setup/step-05/update-flow.mp4", type: "video/mp4" },
       ],
-      poster: "/setup/step-05/update-1-prompt.webp",
-      label: "The VHSMO app's forced firmware update: tap Update firmware, wait about 30 seconds, then tap Done",
-      steps: ["Tap Update", "Wait ~30 sec", "Tap Done"],
     },
-  },
-  /** Moving photos from the camera to the phone (iOS simulator capture, demo photos, looping). */
-  offload: {
-    tag: "Offloading",
-    title: "Bring your photos across.",
-    body: "When your camera shows Connected, tap Offload media. Your photos copy to your phone in a few moments and land in a new roll, ready to browse, favourite and share.",
-    points: [
-      "Keep the camera on and close to your phone while it copies.",
-      "Offloading frees up space on your camera for new photos.",
-      "Once your photos are saved to your phone, they are deleted from the camera. Check your roll before you shoot more.",
-    ],
-    flow: {
+    {
+      id: "live",
+      kind: "still",
+      title: "Live Gallery",
+      caption: "Your shots land here as you take them. Tap Remote Capture to take a photo from your phone.",
+      src: "/setup/step-05/tour-live.webp",
+      alt: "The VHSMO app's Live Gallery showing photos from the connected camera in a film strip",
+      notes: [
+        { lines: ["your", "shots"], x: 512, y: 372, r: 4, arrow: "M574 434 C 566 480, 524 500, 470 486 M498 466 L 468 485 L 492 512" },
+        { lines: ["snap", "from", "here"], x: -160, y: 664, r: -5, arrow: "M-106 772 C -88 846, 40 896, 178 874 M152 850 L 181 873 L 154 898" },
+      ],
+    },
+    {
+      id: "refresh",
+      kind: "clip",
+      title: "Pull to refresh",
+      caption: "Shot something on the camera? Pull down on Live Gallery and it appears at the top.",
+      alt: "The VHSMO app's Live Gallery being pulled down; a spinner shows, then a new photo appears at the top",
+      notes: [
+        { lines: ["pull", "down"], x: -160, y: 480, r: -5, arrow: "M150 330 C 158 420, 156 510, 150 600 M116 566 L 150 604 L 186 568", from: 0, to: 2.6 },
+        { lines: ["there", "it is!"], x: -182, y: 480, r: -5, arrow: "M-92 426 C -82 384, -44 352, 14 344 M-14 322 L 17 343 L -6 372", from: 3.35, to: 99 },
+      ],
+      poster: "/setup/step-05/refresh-1-gallery.webp",
+      sources: refreshClip,
+    },
+    {
+      id: "offload",
+      kind: "clip",
+      title: "Offload",
+      caption: "Tap Offload media, then Start. Your photos land on your phone in a new roll.",
+      warning: "Saved photos are deleted from the camera.",
+      alt: "The VHSMO app offloading photos: tap Offload media, watch them save to your phone, then open the new roll",
+      notes: [
+        { lines: ["tap", "this"], x: -160, y: 440, r: -5, arrow: "M-104 506 C -96 548, -50 566, 6 552 M-20 528 L 8 551 L -14 576", from: 0, to: 0.95 },
+        { lines: ["then", "start"], x: -164, y: 790, r: -5, arrow: "M-104 858 C -96 922, -44 966, 30 958 M2 932 L 32 957 L 5 984", from: 1, to: 1.9 },
+        { lines: ["keep", "it on!"], x: -168, y: 760, r: -5, arrow: "M-104 828 C -96 868, -40 892, 30 884 M4 858 L 32 883 L 6 908", from: 2.1, to: 5.8 },
+        { lines: ["new", "roll!"], x: -164, y: 520, r: -5, arrow: "M-100 586 C -92 626, -50 640, 6 628 M-20 602 L 8 627 L -14 652", from: 7.9, to: 99 },
+      ],
+      poster: "/setup/step-05/offload-1-button.webp",
       sources: [
         { src: "/setup/step-05/offload-flow.webm", type: "video/webm" },
         { src: "/setup/step-05/offload-flow.mp4", type: "video/mp4" },
       ],
-      poster: "/setup/step-05/offload-1-button.webp",
-      label: "The VHSMO app offloading photos: tap Offload media, watch them save to your phone, then open the new roll",
-      steps: ["Tap Offload media", "Watch it save", "Find your roll"],
-    },
-  },
-  /**
-   * The scroll story: four real screens from the app (iOS simulator
-   * captures, demo photos, mock camera) that change in one phone as the
-   * visitor scrolls. Highlight positions are measured from
-   * public/setup/step-05/tour-*.webp (900 x 1958); re-measure if the
-   * screenshots change.
-   */
-  tour: [
-    {
-      id: "home",
-      title: "Home",
-      caption: "Once your camera shows Connected with its battery level, tap Offload media to bring your photos across.",
-      src: "/setup/step-05/tour-home.webp",
-      alt: "The VHSMO app's Home screen: the pink camera, Connected with 86% battery, and an Offload media button",
-      glow: "#fdf100",
-      highlights: [
-        { x: 16.6, y: 44.3, w: 33, h: 9 },
-        { x: 50.1, y: 52.3, w: 96.5, h: 21.5, r: 6 },
-      ],
-    },
-    {
-      id: "live",
-      title: "Live Gallery",
-      caption: "Your shots land here as you take them. Tap the Remote Capture button to take a photo from your phone.",
-      src: "/setup/step-05/tour-live.webp",
-      alt: "The VHSMO app's Live Gallery showing photos from the connected camera in a film strip",
-      glow: "#ff5fa2",
-      highlights: [
-        { x: 11.3, y: 9.85, w: 18, h: 8.5 },
-        { x: 50, y: 83.1, w: 19.5, h: 19.5 },
-      ],
     },
     {
       id: "rolls",
+      kind: "still",
       title: "Your rolls",
       caption: "Every offload is saved on your phone as a roll, sorted by day, with your favourites on top.",
       src: "/setup/step-05/tour-rolls.webp",
       alt: "The VHSMO app's Your rolls screen with favourites and offloaded rolls sorted by day",
-      glow: "#1093ff",
-      highlights: [
-        { x: 50.1, y: 25.7, w: 96.5, h: 43, r: 7 },
-        { x: 26.1, y: 55.2, w: 46.5, h: 55.5, r: 6 },
-      ],
+      notes: [{ lines: ["one", "roll"], x: 516, y: 420, r: 4, arrow: "M566 484 C 564 530, 526 560, 468 560 M494 534 L 465 560 L 496 584" }],
     },
     {
       id: "favs",
+      kind: "still",
       title: "Favourites",
-      caption: "Your favourite shots, kept together in one roll. Switch between the film strip and a grid.",
+      caption: "Your favourite shots, together in one roll. Switch between the film strip and a grid.",
       src: "/setup/step-05/tour-favs.webp",
       alt: "The Favourites roll in the VHSMO app, shown as a film strip of photos",
-      glow: "#ff5fa2",
-      highlights: [{ x: 86.8, y: 9.35, w: 21.5, h: 11.5 }],
+      notes: [{ lines: ["swap", "view"], x: 512, y: 236, r: 4, arrow: "M566 182 C 562 130, 524 100, 474 98 M502 74 L 471 98 L 500 122" }],
     },
-  ] as TourScreen[],
+  ] as PlayerStep[],
 };
 
-/** Step 06: charging. */
+/** Chapter 3: charging. */
 export const charging = {
   id: "step-6",
-  number: "06",
-  label: "Charging",
-  title: "Power up. Get back out there.",
-  body: "Plug a USB-C cable into the charging port on the side of your VHSMO, next to the ON/OFF switch. The small light beside the port glows red while it charges and turns green when it's full. It takes up to 8 hours to fully charge.",
-  hours: "8",
-  photos: "1,000+",
-  photosLine: "One full charge lets you capture 1,000+ photos, so you never have to worry about missing a moment.",
-  media: {
-    slot: "step-06/media",
-    illustration: "charging",
-    ratio: "4 / 3",
-    fit: "cover",
-    alt: "The VHSMO turning from the front to its side, where a cable plugs into the USB-C port and the light beside it glows red, then green when charged",
-    brief: "GIF: camera turns to the side port, cable plugs in, light beside the port red then green",
-  } satisfies MediaSlotConfig,
+  title: "Charge it up.",
+  body: "Plug a USB-C cable into the lower opening on the side of your VHSMO. The light in the opening above it tells you the rest.",
   states: [
+    { id: "red" as const, dot: "bg-[#ff3b30]", label: "Red", meaning: "Charging" },
+    { id: "green" as const, dot: "bg-[#34c759]", label: "Green", meaning: "Fully charged" },
+  ],
+  facts: [
+    { value: "8 hrs", label: "at most, to a full charge" },
+    { value: "1,000+", label: "photos on one full charge" },
+  ],
+};
+
+/** Chapter 3: tips. */
+export const tips = {
+  id: "step-7",
+  title: "A few little things to remember.",
+  items: [
     {
-      id: "red",
-      dot: "bg-[#ff3b30]",
-      label: "Red",
-      meaning: "Charging",
-      media: {
-        slot: "step-06/charging-red",
-        illustration: "charge-red",
-        ratio: "4 / 3",
-        fit: "cover",
-        alt: "The small light beside the VHSMO's USB-C port glowing red while it charges",
-        brief: "Photo: light beside the USB-C port glowing red",
-      } satisfies MediaSlotConfig,
+      title: "Save your battery.",
+      photo: "/vhsmoclicks/new-12.jpg",
+      body: "Turn the Wi-Fi button OFF whenever you aren't using the app. It can significantly improve your battery life.",
     },
     {
-      id: "green",
-      dot: "bg-[#34c759]",
-      label: "Green",
-      meaning: "Fully charged",
-      media: {
-        slot: "step-06/charged-green",
-        illustration: "charge-green",
-        ratio: "4 / 3",
-        fit: "cover",
-        alt: "The small light beside the VHSMO's USB-C port glowing green when it is fully charged",
-        brief: "Photo: light beside the USB-C port glowing green",
-      } satisfies MediaSlotConfig,
+      title: "Charge before heading out.",
+      photo: "/vhsmoclicks/new-09.jpg",
+      body: "Make sure your VHSMO is charged before taking it along for the day.",
+    },
+    {
+      title: "Offload your photos.",
+      photo: "/vhsmoclicks/new-03.jpg",
+      body: "Connect through the VHSMO app regularly to view and transfer your captured photos.",
+    },
+    {
+      title: "Stay in the moment.",
+      photo: "/vhsmoclicks/new-04.jpg",
+      body: "Don't check every picture right after taking it. Enjoy the people around you and let the memories happen.",
     },
   ],
 };
 
-/** Unnumbered section after the tips: USB transfer and the reset button. */
-export const goodToKnow = {
-  id: "good-to-know",
-  eyebrow: "Good to know",
-  title: "Two more things, just in case.",
-  items: [
-    {
-      id: "usb",
-      title: "Prefer a cable? Use USB.",
-      body: "Connect your VHSMO to your computer or phone with a USB data cable, open the camera's storage and copy your photos across. When you're done, safely eject the storage before you unplug it.",
-      media: {
-        slot: "good-to-know/usb",
-        illustration: "usb-transfer",
-        ratio: "4 / 3",
-        fit: "cover",
-        alt: "The VHSMO on a desk, wired to a phone with a USB cable; six photos appear on the phone one by one",
-        brief: "GIF: photos copy over USB onto a phone",
-      } satisfies MediaSlotConfig,
-    },
-    {
-      id: "reset",
-      title: "Camera stuck? Reset it.",
-      // Matches the real underside: a small cover marked with a memory-card
-      // icon, an R and a screw. CONFIRM the open layout against hardware.
-      body: "Like any electronic device, your VHSMO can very rarely stop responding. Turn it over and unscrew the small cover on the underside, the one marked with a memory-card icon and an R. Press and hold the reset button (R) for about four seconds, until the indicator lights blink. The camera restarts and you're back to capturing.",
-      note: "Hold for about 4 seconds, until the lights blink.",
-      noteIcon: "reset" as const,
-      media: {
+export type HelpItem = { id: string; question: string; answer: string; media?: MediaSlotConfig };
+
+/** Help: tap-to-open answers. Ids are linkable, e.g. /setup#reset. */
+export const helpItems: HelpItem[] = [
+  {
+    id: "reset",
+    question: "My camera is stuck. How do I reset it?",
+    // Matches the real underside: a small cover marked with a memory-card
+    // icon, an R and a screw. CONFIRM the open layout against hardware.
+    answer: "Turn it over and unscrew the small cover on the underside, the one marked with a memory-card icon and an R. Press and hold the reset button (R) for about four seconds, until the indicator lights blink. The camera restarts and you're back to capturing.",
+    media: {
         slot: "good-to-know/reset",
         illustration: "reset-button",
         ratio: "4 / 3",
@@ -363,40 +308,33 @@ export const goodToKnow = {
         alt: "The VHSMO turning onto its underside, the cover marked with a memory-card icon, an R and a screw coming off to show the card and the reset button",
         brief: "Photo or GIF: underside cover open, reset button pressed",
       } satisfies MediaSlotConfig,
-    },
-  ],
-};
-
-/** Step 07: tips. */
-export const tips = {
-  id: "step-7",
-  number: "07",
-  label: "Tips",
-  title: "A few little things to remember.",
-  items: [
-    {
-      title: "Save your battery.",
-      body: "Keep the Wi-Fi button turned OFF whenever you aren't using the VHSMO app. It can significantly improve your battery life, so switch it off once you're done.",
-    },
-    {
-      title: "Charge before heading out.",
-      body: "Make sure your VHSMO is charged before taking it along for the day.",
-    },
-    {
-      title: "Offload your photos.",
-      body: "Connect through the VHSMO app regularly to view and transfer your captured photos.",
-    },
-    {
-      title: "Stay in the moment.",
-      body: "Don't worry about checking every picture right after taking it. Enjoy the people around you, capture the little things, and let the memories happen naturally.",
-    },
-  ],
-};
-
-/** Order of sections for the progress rail. */
-export const progressSteps = [
-  ...setupSteps.map((s) => ({ id: s.id, number: s.number, label: s.label })),
-  { id: appGuide.id, number: appGuide.number, label: appGuide.label },
-  { id: charging.id, number: charging.number, label: charging.label },
-  { id: tips.id, number: tips.number, label: tips.label },
+  },
+  {
+    id: "wifi-prompt",
+    question: "The app didn't ask me to join the camera.",
+    answer: `Check the camera's Wi-Fi button is lit. Then open your phone's Wi-Fi settings, look for a network ending in "${CAMERA_WIFI.network}" and join it with the password ${CAMERA_WIFI.password}.`,
+  },
+  {
+    id: "no-internet",
+    question: "My phone says the network has no internet.",
+    answer: "That's completely normal. VHSMO connects straight to your phone, no internet needed. Stay on the network.",
+  },
+  {
+    id: "update-battery",
+    question: "The update won't start.",
+    answer: "Updates need at least 2 battery bars. Charge your camera first, then keep it on and connected until the update finishes.",
+  },
+  {
+    id: "usb",
+    question: "Can I use a cable instead of the app?",
+    answer: "Yes. Connect your VHSMO to your computer or phone with a USB data cable, open the camera's storage and copy your photos across. When you're done, safely eject the storage before you unplug it.",
+    media: {
+        slot: "good-to-know/usb",
+        illustration: "usb-transfer",
+        ratio: "4 / 3",
+        fit: "cover",
+        alt: "The VHSMO on a desk, wired to a phone with a USB cable; six photos appear on the phone one by one",
+        brief: "GIF: photos copy over USB onto a phone",
+      } satisfies MediaSlotConfig,
+  },
 ];

@@ -1,0 +1,137 @@
+/* Shared bits for the /setup page. The global reduced-motion rule in
+   globals.css stops every loop and transition here. */
+
+/* ---- Phone player ------------------------------------------------- */
+
+/* The phone takes the height left on one screen: after the header, the
+   chapter bar, the step bars, the caption and the buttons. 0.4597 is the
+   app screens' width/height ratio. */
+.phone {
+  width: calc(clamp(17rem, 100svh - 22.25rem, 34rem) * 0.4597);
+}
+@media (min-width: 1024px) {
+  .phone {
+    width: calc(clamp(24rem, 100svh - 14rem, 42rem) * 0.4597);
+  }
+}
+
+/* App screens stack; the active one settles in from the side it lives on. */
+.screen {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transform: translate3d(calc(var(--side) * 7%), 0, 0);
+  transition:
+    opacity 350ms ease-out,
+    transform 350ms var(--ease-out-expo);
+}
+.screen[data-on="true"] {
+  opacity: 1;
+  transform: none;
+}
+
+/* Caption swap. Every caption sits in the same grid cell, so the tallest
+   one sets the height and nothing below moves between steps. */
+.caption {
+  grid-area: 1 / 1;
+  opacity: 0;
+  visibility: hidden;
+  transform: translate3d(0, 6px, 0);
+}
+.caption[data-on="true"] {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition:
+    opacity 300ms ease-out,
+    transform 300ms var(--ease-out-expo);
+}
+
+/* Step progress. Stills run on a timer; clips follow the video's clock. */
+.fillTimer {
+  transform-origin: left;
+  animation: fill linear both;
+}
+@keyframes fill {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+.fillClip {
+  transform-origin: left;
+  transform: scaleX(var(--clip, 0));
+  transition: transform 260ms linear;
+}
+
+/* ---- Help answers ------------------------------------------------- */
+
+/* Opens smoothly where the browser can animate <details>; elsewhere it
+   simply opens. */
+@supports (interpolate-size: allow-keywords) {
+  .answer {
+    interpolate-size: allow-keywords;
+  }
+  .answer::details-content {
+    height: 0;
+    overflow: clip;
+    transition:
+      height 300ms var(--ease-out-expo),
+      content-visibility 300ms allow-discrete;
+  }
+  .answer[open]::details-content {
+    height: auto;
+  }
+}
+
+/* ---- Hero ---------------------------------------------------------- */
+.slap {
+  transform-origin: 0 80%;
+  transform: rotate(-4deg);
+  animation: slap 520ms cubic-bezier(0.16, 1, 0.3, 1) 180ms both;
+}
+@keyframes slap {
+  from { opacity: 0; transform: rotate(6deg) scale(1.25); }
+}
+.lean {
+  rotate: -7deg;
+  animation: lean 900ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+@keyframes lean {
+  from { opacity: 0; transform: translate(12%, 6%) rotate(9deg); }
+}
+
+/* ---- Settle into place once ---------------------------------------- */
+@media (prefers-reduced-motion: no-preference) {
+  .rise {
+    opacity: 0;
+    transform: translate3d(0, 28px, 0);
+    transition:
+      opacity 450ms ease-out,
+      transform 500ms var(--ease-out-expo);
+  }
+  .rise[data-in="true"] {
+    opacity: 1;
+    transform: none;
+  }
+}
+/* Handwriting inside waits for its print to arrive. */
+.rise:not([data-in="true"]) path { animation-play-state: paused; }
+
+/* ---- Wi-Fi button ---------------------------------------------------- */
+.lit { filter: drop-shadow(0 0 5px #fff) drop-shadow(0 0 12px rgba(255, 255, 255, 0.9)); }
+.rise .lit { animation: lit 700ms ease-out 900ms both; }
+.rise:not([data-in="true"]) .lit { animation: none; opacity: 0; }
+@keyframes lit {
+  0% { opacity: 0; }
+  30% { opacity: 1; }
+  45% { opacity: 0.25; }
+  100% { opacity: 1; }
+}
+
+/* ---- Pull to refresh -------------------------------------------------- */
+.pullPhone { width: calc(clamp(17rem, 100svh - 31rem, 30rem) * 0.4597); }
+@media (min-width: 1024px) {
+  .pullPhone { width: calc(clamp(24rem, 100svh - 14rem, 40rem) * 0.4597); }
+}
+.snap { filter: drop-shadow(0 0.6rem 0.7rem rgba(31, 26, 24, 0.3)); }
+.snap[data-snap="true"] .snapButton { animation: snap 320ms ease-in-out 380ms both; }
+@keyframes snap { 0%, 100% { transform: none; } 45% { transform: translateY(40%); } }

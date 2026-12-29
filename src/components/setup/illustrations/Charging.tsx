@@ -36,7 +36,7 @@ export function Charging({ label, paused }: { label: string; paused?: boolean })
             y={portAt.y - 110}
             className={s.capSide}
             title="Charging port"
-            sub={["On the side, next to the", "ON/OFF switch. The light", "beside it shows charging."]}
+            sub={["Next to the", "ON/OFF switch"]}
           />
           <SceneLabel w={1200} h={900} x={452} y={843} align="end" className={s.chargeWord} title="Charging" titleSize={26} minTitle={11} titleColor="#e3e3e1" />
           <SceneLabel w={1200} h={900} x={452} y={843} align="end" className={s.fullWord} title="Full" titleSize={26} minTitle={11} titleColor="#e3e3e1" />

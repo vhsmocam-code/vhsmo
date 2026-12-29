@@ -49,19 +49,18 @@ function CopyValue({ label, value }: { label: string; value: string }) {
   };
 
   return (
-    <div className="flex-1">
-      <p className="eyebrow text-halide/45">{label}</p>
-      <div className="mt-1.5 flex items-center gap-3">
-        <span className="select-all font-mono text-xl font-semibold text-overexpose">
-          {value}
-        </span>
-        <button
+    <div className="flex items-center justify-between gap-3 border-t-2 border-darkroom/15 py-3">
+      <div>
+        <p className="eyebrow text-darkroom/75">{label}</p>
+        <p className="mt-1 select-all font-mono text-[1.35rem] min-[360px]:text-[1.6rem] font-bold leading-none sm:text-[1.8rem]">{value}</p>
+      </div>
+      <button
           type="button"
           onClick={onCopy}
           aria-label={`Copy ${label.toLowerCase()}`}
           className={cn(
-            "tap-target flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold transition-colors",
-            copied ? "bg-kodak text-darkroom" : "text-halide/60 hover:bg-halide/10 hover:text-halide",
+            "flex min-h-11 min-w-[5rem] min-[360px]:min-w-[5.5rem] items-center justify-center gap-1.5 rounded-full px-3.5 text-sm font-bold transition-colors",
+            copied ? "bg-darkroom-deep text-overexpose" : "bg-darkroom text-kodak hover:bg-darkroom-deep",
           )}
         >
           {copied ? (
@@ -71,30 +70,30 @@ function CopyValue({ label, value }: { label: string; value: string }) {
           )}
           <span aria-live="polite">{copied ? "Copied" : "Copy"}</span>
         </button>
-      </div>
     </div>
   );
 }
 
 /**
- * The app's "Join manually" fallback as one quiet row: factory network
- * and password, each one tap to copy.
+ * The app's "Join manually" fallback on a luggage tag: factory network and
+ * password, each one tap to copy. Hangs off the Wi-Fi print it belongs to.
  */
 export function JoinDetails() {
   return (
-    <div className="border-t border-halide/15 pt-6">
-      <p className="text-sm text-halide/60">
-        Prompt didn&apos;t show? In your phone&apos;s Wi-Fi settings, look for a
-        network ending in &ldquo;vhsmo&rdquo; and join it:
-      </p>
-      <div className="mt-4 flex flex-wrap gap-x-10 gap-y-4">
+    <div className="relative z-10 mx-auto -mt-3 w-[calc(100%-1.5rem)] max-w-[34rem] drop-shadow-[0.2rem_0.4rem_0.5rem_rgba(31,26,24,0.3)] sm:-mt-5 lg:mr-6">
+      <div className="bg-kodak px-5 pb-5 pt-12 text-darkroom [clip-path:polygon(2.6rem_0,calc(100%-2.6rem)_0,100%_2.6rem,100%_100%,0_100%,0_2.6rem)] sm:px-8 sm:pb-7">
+        <span aria-hidden className="absolute left-1/2 top-3.5 size-6 -translate-x-1/2 rounded-full border-[5px] border-darkroom bg-overexpose" />
+        <h4 className="font-marker text-[1.6rem] leading-tight">prompt didn&apos;t show?</h4>
+        <p className="mb-4 mt-2 max-w-[27rem] leading-relaxed">
+          In your phone&apos;s Wi-Fi settings, look for a network ending in
+          &ldquo;vhsmo&rdquo; and join it:
+        </p>
         <CopyValue label="Network" value={CAMERA_WIFI.network} />
         <CopyValue label="Password" value={CAMERA_WIFI.password} />
+        <p className="border-t-2 border-darkroom/15 pt-3.5 text-[0.95rem] leading-relaxed">
+          Your phone may say &ldquo;no internet&rdquo;. That&apos;s completely normal.
+        </p>
       </div>
-      <p className="mt-5 text-sm text-halide/50">
-        Your phone may say the network has no internet. That&apos;s completely
-        normal - VHSMO connects straight to your phone, no internet needed.
-      </p>
     </div>
   );
 }

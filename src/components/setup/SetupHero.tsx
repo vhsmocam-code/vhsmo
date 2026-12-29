@@ -1,112 +1,71 @@
-"use client";
-
 import Image from "next/image";
-import { Play } from "lucide-react";
-import { useState } from "react";
 import { MagneticButton } from "@/components/brand/MagneticButton";
-import { Reveal } from "@/components/brand/Reveal";
-import { Scribble } from "@/components/brand/Scribble";
-import { setupVideo } from "@/lib/setup";
+import { Sticker } from "@/components/brand/Sticker";
+import { HeroVideo } from "./HeroVideo";
+import { Print } from "./Print";
+import s from "./setup.module.css";
 
 /**
- * Setup hero - headline, one supporting line, two CTAs and the walkthrough video.
+ * Kodak yellow, one huge line, and the real camera leaning into it. The
+ * walkthrough video is taped on as a print.
  */
 export function SetupHero() {
-  const [playing, setPlaying] = useState(false);
-
   return (
     <section
       aria-labelledby="setup-title"
-      className="relative overflow-hidden bg-darkroom pt-28 sm:pt-32"
+      className="relative z-10 bg-kodak text-darkroom"
     >
-      <div
-        aria-hidden
-        className="pointer-events-none absolute -right-40 top-10 h-[34rem] w-[34rem] rounded-full bg-kodak/10 blur-3xl"
-      />
+      <div className="shell relative grid pb-14 pt-20 sm:pt-28 lg:min-h-[min(52rem,calc(100svh-3rem))] lg:grid-cols-12 lg:grid-rows-[1fr_auto] lg:pb-14 lg:pt-24">
+        <h1
+          id="setup-title"
+          className="display relative z-20 text-[clamp(4.6rem,23vw,9rem)] lg:col-span-12 lg:row-start-1 lg:self-center lg:text-[clamp(8rem,min(15vw,27svh),13.5rem)]"
+        >
+          Set it
+          <br />
+          <span className={`font-marker inline-block font-normal leading-[0.7] tracking-normal text-[1.42em] ${s.slap}`}>
+            up<span className="hidden lg:inline">.</span>
+          </span>
+        </h1>
 
-      <div className="shell relative grid grid-cols-12 items-center gap-y-12 pb-20 sm:pb-28 lg:gap-x-10">
-        <div className="col-span-12 lg:col-span-6">
-          <Reveal>
-            <p className="eyebrow text-kodak">Camera setup</p>
-          </Reveal>
-          <Reveal delay={0.05}>
-            <h1
-              id="setup-title"
-              className="display mt-6 text-[clamp(2.25rem,9vw,2.6rem)] text-halide sm:text-[clamp(2.6rem,5.6vw,5rem)]"
-            >
-              Your VHSMO.
-              <br />
-              <span className="relative inline-block text-kodak">
-                Ready for
-                <Scribble className="absolute -bottom-1 left-0 h-2.5 w-full" />
-              </span>
-              <br />
-              every moment.
-            </h1>
-          </Reveal>
-          <Reveal delay={0.1}>
-            <p className="mt-8 max-w-md text-balance text-lg leading-relaxed text-halide/75">
-              Getting started is simple. Follow these quick steps to set up
-              your camera and start capturing moments.
-            </p>
-          </Reveal>
-          <Reveal delay={0.15}>
-            <div className="mt-10 flex flex-wrap items-center gap-x-8 gap-y-5">
-              <MagneticButton href="#step-1">
-                Let&apos;s get started
-                <span aria-hidden>↓</span>
-              </MagneticButton>
-              <a
-                href="#video"
-                className="text-sm font-semibold text-halide underline decoration-kodak decoration-2 underline-offset-[6px] transition-colors hover:text-kodak"
-              >
-                Watch the walkthrough
-              </a>
-            </div>
-          </Reveal>
+        {/* The camera: cuts across the headline, over the edge of the page */}
+        <div
+          className={`pointer-events-none relative z-10 -mr-[16vw] -mt-[24vw] ml-auto w-[86vw] max-w-[36rem] sm:-mr-10 sm:-mt-40 lg:absolute lg:right-0 lg:top-[5.5rem] lg:mt-0 lg:w-[min(56%,46rem,92svh)] lg:max-w-none ${s.lean}`}
+        >
+          <Image
+            src="/setup/marked/side.webp"
+            alt="A baby pink VHSMO camera"
+            width={884}
+            height={760}
+            priority
+            sizes="(min-width: 1024px) 43rem, 90vw"
+            className="block h-auto w-full drop-shadow-[0.6rem_1rem_0_rgba(31,26,24,0.16)]"
+          />
         </div>
 
-        <div className="col-span-12 lg:col-span-6">
-          <div
-            id="video"
-            className="group relative mx-auto block aspect-video w-full max-w-[36rem] scroll-mt-24 overflow-hidden rounded-[1.25rem] bg-darkroom-deep ring-1 ring-halide/15"
-          >
-            {playing ? (
-              <iframe
-                src={`https://www.youtube-nocookie.com/embed/${setupVideo.youtubeId}?autoplay=1&rel=0&modestbranding=1&playsinline=1`}
-                title={setupVideo.alt}
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                allowFullScreen
-                referrerPolicy="strict-origin-when-cross-origin"
-                className="absolute inset-0 h-full w-full border-0"
-              />
-            ) : (
-              <button
-                type="button"
-                onClick={() => setPlaying(true)}
-                aria-label="Play setup walkthrough video"
-                className="absolute inset-0 h-full w-full text-left focus-visible:outline-2 focus-visible:outline-offset-[-6px] focus-visible:outline-kodak"
-              >
-                <Image
-                  src={setupVideo.thumbnail}
-                  alt={setupVideo.alt}
-                  fill
-                  priority
-                  sizes="(min-width: 1024px) 36rem, 100vw"
-                  className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
-                />
-                <span className="absolute inset-0 bg-darkroom/25 transition-colors group-hover:bg-darkroom/15" />
-                <span className="absolute inset-0 grid place-items-center">
-                  <span className="grid size-16 place-items-center rounded-full bg-kodak text-darkroom shadow-[0_1rem_2.5rem_-0.5rem_rgba(0,0,0,0.55)] transition-transform duration-300 group-hover:scale-110 sm:size-20">
-                    <Play className="ml-1 size-7 fill-current sm:size-8" aria-hidden />
-                  </span>
-                </span>
-                <span className="absolute bottom-4 left-4 hidden rounded-full bg-darkroom/85 sm:block px-3 py-1.5 text-xs font-semibold text-halide backdrop-blur-sm">
-                  Watch the setup walkthrough
-                </span>
-              </button>
-            )}
+        <div className="relative z-20 mt-4 lg:col-span-4 lg:row-start-2 lg:mt-0">
+          <p className="max-w-[22rem] text-lg font-medium leading-snug sm:text-xl">
+            From switching it on to seeing your photos on your phone. It takes a
+            few minutes.
+          </p>
+          <div className="mt-6">
+            <MagneticButton
+              href="#shoot"
+              className="bg-darkroom text-kodak hover:shadow-[0_0_0_6px_rgba(42,36,34,0.18)]"
+            >
+              Let&apos;s go
+              <span aria-hidden>↓</span>
+            </MagneticButton>
           </div>
+        </div>
+
+        <div className="relative z-20 mx-auto mt-14 w-full max-w-md lg:col-span-4 lg:col-start-5 lg:row-start-2 lg:-mt-20 lg:mb-1 lg:ml-6 lg:max-w-[21rem] lg:self-end">
+          <Print rotate={2} className="pb-3 sm:pb-4">
+            <HeroVideo />
+            <p className="font-marker px-1 pt-3 text-lg leading-tight">or just watch us do it</p>
+          </Print>
+          <Sticker variant="darkroom" size="md" rotate={-6} className="absolute -left-3 -top-5 z-20">
+            play me
+          </Sticker>
         </div>
       </div>
     </section>
