@@ -12,7 +12,7 @@ import { SetupHero } from "@/components/setup/SetupHero";
 import { ShootChapter } from "@/components/setup/ShootChapter";
 
 const description =
-  "Set up your VHSMO camera in minutes: switch it on, spot the notification light, press the Wi-Fi button, connect the VHSMO app, charge it and get the most from the battery.";
+  "Set up your VHSMO camera in minutes: switch it on, turn on the flash, spot the notification light, press the Wi-Fi button, connect the VHSMO app, charge it and get the most from the battery.";
 
 export const metadata: Metadata = {
   title: "Set up your VHSMO",

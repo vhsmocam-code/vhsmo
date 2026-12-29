@@ -6,14 +6,14 @@ import { Print } from "./Print";
 import s from "./setup.module.css";
 
 /**
- * Kodak yellow, one huge line, and the real camera leaning into it. The
+ * Deep blue, one huge yellow line, and the real camera leaning into it. The
  * walkthrough video is taped on as a print.
  */
 export function SetupHero() {
   return (
     <section
       aria-labelledby="setup-title"
-      className="relative z-10 bg-kodak text-darkroom"
+      className="relative z-10 bg-[#0068c9] text-kodak"
     >
       <div className="shell relative grid pb-14 pt-20 sm:pt-28 lg:min-h-[min(52rem,calc(100svh-3rem))] lg:grid-cols-12 lg:grid-rows-[1fr_auto] lg:pb-14 lg:pt-24">
         <h1
@@ -50,7 +50,7 @@ export function SetupHero() {
           <div className="mt-6">
             <MagneticButton
               href="#shoot"
-              className="bg-darkroom text-kodak hover:shadow-[0_0_0_6px_rgba(42,36,34,0.18)]"
+              className="bg-kodak text-darkroom hover:shadow-[0_0_0_6px_rgba(253,241,0,0.3)]"
             >
               Let&apos;s go
               <span aria-hidden>↓</span>

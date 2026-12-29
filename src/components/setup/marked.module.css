@@ -1,5 +1,5 @@
-/* The marked-up camera. The stage carries data-step (0 = the whole camera,
-   labelled; 1 to 3 = a step); everything below reacts to that. */
+/* The marked-up camera. The stage carries data-scene ("intro" = the whole camera,
+   labelled; otherwise a step); everything below reacts to that. */
 
 .stage {
   position: relative;
@@ -22,12 +22,16 @@
     scale(var(--z));
   transition: transform 700ms cubic-bezier(0.3, 0, 0.1, 1);
 }
-.stage[data-step="1"] { --z: 2.1; --fx: 25; --fy: 62; --cx: 42; --cy: 50; }
-.stage[data-step="2"] { --z: 1.9; --fx: 66; --fy: 38; --cx: 48; --cy: 48; }
-.stage[data-step="3"] { --z: 1; }
+.stage[data-scene="on"],
+.stage[data-scene="flash"] { --z: 2.1; --fx: 25; --fy: 62; --cx: 42; --cy: 50; }
+.stage[data-scene="wait"],
+.stage[data-scene="saving"] { --z: 1.9; --fx: 66; --fy: 38; --cx: 48; --cy: 48; }
+.stage[data-scene="click"] { --z: 1; }
 @media (min-width: 1024px) {
-  .stage[data-step="1"] { --z: 1.24; --fx: 20; --fy: 62; --cx: 22; --cy: 60; }
-  .stage[data-step="2"] { --z: 1.24; --fx: 61; --fy: 34; --cx: 72; --cy: 38; }
+  .stage[data-scene="on"],
+  .stage[data-scene="flash"] { --z: 1.24; --fx: 20; --fy: 62; --cx: 22; --cy: 60; }
+  .stage[data-scene="wait"],
+  .stage[data-scene="saving"] { --z: 1.24; --fx: 61; --fy: 34; --cx: 72; --cy: 38; }
 }
 
 /* Soft ground shadow, so the cutout sits on the page */
@@ -39,10 +43,13 @@
 /* ---- 1: the slider ---- */
 /* 29 units up is ON, measured on the photo; % is of the knob's own size */
 .knob { filter: drop-shadow(0 2px 2px rgba(31, 26, 24, 0.45)); }
-.stage[data-step="1"] .knob { animation: slide 500ms cubic-bezier(0.5, 0, 0.2, 1) 1300ms both; }
-.stage[data-step="2"] .knob,
-.stage[data-step="3"] .knob { transform: translateY(-35%); }
+.stage[data-scene="on"] .knob { animation: slide 500ms cubic-bezier(0.5, 0, 0.2, 1) 1300ms both; }
+.stage[data-scene="flash"] .knob { animation: slideFlash 500ms cubic-bezier(0.5, 0, 0.2, 1) 1100ms both; }
+.stage[data-scene="wait"] .knob,
+.stage[data-scene="click"] .knob,
+.stage[data-scene="saving"] .knob { transform: translateY(-35%); }
 @keyframes slide { from { transform: none; } to { transform: translateY(-35%); } }
+@keyframes slideFlash { from { transform: translateY(-35%); } to { transform: translateY(-70%); } }
 
 /* ---- 2: the light ---- */
 .light {
@@ -50,14 +57,17 @@
   background: #ff2a1f;
   box-shadow: 0 0 0.35rem 0.12rem rgba(255, 42, 31, 0.85), 0 0 1.4rem 0.5rem rgba(255, 42, 31, 0.5);
 }
-.stage[data-step="2"] .light { animation: glow 3000ms linear 200ms both; }
+.stage[data-scene="wait"] .light { animation: glow 3000ms linear 200ms both; }
+.stage[data-scene="saving"] .light { animation: glow 1100ms linear 900ms both; }
 @keyframes glow {
   0% { opacity: 0; }
   6%, 94% { opacity: 1; }
   100% { opacity: 0; }
 }
-.stage[data-step="2"] .wait { animation: hold 2700ms linear 500ms both; }
-.stage[data-step="2"] .ready { animation: ready 200ms ease-out 3250ms both; }
+.stage[data-scene="wait"] .wait { animation: hold 2700ms linear 500ms both; }
+.stage[data-scene="wait"] .ready { animation: ready 200ms ease-out 3250ms both; }
+.stage[data-scene="saving"] .busy { animation: hold 1100ms linear 900ms both; }
+.stage[data-scene="saving"] .again { animation: ready 200ms ease-out 2100ms both; }
 @keyframes ready { from { opacity: 0; } to { opacity: 1; } }
 @keyframes hold {
   0% { opacity: 0; }
@@ -66,10 +76,10 @@
 }
 
 /* ---- 3: the shutter ---- */
-.stage[data-step="3"] .shutter { animation: press 320ms ease-in-out 1000ms both; }
+.stage[data-scene="click"] .shutter { animation: press 320ms ease-in-out 1000ms both; }
 @keyframes press { 0%, 100% { transform: none; } 45% { transform: translateY(30%); } }
 .flash { background: #fff; opacity: 0; pointer-events: none; }
-.stage[data-step="3"] .flash { animation: flash 420ms ease-out 1130ms both; }
+.stage[data-scene="click"] .flash { animation: flash 420ms ease-out 1130ms both; }
 @keyframes flash { 0%, 100% { opacity: 0; } 18% { opacity: 0.55; } }
 /* What was in the viewfinder grows out of it into a print */
 .shot {
@@ -77,7 +87,7 @@
   transform: rotate(-5deg);
   box-shadow: 0.3rem 0.6rem 1.2rem rgba(31, 26, 24, 0.32);
 }
-.stage[data-step="3"] .shot { animation: develop 620ms cubic-bezier(0.16, 1, 0.3, 1) 1350ms both; }
+.stage[data-scene="click"] .shot { animation: develop 620ms cubic-bezier(0.16, 1, 0.3, 1) 1350ms both; }
 @keyframes develop {
   0% { opacity: 0; transform: translate(34%, -78%) scale(0.24); }
   25% { opacity: 1; }

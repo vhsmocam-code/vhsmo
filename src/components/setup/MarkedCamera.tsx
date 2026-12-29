@@ -10,7 +10,7 @@ import { Ink, Note } from "./Ink";
 import m from "./marked.module.css";
 
 /** How long each step's little scene runs before the next one. */
-const SCENE_MS = [3600, 4600, 4200];
+const SCENE_MS = [3600, 3600, 4600, 4200, 4200];
 
 /**
  * The stage is 1080 x 900 units with the camera (960 x 720) at 60,150, so
@@ -92,23 +92,23 @@ export function MarkedCamera({ heading }: { heading: React.ReactNode }) {
     return () => clearTimeout(t);
   }, [auto, step]);
 
-  const marks = live ? step + 1 : 0;
+  const scene = live ? shootSteps[step]!.scene : "intro";
 
   return (
     <div className="grid gap-x-12 lg:grid-cols-12 lg:grid-rows-[auto_1fr]">
       <div className="lg:col-span-5 lg:row-start-1">{heading}</div>
 
       {/* The camera */}
-      <div className="relative -mx-[clamp(1.375rem,4vw,5rem)] mt-7 overflow-hidden lg:mt-0 lg:col-span-7 lg:col-start-6 lg:row-span-2 lg:row-start-1 lg:-mr-[clamp(1.375rem,4vw,5rem)] lg:ml-0 lg:self-center lg:overflow-visible">
+      <div className="relative -mx-[clamp(1.375rem,4vw,5rem)] mt-7 overflow-hidden lg:mt-0 lg:col-span-7 lg:col-start-6 lg:row-span-2 lg:row-start-1 lg:-mr-[clamp(1.375rem,4vw,5rem)] lg:ml-0 lg:self-start lg:overflow-visible">
         {shootSteps.map((s) => (
           <span key={s.id} id={s.id} className={cn("absolute top-0", ANCHOR)} />
         ))}
         <div
           ref={stage}
           role="img"
-          aria-label="The back of a VHSMO camera: the ON/OFF slider on the left, the notification light beside the viewfinder, the shutter button on top and the Wi-Fi button on the right"
+          aria-label="The back of a VHSMO camera: the OFF, ON and Flash slider on the left, the notification light beside the viewfinder, the shutter button on top and the Wi-Fi button on the right"
           className={m.stage}
-          data-step={marks}
+          data-scene={scene}
         >
           <div className={m.zoom}>
             <div key={run} className="absolute inset-0">
@@ -134,7 +134,7 @@ export function MarkedCamera({ heading }: { heading: React.ReactNode }) {
 
               <svg aria-hidden viewBox="0 0 1080 900" className="absolute inset-0 h-full w-full overflow-visible text-darkroom">
                 {/* The whole camera, labelled */}
-                {marks === 0 && (
+                {scene === "intro" && (
                   <g>
                   <Note x={118} y={742} r={-4}>on / off</Note>
                   <Ink d="M205 690 C 190 660, 205 640, 238 622 M212 622 L 240 620 L 236 650" />
@@ -146,26 +146,41 @@ export function MarkedCamera({ heading }: { heading: React.ReactNode }) {
                   <Ink d="M770 700 C 762 672, 768 646, 782 620 M758 632 L 784 616 L 798 644" />
                 </g>
                 )}
-                {/* 1: slide it */}
-                {marks === 1 && (
+                {/* Slide it */}
+                {scene === "on" && (
                   <g>
                   <Ink d="M168 612 C 150 580, 150 540, 166 502 M140 522 L 168 498 L 184 530" delay={500} />
                   <Note x={104} y={690} r={-4} size={46} delay={800}>slide up</Note>
                 </g>
                 )}
-                {/* 2: wait for it */}
-                {marks === 2 && (
+                {/* One further, if you want the flash */}
+                {scene === "flash" && (
+                  <g>
+                  <Ink d="M168 612 C 150 570, 148 520, 166 470 M138 488 L 169 465 L 183 500" delay={300} />
+                  <Note x={104} y={690} r={-4} size={46} delay={600}>flash!</Note>
+                </g>
+                )}
+                {/* Wait for it */}
+                {scene === "wait" && (
                   <g>
                   <Ink d="M640 268 C 684 250, 712 280, 704 312 C 696 346, 640 350, 628 316 C 622 292, 634 270, 662 262" delay={300} />
                   <Note x={712} y={420} r={-4} size={46} delay={600} className={m.wait}>wait...</Note>
                   <Note x={712} y={420} r={-4} size={46} className={m.ready}>ready!</Note>
                 </g>
                 )}
-                {/* 3: click */}
-                {marks === 3 && (
+                {/* Click */}
+                {scene === "click" && (
                   <g>
                   <Ink d="M600 78 C 660 62, 716 84, 748 122 M716 120 L 750 128 L 754 94" delay={150} />
                   <Note x={432} y={104} r={-5} size={62} delay={450}>click!</Note>
+                </g>
+                )}
+                {/* A second of red while the photo saves */}
+                {scene === "saving" && (
+                  <g>
+                  <Ink d="M640 268 C 684 250, 712 280, 704 312 C 696 346, 640 350, 628 316 C 622 292, 634 270, 662 262" delay={150} />
+                  <Note x={590} y={420} r={-4} size={46} delay={300} className={m.busy}>saving...</Note>
+                  <Note x={545} y={420} r={-4} size={46} className={m.again}>click again!</Note>
                 </g>
                 )}
               </svg>
@@ -177,7 +192,7 @@ export function MarkedCamera({ heading }: { heading: React.ReactNode }) {
 
       {/* The steps */}
       <div className="mt-6 lg:col-span-5 lg:row-start-2 lg:mt-7">
-        <ol className="grid grid-cols-3 gap-x-2 lg:block">
+        <ol className="grid grid-cols-5 gap-x-1 lg:block">
           {shootSteps.map((s, i) => {
             const on = i === step;
             return (
@@ -187,7 +202,7 @@ export function MarkedCamera({ heading }: { heading: React.ReactNode }) {
                   onClick={() => play(i)}
                   aria-current={on ? "step" : undefined}
                   className={cn(
-                    "group row-start-1 flex min-h-12 items-center justify-center gap-2 transition-colors duration-200 lg:min-h-0 lg:w-full lg:justify-start lg:gap-5 lg:bg-transparent lg:pt-4 lg:text-left",
+                    "group row-start-1 flex min-h-14 flex-col items-center justify-center gap-0.5 transition-colors lg:flex-row duration-200 lg:min-h-0 lg:w-full lg:justify-start lg:gap-5 lg:bg-transparent lg:pt-4 lg:text-left",
                     on ? "bg-kodak" : "bg-darkroom/[0.07] hover:bg-darkroom/15 lg:hover:bg-transparent",
                   )}
                 >
@@ -200,13 +215,14 @@ export function MarkedCamera({ heading }: { heading: React.ReactNode }) {
                   >
                     {i + 1}
                   </span>
-                  <span className="font-bold lg:hidden">{s.short}</span>
+                  <span className="text-sm font-bold lg:hidden">{s.short}</span>
                   <span className="display hidden text-[clamp(1.6rem,2.5vw,2.3rem)] leading-none lg:block">{s.title}</span>
                 </button>
                 <div
                   className={cn(
-                    "col-span-3 col-start-1 row-start-2 pt-6 transition-opacity duration-300 lg:pb-4 lg:pl-16 lg:pt-1.5 lg:opacity-100",
-                    on ? "opacity-100" : "pointer-events-none opacity-0 lg:pointer-events-auto",
+                    "col-span-5 col-start-1 row-start-2 pt-6 transition-opacity duration-300 lg:pb-4 lg:pl-16 lg:pt-1.5 lg:opacity-100",
+                    // Phones stack the texts so nothing jumps; laptops open one at a time.
+                    on ? "opacity-100" : "pointer-events-none opacity-0 lg:hidden",
                   )}
                 >
                   <h3 className="display text-[1.75rem] leading-none lg:sr-only">{s.title}</h3>

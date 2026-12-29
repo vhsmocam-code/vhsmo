@@ -56,6 +56,8 @@ export const chapters = [
 
 export type ShootStep = {
   id: string;
+  /** Which little scene the camera acts out (marked.module.css). */
+  scene: "on" | "flash" | "wait" | "click" | "saving";
   /** One word for the tab on phones. */
   short: string;
   title: string;
@@ -66,12 +68,21 @@ export type ShootStep = {
 export const shootSteps: ShootStep[] = [
   {
     id: "step-1",
+    scene: "on",
     short: "On",
     title: "Switch it on.",
-    body: "Pull the slider from OFF to ON to power up your VHSMO. Want flash? Slide it one further, up to Flash.",
+    body: "Pull the slider from OFF to ON to power up your VHSMO.",
+  },
+  {
+    id: "step-flash",
+    scene: "flash",
+    short: "Flash",
+    title: "Want flash?",
+    body: "Push the switch up one more step, to Flash. Skip this if you don't need it.",
   },
   {
     id: "step-2",
+    scene: "wait",
     short: "Wait",
     title: "Wait for the light to go out.",
     // Confirmed by the team: red while starting, then no light means ready.
@@ -79,9 +90,18 @@ export const shootSteps: ShootStep[] = [
   },
   {
     id: "step-3",
+    scene: "click",
     short: "Click",
     title: "Press the shutter.",
     body: "Point at whatever you'd like to capture and click. Your photo saves to the memory card automatically.",
+  },
+  {
+    id: "step-saving",
+    scene: "saving",
+    short: "Saving",
+    title: "Let the light go off.",
+    // Confirmed by the team: red for about a second after each photo.
+    body: "The red light stays on for about a second while your photo is processing. That's normal. You can't take another photo while it's on. Once it's off, click again.",
   },
 ];
 
