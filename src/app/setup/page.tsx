@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { CareChapter } from "@/components/setup/CareChapter";
 import { ChapterBar } from "@/components/setup/ChapterBar";
+import { Offload } from "@/components/setup/Offload";
 import { PhonePlayer } from "@/components/setup/PhonePlayer";
 import { PhotosChapter } from "@/components/setup/PhotosChapter";
 import { PullToRefresh } from "@/components/setup/PullToRefresh";
@@ -40,6 +41,7 @@ export default function SetupPage() {
       <PhotosChapter />
       <PhonePlayer />
       <PullToRefresh />
+      <Offload />
       <CareChapter />
       <SetupHelp />
 

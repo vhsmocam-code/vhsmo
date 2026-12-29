@@ -35,10 +35,12 @@
 /* The upper opening, measured on the photo */
 .light {
   position: absolute;
-  left: 24.05%;
-  top: 47.3%;
-  width: 1.45%;
-  height: 4.3%;
+  left: 23.9%;
+  top: 46.97%;
+  width: 1.8%;
+  height: 5%;
+  border-radius: 0.2rem;
+  rotate: -1.2deg;
   opacity: 0;
   transition: background-color 250ms, box-shadow 250ms;
 }

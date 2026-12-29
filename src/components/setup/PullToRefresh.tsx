@@ -1,12 +1,14 @@
 "use client";
 
 import Image from "next/image";
-import { Pause, Play } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { pullToRefresh as p } from "@/lib/setup";
 import { cn } from "@/lib/utils";
 import { ANCHOR } from "./anchors";
+import { ClipPhone, Fingertip } from "./ClipPhone";
 import { Ink, Note } from "./Ink";
+import { useClip } from "./useClip";
+import { WifiLight } from "./WifiLight";
 import s from "./setup.module.css";
 
 /**
@@ -23,59 +25,19 @@ const ARRIVED = 3.05;
  * own clock, so they can never drift apart.
  */
 export function PullToRefresh() {
-  const [near, setNear] = useState(false);
-  const [inView, setInView] = useState(false);
-  const [calm, setCalm] = useState(false);
-  const [paused, setPaused] = useState(false);
   const [beat, setBeat] = useState(0);
-  const root = useRef<HTMLDivElement>(null);
-  const video = useRef<HTMLVideoElement>(null);
   const finger = useRef<HTMLSpanElement>(null);
 
-  useEffect(() => {
-    const isCalm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    setCalm(isCalm);
-    if (isCalm) setBeat(2);
-    const el = root.current;
-    if (!el) return;
-    const nearIO = new IntersectionObserver(([e]) => e?.isIntersecting && setNear(true), { rootMargin: "80% 0px" });
-    const viewIO = new IntersectionObserver(([e]) => setInView(Boolean(e?.isIntersecting)), { threshold: 0.5 });
-    nearIO.observe(el);
-    viewIO.observe(el);
-    return () => {
-      nearIO.disconnect();
-      viewIO.disconnect();
-    };
-  }, []);
-
-  const run = near && inView && !paused && !calm;
-  useEffect(() => {
-    const v = video.current;
-    if (!v) return;
-    if (!run) {
-      v.pause();
-      return;
-    }
-    // If the phone refuses to autoplay, show it as paused so it can be tapped.
-    v.play().catch((err: unknown) => {
-      if (err instanceof DOMException && err.name === "NotAllowedError") setPaused(true);
-    });
-    let raf = 0;
-    const tick = () => {
-      const t = v.currentTime;
-      setBeat(t < PULL.down ? 0 : t < ARRIVED ? 1 : 2);
-      const f = finger.current;
-      if (f) {
-        const k = Math.min(1, Math.max(0, (t - PULL.start) / (PULL.end - PULL.start)));
-        const y = PULL.y0 + (PULL.y1 - PULL.y0) * (1 - (1 - k) ** 2);
-        f.style.top = `${(y / 1044) * 100}%`;
-        f.style.opacity = t > PULL.down && t < PULL.up ? "1" : "0";
-      }
-      raf = requestAnimationFrame(tick);
-    };
-    raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
-  }, [run]);
+  const player = useClip((t) => {
+    setBeat(t < PULL.down ? 0 : t < ARRIVED ? 1 : 2);
+    const f = finger.current;
+    if (!f) return;
+    const k = Math.min(1, Math.max(0, (t - PULL.start) / (PULL.end - PULL.start)));
+    const y = PULL.y0 + (PULL.y1 - PULL.y0) * (1 - (1 - k) ** 2);
+    f.style.top = `${(y / 1044) * 100}%`;
+    f.style.opacity = t > PULL.down && t < PULL.up ? "1" : "0";
+  });
+  const { root, calm } = player;
 
   return (
     <section
@@ -90,7 +52,7 @@ export function PullToRefresh() {
           <span className="font-marker inline-block -rotate-2 font-normal">Pull down.</span>
         </h2>
 
-        <div ref={root} className="relative mt-5 flex justify-end lg:col-span-5 lg:col-start-8 lg:row-span-4 lg:row-start-1 lg:mt-0 lg:justify-center">
+        <div ref={root} className="relative mt-5 flex items-center justify-end lg:col-span-5 lg:col-start-8 lg:row-span-4 lg:row-start-1 lg:mt-0 lg:justify-center">
           {/* The real camera, its shutter pressed as the clip starts */}
           <div
             aria-hidden
@@ -112,7 +74,11 @@ export function PullToRefresh() {
                 </div>
               </div>
               <svg viewBox="0 0 960 738" className="absolute inset-0 h-full w-full overflow-visible">
-                {beat === 0 && (
+                {/* Wi-Fi stays on: the app is connected. The photo starts 18 units down. */}
+                <g transform="translate(0 18)">
+                  <WifiLight bold={1.5} />
+                </g>
+                {beat === 0 && !calm && (
                   <g style={{ "--ink": 11 } as React.CSSProperties}>
                     <Note x={330} y={-52} r={2} size={104} delay={120}>click!</Note>
                     <Ink d="M596 -92 C 640 -100, 684 -78, 704 -30 M668 -44 L 706 -26 L 722 -66" />
@@ -122,43 +88,7 @@ export function PullToRefresh() {
             </div>
           </div>
 
-          <div className={cn("relative rounded-[1.9rem] bg-[#0b0a09] p-1.5 shadow-[0.35rem_0.7rem_1.4rem_rgba(31,26,24,0.4)] lg:rotate-2 lg:rounded-[2.4rem] lg:p-2", s.pullPhone)}>
-            <div className="relative aspect-[480/1044] overflow-hidden rounded-[1.55rem] bg-darkroom lg:rounded-[1.95rem]">
-              <Image src={p.poster} alt="" fill sizes="20rem" className="object-cover" />
-              {near && (
-                <video
-                  ref={video}
-                  muted
-                  loop
-                  playsInline
-                  controls={calm}
-                  preload={calm ? "none" : "auto"}
-                  poster={p.poster}
-                  aria-label={p.alt}
-                  className="absolute inset-0 h-full w-full object-cover"
-                >
-                  {p.sources.map((x) => (
-                    <source key={x.src} src={x.src} type={x.type} />
-                  ))}
-                </video>
-              )}
-              <span
-                ref={finger}
-                aria-hidden
-                className="pointer-events-none absolute left-1/2 top-[30%] aspect-square w-[17%] -translate-x-1/2 -translate-y-1/2 rounded-full border-[3px] border-darkroom bg-kodak/85 opacity-0 transition-opacity duration-150"
-              />
-            </div>
-            {!calm && (
-              <button
-                type="button"
-                onClick={() => setPaused((x) => !x)}
-                aria-label={paused ? "Play the pull to refresh clip" : "Pause the pull to refresh clip"}
-                className="absolute -bottom-3 -right-3 grid size-12 place-items-center rounded-full bg-darkroom text-kodak shadow-[0.15rem_0.25rem_0_rgba(31,26,24,0.35)] transition-transform duration-200 active:scale-95"
-              >
-                {paused ? <Play aria-hidden className="size-5 fill-current" /> : <Pause aria-hidden className="size-5 fill-current" />}
-              </button>
-            )}
-          </div>
+          <ClipPhone clip={p} player={player} name="pull to refresh" screen={<Fingertip ref={finger} />} />
         </div>
 
         <div className="mt-6 lg:col-span-6 lg:row-start-3 lg:mt-9">

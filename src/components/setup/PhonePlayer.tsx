@@ -19,7 +19,6 @@ const STILL_MS = 4000;
 /** Links elsewhere on the page that open a given step. */
 const LINKS: Record<string, number> = {
   "see-update": steps.findIndex((x) => x.id === "update"),
-  "see-offload": steps.findIndex((x) => x.id === "offload"),
 };
 
 /**
@@ -198,7 +197,6 @@ export function PhonePlayer() {
         {/* Steps: frames of film on phones, a list in large type on laptops */}
         <div className="lg:col-span-6 lg:row-start-3">
           <span id="see-update" className={cn("block lg:absolute lg:top-0", ANCHOR)} />
-          <span id="see-offload" className={cn("block lg:absolute lg:top-0", ANCHOR)} />
           <ol className="flex gap-1 lg:flex-col lg:gap-0">
             {steps.map((sc, i) => {
               const on = i === index;
@@ -208,7 +206,7 @@ export function PhonePlayer() {
                     type="button"
                     onClick={() => go(i)}
                     aria-current={on ? "step" : undefined}
-                    className="group relative flex h-9 w-full items-center text-left lg:h-[2.65rem]"
+                    className="group relative flex h-9 w-full items-center text-left lg:h-[3.1rem]"
                   >
                     <span className="sr-only lg:not-sr-only lg:flex lg:items-center lg:gap-4">
                       <span

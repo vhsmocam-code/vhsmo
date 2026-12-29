@@ -5,13 +5,14 @@ Copy and content for the page live in `src/lib/setup.ts`.
 **Real camera photos** (`marked/`): cutouts of the baby pink camera that the
 handwriting and moving parts sit on. `back.webp` (960x720, see-through
 viewfinder, empty slider slot), `knob.webp`, `shutter.webp`, `side.webp`
-(884x760). Every arrow is placed in the photo's own units, so if a cutout is
+(884x760, used by the hero), `side-plain.webp` (same photo with both side
+openings cleaned out; `ChargingCamera` draws them upright). Every arrow is placed in the photo's own units, so if a cutout is
 replaced, re-measure `MarkedCamera`, `ChargingCamera`, `PullToRefresh` and the
 Wi-Fi button in `PhotosChapter`.
 
 **App screens and clips** (`step-05/`): stills 900x1958, clips 480x1044,
 recorded in the iOS simulator with a mock camera. Listed by path in
-`src/lib/setup.ts`. The timings in `PullToRefresh.tsx` and the `from`/`to` of
+`src/lib/setup.ts`. The timings in `PullToRefresh.tsx`, `Offload.tsx` and the `from`/`to` of
 the notes follow the clips; re-check them if a clip is replaced.
 
 The hero uses `video-thumbnail.webp` and the YouTube id in `setupVideo`.

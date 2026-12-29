@@ -8,7 +8,7 @@ import { Print } from "./Print";
 import { Rise } from "./Rise";
 import { StoreBadges } from "./StoreBadges";
 import { UpdateNotice } from "./UpdateNotice";
-import s from "./setup.module.css";
+import { WifiLight } from "./WifiLight";
 
 /** Chapter 2, in the order people do it: the update, the app, the Wi-Fi button. */
 export function PhotosChapter() {
@@ -63,12 +63,7 @@ export function PhotosChapter() {
                     <Image src="/setup/marked/back.webp" alt="" fill sizes="(min-width: 1024px) 110rem, 280vw" />
                   </div>
                   <svg aria-hidden viewBox="569 270 340 215" className="absolute inset-0 h-full w-full text-darkroom">
-                    <g className={s.lit} fill="none" stroke="#fff" strokeLinecap="round">
-                      <circle cx="739.3" cy="381.6" r="43.5" strokeWidth="5.5" />
-                      <path d="M715 376 C 726 361, 753 361, 764 376" strokeWidth="6" />
-                      <path d="M725 386 C 732 378, 747 378, 754 386" strokeWidth="5.5" />
-                      <circle cx="738.4" cy="397.6" r="4.6" fill="#fff" stroke="none" />
-                    </g>
+                    <WifiLight />
                     <g style={{ "--ink": 4 } as React.CSSProperties}>
                       <Ink d="M700 306 C 754 284, 826 316, 828 376 C 830 444, 776 474, 724 468 C 664 460, 640 412, 652 362 C 660 328, 690 304, 730 298" delay={250} />
                     </g>

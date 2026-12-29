@@ -11,11 +11,16 @@ import c from "./charging.module.css";
 /** How long the red light holds before it turns green by itself. */
 const RED_MS = 5200;
 
+/** Tops of the light and the port, and the lean that makes them upright once the print's own tilt is added. */
+const OPENINGS = [357, 411];
+const LEAN = -1.2;
+
 /**
  * Charging, acted out on the real camera: the cable goes into the lower
  * opening, the light above it turns red, then green. Plays once when seen;
  * Red and Green show either state again. The stage is 1000 x 760 units,
- * with the photo (840 x 722) at 210,20.
+ * with the photo (840 x 722) at 210,20. The openings are drawn, because the
+ * photo shows them at a slant.
  */
 export function ChargingCamera({ heading, children }: { heading: React.ReactNode; children: React.ReactNode }) {
   const [state, setState] = useState<"idle" | "red" | "green">("idle");
@@ -69,8 +74,17 @@ export function ChargingCamera({ heading, children }: { heading: React.ReactNode
         >
           <div className={c.zoom}>
             <div className={c.photo}>
-              <Image src="/setup/marked/side.webp" alt="" fill sizes="(min-width: 1024px) 60rem, 180vw" />
+              <Image src="/setup/marked/side-plain.webp" alt="" fill sizes="(min-width: 1024px) 60rem, 180vw" />
             </div>
+            {/* Both openings, upright along the camera's edge */}
+            <svg aria-hidden viewBox="0 0 1000 760" className="absolute inset-0 h-full w-full">
+              {OPENINGS.map((y) => (
+                <g key={y} transform={`rotate(${LEAN} 248 ${y + 19})`}>
+                  <rect x={239} y={y} width={18} height={38} rx={4} fill="#d9707f" />
+                  <rect x={243} y={y + 2} width={14} height={34} rx={3} fill="#1b1412" />
+                </g>
+              ))}
+            </svg>
             <span className={c.light} />
             <svg key={run} aria-hidden viewBox="0 0 1000 760" className="absolute inset-0 h-full w-full overflow-visible text-darkroom">
               {state === "idle" ? (
@@ -85,8 +99,10 @@ export function ChargingCamera({ heading, children }: { heading: React.ReactNode
                 <>
                   <g className={state === "red" ? c.plugIn : undefined}>
                     <path d="M120 640 C 96 560, 92 430, 186 430" fill="none" stroke="#2a2422" strokeWidth={9} strokeLinecap="round" />
-                    <rect x={182} y={415} width={42} height={30} rx={6} fill="#2a2422" />
-                    <rect x={222} y={421} width={24} height={18} rx={3} fill="#b9b7b4" stroke="#2a2422" strokeWidth={2.5} />
+                    <g transform={`rotate(${LEAN} 248 430)`}>
+                      <rect x={222} y={418} width={29} height={24} rx={2} fill="#b9b7b4" stroke="#2a2422" strokeWidth={2.5} />
+                      <rect x={182} y={412} width={42} height={36} rx={6} fill="#2a2422" />
+                    </g>
                   </g>
                   <g style={{ "--ink": 4 } as React.CSSProperties}>
                     <Note x={state === "red" ? 74 : 128} y={332} r={-4} size={29} delay={state === "red" ? 1500 : 350}>

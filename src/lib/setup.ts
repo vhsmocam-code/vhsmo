@@ -147,6 +147,22 @@ export const pullToRefresh = {
   sources: refreshClip,
 };
 
+const offloadClip = [
+  { src: "/setup/step-05/offload-flow.webm", type: "video/webm" },
+  { src: "/setup/step-05/offload-flow.mp4", type: "video/mp4" },
+];
+
+/** Offload, explained the same way as pull to refresh. */
+export const offload = {
+  steps: ["Tap Offload media.", "Tap Start.", "Keep the camera on.", "They're on your phone."],
+  warning: "Saved photos are deleted from the camera.",
+  note: "Offload moves everything to your phone in one go and frees up space for more. You'll find it all in Your rolls.",
+  alt: "Offload media is tapped, then Start. The app counts 16 photos in, and they appear in Your rolls",
+  poster: "/setup/step-05/offload-1-button.webp",
+  sources: offloadClip,
+  photos: ["/vhsmoclicks/new-08.jpg", "/vhsmoclicks/new-13.jpg", "/vhsmoclicks/new-14.jpg", "/vhsmoclicks/new-05.jpg"],
+};
+
 /**
  * The phone player. Screens and clips are iOS simulator captures with demo
  * photos and a mock camera. Arrows are measured from those screens; re-measure if they
@@ -192,38 +208,6 @@ export const player = {
       notes: [
         { lines: ["your", "shots"], x: 512, y: 372, r: 4, arrow: "M574 434 C 566 480, 524 500, 470 486 M498 466 L 468 485 L 492 512" },
         { lines: ["snap", "from", "here"], x: -160, y: 664, r: -5, arrow: "M-106 772 C -88 846, 40 896, 178 874 M152 850 L 181 873 L 154 898" },
-      ],
-    },
-    {
-      id: "refresh",
-      kind: "clip",
-      title: "Pull to refresh",
-      caption: "Shot something on the camera? Pull down on Live Gallery and it appears at the top.",
-      alt: "The VHSMO app's Live Gallery being pulled down; a spinner shows, then a new photo appears at the top",
-      notes: [
-        { lines: ["pull", "down"], x: -160, y: 480, r: -5, arrow: "M150 330 C 158 420, 156 510, 150 600 M116 566 L 150 604 L 186 568", from: 0, to: 2.6 },
-        { lines: ["there", "it is!"], x: -182, y: 480, r: -5, arrow: "M-92 426 C -82 384, -44 352, 14 344 M-14 322 L 17 343 L -6 372", from: 3.35, to: 99 },
-      ],
-      poster: "/setup/step-05/refresh-1-gallery.webp",
-      sources: refreshClip,
-    },
-    {
-      id: "offload",
-      kind: "clip",
-      title: "Offload",
-      caption: "Tap Offload media, then Start. Your photos land on your phone in a new roll.",
-      warning: "Saved photos are deleted from the camera.",
-      alt: "The VHSMO app offloading photos: tap Offload media, watch them save to your phone, then open the new roll",
-      notes: [
-        { lines: ["tap", "this"], x: -160, y: 440, r: -5, arrow: "M-104 506 C -96 548, -50 566, 6 552 M-20 528 L 8 551 L -14 576", from: 0, to: 0.95 },
-        { lines: ["then", "start"], x: -164, y: 790, r: -5, arrow: "M-104 858 C -96 922, -44 966, 30 958 M2 932 L 32 957 L 5 984", from: 1, to: 1.9 },
-        { lines: ["keep", "it on!"], x: -168, y: 760, r: -5, arrow: "M-104 828 C -96 868, -40 892, 30 884 M4 858 L 32 883 L 6 908", from: 2.1, to: 5.8 },
-        { lines: ["new", "roll!"], x: -164, y: 520, r: -5, arrow: "M-100 586 C -92 626, -50 640, 6 628 M-20 602 L 8 627 L -14 652", from: 7.9, to: 99 },
-      ],
-      poster: "/setup/step-05/offload-1-button.webp",
-      sources: [
-        { src: "/setup/step-05/offload-flow.webm", type: "video/webm" },
-        { src: "/setup/step-05/offload-flow.mp4", type: "video/mp4" },
       ],
     },
     {
