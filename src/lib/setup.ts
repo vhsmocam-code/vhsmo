@@ -235,7 +235,7 @@ export const player = {
 export const charging = {
   id: "step-6",
   title: "Charge it up.",
-  body: "Plug a USB-C cable into the lower opening on the side of your VHSMO. The light in the opening above it tells you the rest.",
+  body: "Plug a USB-C cable into the port on the side of your VHSMO. The small light above it tells you the rest.",
   states: [
     { id: "red" as const, dot: "bg-[#ff3b30]", label: "Red", meaning: "Charging" },
     { id: "green" as const, dot: "bg-[#34c759]", label: "Green", meaning: "Fully charged" },

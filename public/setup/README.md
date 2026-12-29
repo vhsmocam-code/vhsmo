@@ -5,8 +5,8 @@ Copy and content for the page live in `src/lib/setup.ts`.
 **Real camera photos** (`marked/`): cutouts of the baby pink camera that the
 handwriting and moving parts sit on. `back.webp` (960x720, see-through
 viewfinder, empty slider slot), `knob.webp`, `shutter.webp`, `side.webp`
-(884x760, used by the hero), `side-plain.webp` (same photo with both side
-openings cleaned out; `ChargingCamera` draws them upright). Every arrow is placed in the photo's own units, so if a cutout is
+(884x760, used by the hero), `port-side.webp` (775x1470, the real
+charging side, cut out of a phone photo). Every arrow is placed in the photo's own units, so if a cutout is
 replaced, re-measure `MarkedCamera`, `ChargingCamera`, `PullToRefresh` and the
 Wi-Fi button in `PhotosChapter`.
 

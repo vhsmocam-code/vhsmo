@@ -11,16 +11,12 @@ import c from "./charging.module.css";
 /** How long the red light holds before it turns green by itself. */
 const RED_MS = 5200;
 
-/** Tops of the light and the port, and the lean that makes them upright once the print's own tilt is added. */
-const OPENINGS = [357, 411];
-const LEAN = -1.2;
-
 /**
- * Charging, acted out on the real camera: the cable goes into the lower
- * opening, the light above it turns red, then green. Plays once when seen;
- * Red and Green show either state again. The stage is 1000 x 760 units,
- * with the photo (840 x 722) at 210,20. The openings are drawn, because the
- * photo shows them at a slant.
+ * Charging, acted out on a photo of the camera's real side: the cable goes
+ * into the port and the small light above it turns red, then green. Plays
+ * once when seen; Red and Green show either state again. The stage is
+ * 1000 x 760 units, with the photo (358.5 x 680) at 250,40. That puts the
+ * light at 452.6,402 and the middle of the port at 453.5,511.
  */
 export function ChargingCamera({ heading, children }: { heading: React.ReactNode; children: React.ReactNode }) {
   const [state, setState] = useState<"idle" | "red" | "green">("idle");
@@ -68,51 +64,46 @@ export function ChargingCamera({ heading, children }: { heading: React.ReactNode
         <div
           ref={stage}
           role="img"
-          aria-label="The side of a VHSMO camera. A USB-C cable plugs into the lower opening, and the light in the opening above it glows red while charging and green when full."
+          aria-label="The side of a VHSMO camera. A USB-C cable plugs into the port, and the small round light above it glows red while charging and green when full."
           className={c.stage}
           data-state={state}
         >
+          {/* The print hangs at a slight tilt; the camera on it stands straight */}
+          <div className="absolute inset-0 -rotate-[1.2deg]">
           <div className={c.zoom}>
             <div className={c.photo}>
-              <Image src="/setup/marked/side-plain.webp" alt="" fill sizes="(min-width: 1024px) 60rem, 180vw" />
+              <Image src="/setup/marked/port-side.webp" alt="" fill sizes="(min-width: 1024px) 40rem, 90vw" />
             </div>
-            {/* Both openings, upright along the camera's edge */}
-            <svg aria-hidden viewBox="0 0 1000 760" className="absolute inset-0 h-full w-full">
-              {OPENINGS.map((y) => (
-                <g key={y} transform={`rotate(${LEAN} 248 ${y + 19})`}>
-                  <rect x={239} y={y} width={18} height={38} rx={4} fill="#d9707f" />
-                  <rect x={243} y={y + 2} width={14} height={34} rx={3} fill="#1b1412" />
-                </g>
-              ))}
-            </svg>
             <span className={c.light} />
             <svg key={run} aria-hidden viewBox="0 0 1000 760" className="absolute inset-0 h-full w-full overflow-visible text-darkroom">
               {state === "idle" ? (
                 <>
-                  <Note x={40} y={300} r={-4} size={50}>light</Note>
-                  <Ink d="M110 318 C 130 350, 170 372, 226 374 M204 354 L 229 374 L 204 394" />
-                  <Note x={24} y={560} r={-3} size={50}>charge</Note>
-                  <Note x={44} y={606} r={-3} size={50}>here</Note>
-                  <Ink d="M120 508 C 130 460, 170 436, 226 432 M202 412 L 229 432 L 206 454" />
+                  <Note x={690} y={330} r={-4} size={54}>light</Note>
+                  <Ink d="M682 322 C 620 316, 540 336, 478 394 M484 362 L 475 397 L 511 396" />
+                  <Note x={676} y={560} r={-3} size={54}>charge</Note>
+                  <Note x={694} y={610} r={-3} size={54}>here</Note>
+                  <Ink d="M664 540 C 610 552, 550 546, 490 518 M520 508 L 487 517 L 506 546" />
                 </>
               ) : (
                 <>
+                  {/* Seen end-on, as you would holding the camera like this */}
                   <g className={state === "red" ? c.plugIn : undefined}>
-                    <path d="M120 640 C 96 560, 92 430, 186 430" fill="none" stroke="#2a2422" strokeWidth={9} strokeLinecap="round" />
-                    <g transform={`rotate(${LEAN} 248 430)`}>
-                      <rect x={222} y={418} width={29} height={24} rx={2} fill="#b9b7b4" stroke="#2a2422" strokeWidth={2.5} />
-                      <rect x={182} y={412} width={42} height={36} rx={6} fill="#2a2422" />
-                    </g>
+                    <path d="M453 540 C 456 640, 440 700, 330 790" fill="none" stroke="#15100e" strokeWidth={30} strokeLinecap="round" />
+                    <path d="M449 560 C 450 640, 432 698, 326 782" fill="none" stroke="#4a403c" strokeWidth={5} strokeLinecap="round" />
+                    <rect x={419} y={446} width={69} height={132} rx={32} fill="#15100e" />
+                    <rect x={424} y={451} width={59} height={122} rx={28} fill="#2f2724" />
+                    <path d="M434 480 V 544" stroke="#6b5f59" strokeWidth={4} strokeLinecap="round" />
                   </g>
                   <g style={{ "--ink": 4 } as React.CSSProperties}>
-                    <Note x={state === "red" ? 74 : 128} y={332} r={-4} size={29} delay={state === "red" ? 1500 : 350}>
+                    <Note x={state === "red" ? 352 : 388} y={328} r={-4} size={34} delay={state === "red" ? 1500 : 350}>
                       {state === "red" ? "charging..." : "full!"}
                     </Note>
-                    <Ink d="M166 344 C 176 360, 196 372, 230 373 M216 361 L 232 373 L 217 385" delay={state === "red" ? 1300 : 150} />
+                    <Ink d="M412 340 C 412 362, 422 382, 440 393 M421 393 L 442 394 L 437 374" delay={state === "red" ? 1300 : 150} />
                   </g>
                 </>
               )}
             </svg>
+          </div>
           </div>
         </div>
       </Print>
