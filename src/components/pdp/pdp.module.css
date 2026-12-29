@@ -1,0 +1,59 @@
+/* Shared bits for the product page. The global reduced-motion rule in
+   globals.css stops every animation and transition here. */
+
+/* ---- Backdrop: the new finish's colour sweeps over the old one ------ */
+.sweep { animation: sweep 700ms cubic-bezier(0.65, 0, 0.35, 1) both; }
+@keyframes sweep {
+  from { clip-path: circle(0% at var(--sx, 50%) var(--sy, 90%)); }
+  to { clip-path: circle(150% at var(--sx, 50%) var(--sy, 90%)); }
+}
+
+/* ---- Buy area ------------------------------------------------------- */
+/* On phones the stage takes whatever the buying details leave of the first
+   screen, so Order Now is always on it. */
+.stage { height: max(18.5rem, calc(100svh - 22.75rem)); }
+@media (min-width: 1024px) {
+  .stage { height: calc(100svh - 1.5rem); min-height: 36rem; max-height: 56rem; }
+}
+
+/* The finish's name, sized so its longer word just spans the stage. */
+.word { position: absolute; display: block; rotate: -6deg; font-size: min(calc(150vw / var(--n)), 11.5rem); }
+@media (min-width: 640px) { .word { font-size: min(calc(120vw / var(--n)), 15rem); } }
+@media (min-width: 1024px) { .word { font-size: min(calc(88vw / var(--n)), 48svh, 19rem); } }
+
+.arrive { animation: arrive 620ms cubic-bezier(0.16, 1, 0.3, 1) both; }
+@keyframes arrive {
+  from { opacity: 0; transform: translate3d(14%, 4%, 0) rotate(8deg) scale(0.94); }
+}
+.write { animation: write 420ms cubic-bezier(0.16, 1, 0.3, 1) 120ms both; }
+@keyframes write { from { opacity: 0; transform: translate3d(0, 14%, 0); } }
+
+.shadow { filter: drop-shadow(0 1.4rem 1.1rem rgba(20, 8, 8, 0.32)); }
+
+/* ---- Rows that open on tap ------------------------------------------ */
+@supports (interpolate-size: allow-keywords) {
+  .answer { interpolate-size: allow-keywords; }
+  .answer::details-content {
+    height: 0;
+    overflow: clip;
+    transition: height 300ms var(--ease-out-expo), content-visibility 300ms allow-discrete;
+  }
+  .answer[open]::details-content { height: auto; }
+}
+.answer summary::-webkit-details-marker { display: none; }
+
+/* Yellow focus rings vanish on white and yellow. */
+.light :focus-visible { outline-color: var(--color-darkroom); }
+
+/* ---- Moments: every photo is a full 4:3 frame ----------------------- */
+.shot { width: min(86vw, 40rem); }
+@media (min-width: 1024px) { .shot { width: calc(clamp(20rem, 100svh - 25rem, 34rem) * 4 / 3); } }
+
+/* ---- The shutter, pressed every few seconds ------------------------- */
+.press { animation: press 3.4s ease-in-out infinite; }
+@keyframes press { 0%, 12%, 24%, 100% { transform: none; } 17% { transform: translateY(2.4%); } }
+
+/* ---- App recording -------------------------------------------------- */
+.phone > div:first-child { width: 10.5rem; }
+@media (min-width: 640px) { .phone > div:first-child { width: 15rem; } }
+@media (min-width: 1024px) { .phone > div:first-child { width: 14.5rem; } }

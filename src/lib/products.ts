@@ -238,36 +238,6 @@ export const boxContents: {
   { item: "VHSMO lanyard", detail: "Keeps it on you, not in a drawer", icon: "lanyard" },
 ];
 
-/** The three steps on the product page's How it works section. */
-export const howItWorks: {
-  step: string;
-  title: string;
-  detail: string;
-  illustration: "ready-to-shoot" | "wifi-on" | "app-connect";
-}[] = [
-  {
-    step: "01",
-    title: "Point & shoot",
-    detail:
-      "Frame it through the viewfinder and press the shutter. No menus, no modes, no screen to check.",
-    illustration: "ready-to-shoot",
-  },
-  {
-    step: "02",
-    title: "Press the Wi-Fi button",
-    detail:
-      "When you're ready to see them, press the Wi-Fi button on the back. The camera makes its own direct connection - no internet needed.",
-    illustration: "wifi-on",
-  },
-  {
-    step: "03",
-    title: "In your app in seconds",
-    detail:
-      "Open the VHSMO app and your photos land on your phone, ready to keep or share. Nothing goes through a cloud.",
-    illustration: "app-connect",
-  },
-];
-
 export const accessories: Accessory[] = [
   {
     id: "acc-strap",
@@ -334,39 +304,6 @@ export const galleryLifestyleShots: PlannedShot[] = [
     src: "/pdp/shutter-detail.jpg",
     alt: "Close-up of the VHSMO shutter and Wi-Fi buttons",
     brief: "Close-up: shutter, Wi-Fi button, viewfinder",
-  },
-];
-
-/** The trust strip that runs under the hero. */
-export const trustStrip = [
-  "Free shipping across India",
-  "Cash on delivery",
-  "1-year warranty",
-  "No subscription. No cloud.",
-  "Photos on your phone in seconds",
-];
-
-/** "Made for…" use cases. */
-export const useCases: { title: string; line: string; shot: PlannedShot }[] = [
-  {
-    title: "Nights out",
-    line: "Direct flash, real faces, zero retakes.",
-    shot: { src: "/pdp/use-nights.jpg", alt: "Friends on a night out", brief: "Night out, direct flash, 2-3 people" },
-  },
-  {
-    title: "Trips",
-    line: "3,000+ photos on the card. Phone stays in your bag.",
-    shot: { src: "/pdp/use-trips.jpg", alt: "VHSMO on a road trip", brief: "Road trip / travel - camera in use" },
-  },
-  {
-    title: "Gigs & festivals",
-    line: "Small enough for the crowd, no screen to glow.",
-    shot: { src: "/pdp/use-gigs.jpg", alt: "VHSMO at a concert", brief: "Concert / festival crowd" },
-  },
-  {
-    title: "Weddings & get-togethers",
-    line: "Pass it around. Everyone's photos, one roll.",
-    shot: { src: "/pdp/use-weddings.jpg", alt: "VHSMO passed around at a party", brief: "Wedding / house party - camera passed around" },
   },
 ];
 

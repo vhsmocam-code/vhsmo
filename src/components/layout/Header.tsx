@@ -10,7 +10,9 @@ import { useCart } from "@/lib/cart-context";
 import { flyToCart } from "@/lib/fly-to-cart";
 import { cn } from "@/lib/utils";
 import { SHOP_HREF } from "@/lib/landing";
-import { useDefaultProduct } from "@/lib/products-context";
+import { stageFor } from "@/lib/pdp";
+import { productHref } from "@/lib/products";
+import { useDefaultProduct, useProducts } from "@/lib/products-context";
 
 const navLinks = [
   { label: "Shop", href: SHOP_HREF },
@@ -27,6 +29,7 @@ export function Header() {
   // The header sells the first in-stock finish from the products table, so
   // its Reserve merges into the same cart line as the panel's.
   const product = useDefaultProduct();
+  const products = useProducts();
   const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -54,7 +57,12 @@ export function Header() {
       pathname.startsWith("/checkout") ||
       pathname.startsWith("/setup") ||
       pathname.startsWith("/legal"));
-  const darkText = lightTop && !scrolled;
+  // Product pages open on the finish's own colour (lib/pdp.ts); only some of
+  // those backdrops take dark text.
+  const onStage = !!pathname && pathname.startsWith("/products/");
+  const stageProduct = products.find((p) => pathname === productHref(p)) ?? product;
+  const darkStage = onStage && stageFor(stageProduct).tone === "light";
+  const darkText = lightTop && !scrolled && !darkStage;
 
   // On light-surface pages (policy pages, the checkout success page) the white
   // wordmark is invisible against the paper until the header picks up its dark
@@ -65,7 +73,8 @@ export function Header() {
     !scrolled &&
     (pathname.startsWith("/legal") ||
       pathname.startsWith("/setup") ||
-      pathname.startsWith("/checkout/success"));
+      pathname.startsWith("/checkout/success") ||
+      (onStage && !darkStage));
   const logo = brownLogoTop
     ? { src: "/brownTrans.png", width: 748, height: 679 }
     : { src: "/whiteTrans.png", width: 748, height: 679 };
@@ -121,7 +130,9 @@ export function Header() {
                 "text-[0.9rem] font-medium transition-colors",
                 darkText
                   ? "text-darkroom/80 hover:text-darkroom"
-                  : "text-halide/85 hover:text-kodak",
+                  : darkStage && !scrolled
+                    ? "text-overexpose hover:text-kodak"
+                    : "text-halide/85 hover:text-kodak",
               )}
             >
               {link.label}
