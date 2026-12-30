@@ -113,7 +113,7 @@ export const connect = {
     title: "Your first update is required.",
     body: "The first time you connect, the app asks you to install a firmware update. It includes important fixes, so it's compulsory. Future updates arrive the same way.",
     points: [
-      "Charge first: updates need at least 2 battery bars.",
+      "Charge first: have at least 20% battery before updating.",
       "Keep your camera on and connected the whole time.",
       "Follow the instructions in the app.",
     ],
@@ -326,7 +326,7 @@ export const helpItems: HelpItem[] = [
   {
     id: "update-battery",
     question: "The update won't start.",
-    answer: "Updates need at least 2 battery bars. Charge your camera first, then keep it on and connected until the update finishes.",
+    answer: "Have at least 20% battery before updating. Charge your camera first, then keep it on and connected until the update finishes.",
   },
   {
     id: "usb",
