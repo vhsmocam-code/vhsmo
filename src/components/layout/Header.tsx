@@ -53,6 +53,8 @@ export function Header() {
     (pathname.startsWith("/product") ||
       pathname.startsWith("/checkout") ||
       pathname.startsWith("/legal"));
+  // The setup guide opens on deep blue with yellow type, logo included.
+  const blueTop = pathname === "/setup" && !scrolled;
   const darkText = lightTop && !scrolled;
 
   // On light-surface pages (policy pages, the checkout success page) the white
@@ -87,7 +89,7 @@ export function Header() {
   <header
     className={cn(
       "h-16 sm:h-20",
-      darkText ? "text-darkroom" : "text-halide",
+      darkText ? "text-darkroom" : blueTop ? "text-kodak" : "text-halide",
       scrolled
         ? "border-b border-halide/10 bg-darkroom/85"
         : "bg-transparent"
@@ -99,15 +101,23 @@ export function Header() {
           aria-label="VHSMO home"
           className="-rotate-2 leading-none transition-transform hover:rotate-0"
         >
-          <Image
-            src={logo.src}
-            alt="VHSMO"
-            width={logo.width}
-            height={logo.height}
-            priority
-            sizes="48px"
-            className="h-9 w-auto sm:h-10"
-          />
+          {blueTop ? (
+            // The wordmark's own shape, filled with the text colour.
+            <span
+              aria-hidden
+              className="block aspect-[748/679] h-9 bg-current [mask-image:url(/whiteTrans.png)] [mask-size:contain] sm:h-10"
+            />
+          ) : (
+            <Image
+              src={logo.src}
+              alt="VHSMO"
+              width={logo.width}
+              height={logo.height}
+              priority
+              sizes="48px"
+              className="h-9 w-auto sm:h-10"
+            />
+          )}
         </Link>
 
         <nav className="hidden items-center gap-8 md:flex" aria-label="Main">
@@ -117,7 +127,9 @@ export function Header() {
               href={link.href}
               className={cn(
                 "text-[0.9rem] font-medium transition-colors",
-                darkText
+                blueTop
+                  ? "text-kodak hover:text-overexpose"
+                  : darkText
                   ? "text-darkroom/80 hover:text-darkroom"
                   : "text-halide/85 hover:text-kodak",
               )}
