@@ -303,7 +303,7 @@ export const helpItems: HelpItem[] = [
     question: "My camera is stuck. How do I reset it?",
     // Matches the real underside: a small cover marked with a memory-card
     // icon, an R and a screw. CONFIRM the open layout against hardware.
-    answer: "Turn it over and unscrew the small cover on the underside, the one marked with a memory-card icon and an R. Press and hold the reset button (R) for about four seconds, until the indicator lights blink. The camera restarts and you're back to capturing.",
+    answer: "Turn it over and unscrew the small cover on the underside, the one marked with a memory-card icon and an R. Press and hold the reset button (R) for about four seconds, until the indicator lights blink. The camera restarts and you're back to capturing. Be careful: resetting also deletes everything on the SD card.",
     media: {
         slot: "good-to-know/reset",
         illustration: "reset-button",
