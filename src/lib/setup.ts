@@ -331,7 +331,7 @@ export const helpItems: HelpItem[] = [
   {
     id: "usb",
     question: "Can I use a cable instead of the app?",
-    answer: "Yes. Connect your VHSMO to your computer or phone with a USB data cable, open the camera's storage and copy your photos across. When you're done, safely eject the storage before you unplug it.",
+    answer: "Yes. Connect your VHSMO to your computer or phone with a USB data cable, open the camera's storage and copy your photos across. When you're done, eject the camera, then unplug the cable.",
     media: {
         slot: "good-to-know/usb",
         illustration: "usb-transfer",
