@@ -1,7 +1,7 @@
 import type { ComponentType } from "react";
 import type { IllustrationId } from "@/lib/setup";
 import { ResetButton } from "./ResetButton";
-import { UsbTransfer } from "./UsbTransfer";
+import { UsbPortPhoto } from "./UsbPortPhoto";
 
 type Scene = ComponentType<{ label: string; paused?: boolean }>;
 
@@ -10,6 +10,6 @@ type Scene = ComponentType<{ label: string; paused?: boolean }>;
  * Only list what the page shows: everything here ships to the browser.
  */
 export const illustrations: Record<IllustrationId, Scene> = {
-  "usb-transfer": UsbTransfer,
+  "usb-transfer": UsbPortPhoto,
   "reset-button": ResetButton,
 };

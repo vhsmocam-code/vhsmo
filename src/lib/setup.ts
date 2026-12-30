@@ -335,10 +335,10 @@ export const helpItems: HelpItem[] = [
     media: {
         slot: "good-to-know/usb",
         illustration: "usb-transfer",
-        ratio: "4 / 3",
+        ratio: "1000 / 760",
         fit: "cover",
-        alt: "The VHSMO on a desk, wired to a phone with a USB cable; six photos appear on the phone one by one",
-        brief: "GIF: photos copy over USB onto a phone",
+        alt: "The side of a VHSMO camera with a USB cable plugged into its port, running to a computer or phone",
+        brief: "Photo: USB cable in the port on the side",
       } satisfies MediaSlotConfig,
   },
 ];
