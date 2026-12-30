@@ -24,7 +24,7 @@ export function PitchLine() {
 
   return (
     <form onSubmit={submit}>
-      <label htmlFor="pitch-job" className="display block text-[clamp(2.6rem,8.6vw,8rem)]">
+      <label htmlFor="pitch-job" className="display block text-[clamp(2.2rem,5vw,4.5rem)]">
         Hire me as your
       </label>
       <input
@@ -34,15 +34,15 @@ export function PitchLine() {
         placeholder={PITCH.examples[example]}
         maxLength={40}
         autoComplete="off"
-        className="font-marker mt-2 block w-full border-b-4 border-darkroom bg-transparent py-2 text-[clamp(2rem,7vw,6.5rem)] leading-tight text-darkroom outline-none placeholder:text-darkroom/60 focus-visible:border-bluehour sm:border-b-[6px]"
+        className="font-marker mt-2 block w-full border-b-4 border-darkroom bg-transparent py-2 text-[clamp(1.8rem,4.4vw,4rem)] leading-tight text-darkroom outline-none placeholder:text-darkroom/60 focus-visible:border-overexpose sm:border-b-[5px]"
       />
-      <div className="mt-7 flex flex-col items-start gap-5 sm:mt-10 sm:flex-row sm:items-center sm:justify-between">
-        <p className="max-w-md text-lg font-semibold leading-snug">
+      <div className="mt-6 flex flex-col items-start gap-5 sm:mt-8 sm:flex-row sm:items-center sm:justify-between">
+        <p className="max-w-md text-balance text-lg font-semibold leading-snug">
           Can’t see your job up there? Type it in and make your case.
         </p>
         <button
           type="submit"
-          className="rounded-full bg-darkroom px-8 py-4 text-lg font-bold tracking-tight text-overexpose transition-colors hover:bg-bluehour"
+          className="rounded-full bg-darkroom px-8 py-4 text-lg font-bold tracking-tight text-overexpose transition-colors hover:bg-darkroom-deep"
         >
           Pitch it
         </button>

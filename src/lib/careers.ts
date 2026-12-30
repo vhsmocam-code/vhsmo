@@ -9,10 +9,8 @@ import { validateEmail, validateName } from "./refund-validation";
 export type Role = {
   slug: string;
   title: string;
-  /** One line under the title, in the list and on the role page. */
-  facts: string[];
-  /** Set into the role page’s title. */
-  photo: string;
+  /** What an applicant decides on, shown as a labelled strip. */
+  facts: { label: string; value: string }[];
   /** Finishes "We don’t care about …" */
   dontCare: string;
   statementBody: string;
@@ -26,8 +24,12 @@ export const ROLES: Role[] = [
   {
     slug: "social-media-intern",
     title: "Social Media Intern",
-    facts: ["Paid internship", "4 months", "remote", "immediate start (January 2027)"],
-    photo: "/vhsmoclicks/nine.jpg",
+    facts: [
+      { label: "Type", value: "Paid internship" },
+      { label: "Length", value: "4 months, extendable" },
+      { label: "Where", value: "Remote" },
+      { label: "Start", value: "Immediate, January 2027" },
+    ],
     dontCare: "degrees, fancy résumés, or years of professional experience.",
     statementBody:
       "We’re looking for someone who’s hungry to learn, takes initiative, backs their creative decisions, and genuinely wants to grow alongside the team.",

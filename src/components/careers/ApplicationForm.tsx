@@ -23,8 +23,10 @@ import {
   focusFirstError,
   FormError,
   formCard,
+  LongAnswer,
+  Notice,
   primaryButton,
-  PrivacyNote,
+  Question,
   Received,
 } from "./fields";
 
@@ -76,6 +78,11 @@ export function ApplicationForm({ role }: { role: Role }) {
   const bind = (name: keyof ApplicationValues, hasHint = false) =>
     bindField(name, values[name], (value) => set(name, value), errors[name], hasHint);
 
+  const long = (name: keyof ApplicationValues, hasHint = false) => {
+    const bound = bind(name, hasHint);
+    return { ...bound, maxLength: ANSWER_MAX, className: cn(bound.className, "block resize-none") };
+  };
+
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     if (sending) return;
@@ -121,7 +128,7 @@ export function ApplicationForm({ role }: { role: Role }) {
       onSubmit={submit}
       noValidate
       aria-label={`Apply: ${role.title}`}
-      className={cn(formCard, "scroll-mt-36 sm:scroll-mt-40")}
+      className={cn(formCard, "scroll-mt-20 sm:scroll-mt-24")}
     >
       <h2
         ref={headingRef}
@@ -141,129 +148,141 @@ export function ApplicationForm({ role }: { role: Role }) {
       </div>
 
       {step === 0 && (
-        <div className="mt-5 grid gap-5">
-          <Field name="name" label="Name" error={errors.name}>
-            <input {...bind("name")} autoComplete="name" />
-          </Field>
-
-          <Field name="phone" label="Phone number with country code" error={errors.phone}>
-            <div className="flex gap-2 [&>div>button]:h-full">
-              <CountryCodeSelect
-                value={country}
-                onChange={(c) => {
-                  setValues((v) => ({ ...v, country: c.isoCode, dial: c.dial }));
-                  setErrors((e) => ({ ...e, phone: undefined }));
-                }}
-              />
-              <input {...bind("phone")} type="tel" autoComplete="tel-national" />
-            </div>
-          </Field>
-
-          <Field name="email" label="Email address" error={errors.email}>
-            <input {...bind("email")} type="email" autoComplete="email" />
-          </Field>
-
-          <div className="grid grid-cols-[1fr_4.75rem] gap-4">
-            <fieldset data-invalid={!!errors.gender} aria-describedby={errors.gender ? "ap-gender-error" : undefined}>
-              <legend className="font-bold leading-snug">Gender</legend>
-              <div className="mt-2 flex flex-wrap gap-1.5">
-                {GENDERS.map((g) => (
-                  <label
-                    key={g}
-                    className={cn(
-                      "cursor-pointer rounded-xl border-2 px-3 py-2.5 transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-bluehour",
-                      values.gender === g
-                        ? "border-darkroom bg-darkroom text-overexpose"
-                        : "border-darkroom/20 bg-overexpose hover:border-darkroom/40",
-                      errors.gender && "border-red-700",
-                    )}
-                  >
-                    <input
-                      type="radio"
-                      name="gender"
-                      value={g}
-                      checked={values.gender === g}
-                      onChange={() => set("gender", g)}
-                      className="sr-only"
-                    />
-                    {g}
-                  </label>
-                ))}
+        <div className="mt-7 space-y-8">
+          <Question n={1} title="How do we reach you?">
+            <div className="grid gap-4 sm:grid-cols-2">
+              <Field name="name" label="Name" error={errors.name}>
+                <input {...bind("name")} autoComplete="name" placeholder="Your full name" />
+              </Field>
+              <Field name="email" label="Email address" error={errors.email}>
+                <input {...bind("email")} type="email" autoComplete="email" placeholder="you@example.com" />
+              </Field>
+              <div className="grid grid-cols-[auto_1fr] gap-2 sm:col-span-2 [&>div>button]:h-[4.25rem] [&>div>button]:bg-halide/40 md:[&>div>button]:h-16">
+                <CountryCodeSelect
+                  value={country}
+                  onChange={(c) => {
+                    setValues((v) => ({ ...v, country: c.isoCode, dial: c.dial }));
+                    setErrors((e) => ({ ...e, phone: undefined }));
+                  }}
+                />
+                <Field name="phone" label="Phone number" error={errors.phone}>
+                  <input {...bind("phone")} type="tel" autoComplete="tel-national" placeholder="98765 43210" />
+                </Field>
               </div>
-              {errors.gender && (
-                <p id="ap-gender-error" className="mt-1.5 text-sm font-medium text-red-700">
-                  {errors.gender}
-                </p>
+            </div>
+          </Question>
+
+          <Question n={2} title="A little about you">
+            <div className="grid gap-4">
+              <fieldset data-invalid={!!errors.gender} aria-describedby={errors.gender ? "ap-gender-error" : undefined}>
+                <legend className="sr-only">Gender</legend>
+                <div className="flex flex-wrap gap-2.5">
+                  {GENDERS.map((g) => (
+                    <label
+                      key={g}
+                      className={cn(
+                        "cursor-pointer rounded-full border-2 px-4 py-2 text-sm font-semibold transition-all duration-200 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-bluehour",
+                        values.gender === g
+                          ? "border-darkroom bg-darkroom text-overexpose shadow-[0_0.2rem_0_rgba(253,241,0,1)]"
+                          : "border-darkroom/12 bg-halide/40 hover:border-darkroom/40",
+                        errors.gender && "border-red-600/50",
+                      )}
+                    >
+                      <input
+                        type="radio"
+                        name="gender"
+                        value={g}
+                        checked={values.gender === g}
+                        onChange={() => set("gender", g)}
+                        className="sr-only"
+                      />
+                      {g}
+                    </label>
+                  ))}
+                </div>
+                {errors.gender && (
+                  <p id="ap-gender-error" className="mt-2 pl-1 text-sm font-medium text-red-700">
+                    {errors.gender}
+                  </p>
+                )}
+              </fieldset>
+
+              {values.gender === "Other" && (
+                <Field name="genderOther" label="Describe your gender (optional)">
+                  <input {...bind("genderOther")} maxLength={60} />
+                </Field>
               )}
-            </fieldset>
 
-            <Field name="age" label="Age" error={errors.age}>
-              <input {...bind("age")} inputMode="numeric" maxLength={2} />
-            </Field>
-
-            {values.gender === "Other" && (
-              <input
-                {...bind("genderOther")}
-                aria-label="Describe your gender (optional)"
-                placeholder="Describe your gender, if you like"
-                maxLength={60}
-                className={cn(bind("genderOther").className, "col-span-2")}
-              />
-            )}
-          </div>
-
-          <Field name="occupation" label="What are you currently studying or working on?" error={errors.occupation}>
-            <input {...bind("occupation")} maxLength={200} />
-          </Field>
+              <div className="grid grid-cols-[5.5rem_1fr] gap-4">
+                <Field name="age" label="Age" error={errors.age}>
+                  <input {...bind("age")} inputMode="numeric" maxLength={2} />
+                </Field>
+                <Field name="occupation" label="Study or work" error={errors.occupation}>
+                  <input {...bind("occupation")} maxLength={200} placeholder="What you do now" />
+                </Field>
+              </div>
+            </div>
+          </Question>
         </div>
       )}
 
       {step === 1 && (
-        <div className="mt-5 grid gap-6">
-          <Field name="why" label="Why do you want to work with VHSMO?" error={errors.why} count={values.why.length}>
-            <textarea {...bind("why")} rows={5} maxLength={ANSWER_MAX} />
-          </Field>
-          <Field
+        <div className="mt-7 space-y-7">
+          <LongAnswer
+            n={3}
+            name="why"
+            title="Why do you want to work with VHSMO?"
+            error={errors.why}
+            count={values.why.length}
+          >
+            <textarea {...long("why")} rows={5} />
+          </LongAnswer>
+          <LongAnswer
+            n={4}
             name="edge"
-            label="What is something about you that would give you an edge over other applicants?"
+            title="What is something about you that would give you an edge over other applicants?"
             error={errors.edge}
             count={values.edge.length}
           >
-            <textarea {...bind("edge")} rows={5} maxLength={ANSWER_MAX} />
-          </Field>
+            <textarea {...long("edge")} rows={5} />
+          </LongAnswer>
         </div>
       )}
 
       {step === 2 && (
-        <div className="mt-5 grid gap-6">
-          <Field
+        <div className="mt-7 space-y-7">
+          <LongAnswer
+            n={5}
             name="experience"
-            label="Do you have any professional or personal experiences that show your skills and suitability for this role?"
+            title="Do you have any professional or personal experiences that show your skills and suitability for this role?"
             hint="If yes, please explain."
             error={errors.experience}
             count={values.experience.length}
           >
-            <textarea {...bind("experience", true)} rows={4} maxLength={ANSWER_MAX} />
-          </Field>
-          <Field
+            <textarea {...long("experience", true)} rows={4} />
+          </LongAnswer>
+          <LongAnswer
+            n={6}
             name="links"
-            label="Share social media content or creative projects that boost your fit for VHSMO"
+            title="Share social media content or creative projects that boost your fit for VHSMO"
             hint="Links, descriptions, your portfolio or LinkedIn. Write N/A if you have none."
             error={errors.links}
             count={values.links.length}
           >
-            <textarea {...bind("links", true)} rows={3} maxLength={ANSWER_MAX} />
-          </Field>
-          <Field
+            <textarea {...long("links", true)} rows={3} />
+          </LongAnswer>
+          <LongAnswer
+            n={7}
             name="anythingElse"
-            label="Anything else you’d like us to know, or questions for us?"
+            title="Anything else you’d like us to know, or questions for us?"
             optional
             count={values.anythingElse.length}
           >
-            <textarea {...bind("anythingElse")} rows={2} maxLength={ANSWER_MAX} />
-          </Field>
-          <p className="text-sm leading-relaxed text-darkroom/75 lg:hidden">{role.beforeYouApply[0]}</p>
-          <PrivacyNote />
+            <textarea {...long("anythingElse")} rows={2} />
+          </LongAnswer>
+          <Notice title="Before you send">
+            We expect to shortlist fewer than 20% of applicants, so make sure this genuinely reflects who you are.
+          </Notice>
         </div>
       )}
 

@@ -5,7 +5,6 @@ import {
   AccordionTrigger,
 } from "@/components/ui/accordion";
 import type { Role } from "@/lib/careers";
-import { PostMonth } from "./PostMonth";
 
 function Paragraphs({ list }: { list: string[] }) {
   return (
@@ -17,56 +16,47 @@ function Paragraphs({ list }: { list: string[] }) {
   );
 }
 
-/** The job, in fold-out sections. */
+/** The job: the work first and always open, the longer reading folded below. */
 export function JobDetails({ role }: { role: Role }) {
-  const sections = [
-    { title: "The role", body: <Paragraphs list={role.overview} /> },
-    {
-      title: "What you’ll make",
-      body: (
-        <>
-          <dl className="space-y-3">
-            {role.deliverables.map((d) => (
-              <div key={d.cadence} className="grid gap-0.5 sm:grid-cols-[9rem_1fr] sm:gap-6">
-                <dt className="font-semibold text-overexpose">{d.cadence}</dt>
-                <dd>{d.work}</dd>
-              </div>
-            ))}
-          </dl>
-          <PostMonth className="mt-6 lg:hidden" />
-        </>
-      ),
-    },
-    { title: "Who we’re looking for", body: <Paragraphs list={role.lookingFor} /> },
+  const reading = [
+    { title: "About the role", list: role.overview },
+    { title: "Who we’re looking for", list: role.lookingFor },
   ];
 
   return (
-    <div className="grid gap-x-16 lg:grid-cols-[1.3fr_1fr]">
-      <div>
-        <h2 className="display text-balance text-[clamp(1.9rem,4vw,3.5rem)] !leading-none text-overexpose">
-          We don’t care about{" "}
-          <span className="text-kodak">{role.dontCare}</span>
-        </h2>
-        <p className="mt-5 leading-relaxed text-halide/85 sm:text-lg">{role.statementBody}</p>
+    <>
+      <p className="text-balance text-2xl font-bold leading-tight tracking-tight sm:text-4xl">
+        We don’t care about {role.dontCare}
+      </p>
+      <p className="mt-4 max-w-2xl leading-relaxed text-darkroom/85 sm:text-lg">{role.statementBody}</p>
 
-        <Accordion
-          type="single"
-          collapsible
-          defaultValue={sections[0]!.title}
-          className="mt-7 border-t border-halide/25"
-        >
-          {sections.map((s) => (
-            <AccordionItem key={s.title} value={s.title} className="border-halide/25">
-              <AccordionTrigger className="py-5 text-lg font-bold text-overexpose hover:text-kodak sm:text-xl [&>svg]:text-current">
-                {s.title}
-              </AccordionTrigger>
-              <AccordionContent className="pr-0 text-halide/85">{s.body}</AccordionContent>
-            </AccordionItem>
-          ))}
-        </Accordion>
-      </div>
+      <h2 className="mt-7 text-2xl font-bold tracking-tight sm:mt-14 sm:text-3xl">What you’ll make</h2>
+      <dl className="mt-3 sm:mt-5">
+        {role.deliverables.map((d) => (
+          <div
+            key={d.cadence}
+            className="grid gap-1.5 border-t border-darkroom/20 py-3 sm:grid-cols-[13rem_1fr] sm:items-baseline sm:gap-6 sm:py-5"
+          >
+            <dt className="font-marker -rotate-2 justify-self-start bg-kodak px-2 py-0.5 text-lg leading-tight sm:text-2xl">
+              {d.cadence}
+            </dt>
+            <dd className="leading-snug sm:text-lg">{d.work}</dd>
+          </div>
+        ))}
+      </dl>
 
-      <PostMonth className="mt-3 hidden self-start lg:block" />
-    </div>
+      <Accordion type="multiple" className="border-t border-darkroom/20">
+        {reading.map((s) => (
+          <AccordionItem key={s.title} value={s.title} className="border-darkroom/20">
+            <AccordionTrigger className="py-5 text-lg font-bold text-darkroom underline-offset-4 hover:underline focus-visible:outline-darkroom sm:text-xl [&>svg]:text-current">
+              {s.title}
+            </AccordionTrigger>
+            <AccordionContent className="pr-0 text-darkroom/85">
+              <Paragraphs list={s.list} />
+            </AccordionContent>
+          </AccordionItem>
+        ))}
+      </Accordion>
+    </>
   );
 }

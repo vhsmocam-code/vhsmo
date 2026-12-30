@@ -1,17 +1,22 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Scribble } from "@/components/brand/Scribble";
 import type { Role } from "@/lib/careers";
 import { cn } from "@/lib/utils";
 import { ApplicationForm } from "./ApplicationForm";
-import { primaryButton } from "./fields";
+import { NextSteps, primaryButton } from "./fields";
 import { JobDetails } from "./JobDetails";
 
 const TABS = [
   { id: "job", label: "The job" },
   { id: "apply", label: "Apply" },
 ] as const;
+
+const NEXT = [
+  { title: "Apply", body: "Three short steps. Your answers stay put if you go back to read the job." },
+  { title: "We review", body: "We expect to shortlist fewer than 20% of applicants." },
+  { title: "Interview", body: "If you’re shortlisted, we’ll contact you by email or phone." },
+];
 type TabId = (typeof TABS)[number]["id"];
 
 /**
@@ -47,64 +52,82 @@ export function RoleTabs({ role }: { role: Role }) {
   }
 
   return (
-    <div className="bg-darkroom text-halide">
+    <div className="text-darkroom">
       <div ref={topRef} className="scroll-mt-16 sm:scroll-mt-20" />
-      <div className="sticky top-16 z-30 bg-darkroom sm:top-20">
-        <div className="shell">
-          <div
-            role="tablist"
-            aria-label={role.title}
-            onKeyDown={onKeyDown}
-            className="flex gap-8 border-b border-halide/20"
-          >
-            {TABS.map((t) => (
-              <button
-                key={t.id}
-                ref={(el) => {
-                  tabRefs.current[t.id] = el;
-                }}
-                type="button"
-                role="tab"
-                id={`tab-${t.id}`}
-                aria-selected={tab === t.id}
-                aria-controls={`panel-${t.id}`}
-                tabIndex={tab === t.id ? 0 : -1}
-                onClick={() => open(t.id)}
-                className={cn(
-                  "relative py-3.5 text-lg font-bold transition-colors",
-                  tab === t.id ? "text-overexpose" : "text-halide/70 hover:text-overexpose",
-                )}
-              >
-                {t.label}
-                {tab === t.id && <Scribble className="absolute -bottom-1 left-0 h-2 w-full" />}
-              </button>
-            ))}
-          </div>
+      {/* Folder tabs on the yellow header: the open one is the colour of its panel */}
+      <div className="bg-kodak">
+        <div role="tablist" aria-label={role.title} onKeyDown={onKeyDown} className="shell flex gap-2">
+          {TABS.map((t) => (
+            <button
+              key={t.id}
+              ref={(el) => {
+                tabRefs.current[t.id] = el;
+              }}
+              type="button"
+              role="tab"
+              id={`tab-${t.id}`}
+              aria-selected={tab === t.id}
+              aria-controls={`panel-${t.id}`}
+              tabIndex={tab === t.id ? 0 : -1}
+              onClick={() => open(t.id)}
+              className={cn(
+                "flex-1 rounded-t-2xl px-8 py-3.5 text-lg font-bold tracking-tight transition-colors focus-visible:-outline-offset-4 focus-visible:outline-current sm:flex-none sm:px-10 sm:py-4",
+                tab !== t.id
+                  ? "bg-darkroom/10 text-darkroom hover:bg-darkroom/20"
+                  : t.id === "apply"
+                    ? "bg-bluehour text-overexpose"
+                    : "bg-halide text-darkroom",
+              )}
+            >
+              {t.label}
+            </button>
+          ))}
         </div>
       </div>
 
-      <div className="shell pb-14 pt-7 sm:pt-10 lg:pb-28">
-        <div role="tabpanel" id="panel-job" aria-labelledby="tab-job" hidden={tab !== "job"}>
-          <JobDetails role={role} />
-          <div className="sticky bottom-0 mt-6 bg-darkroom pb-4 pt-3 sm:static sm:mt-10 sm:max-w-xs sm:p-0">
+      <div role="tabpanel" id="panel-job" aria-labelledby="tab-job" hidden={tab !== "job"}>
+        <div className="shell pb-14 pt-7 sm:pt-10 lg:pb-28">
+          <div className="lg:grid lg:grid-cols-[1fr_21rem] lg:items-start lg:gap-20">
+            <div>
+              <JobDetails role={role} />
+            </div>
+            <aside className="sticky top-28 hidden rounded-3xl bg-kodak p-7 lg:block">
+              <h2 className="text-xl font-bold tracking-tight">Before you apply</h2>
+              <p className="mt-3 leading-relaxed">{role.beforeYouApply[0]}</p>
+              <button type="button" onClick={() => open("apply")} className="mt-6 w-full rounded-full bg-darkroom px-8 py-3.5 font-bold tracking-tight text-overexpose transition-colors hover:bg-darkroom-deep focus-visible:outline-darkroom">
+                Apply for this role
+              </button>
+            </aside>
+          </div>
+          {/* Phones and tablets: always within thumb reach */}
+          <div className="sticky bottom-0 -mx-4 mt-2 bg-gradient-to-t from-halide from-70% to-transparent px-4 pb-4 pt-6 lg:hidden">
             <button type="button" onClick={() => open("apply")} className={primaryButton}>
               Apply for this role
             </button>
           </div>
         </div>
+      </div>
 
-        <div role="tabpanel" id="panel-apply" aria-labelledby="tab-apply" hidden={tab !== "apply"}>
-          <div className="grid lg:grid-cols-[1.4fr_1fr] lg:gap-16">
-            <ApplicationForm role={role} />
-            <aside className="hidden lg:block">
-              <h2 className="text-2xl font-bold tracking-tight text-overexpose">Before you apply</h2>
-              <div className="mt-4 space-y-4 leading-relaxed text-halide/85">
-                {role.beforeYouApply.map((p) => (
-                  <p key={p}>{p}</p>
-                ))}
-              </div>
-            </aside>
-          </div>
+      {/* The form, laid out like /write-review */}
+      <div
+        role="tabpanel"
+        id="panel-apply"
+        aria-labelledby="tab-apply"
+        hidden={tab !== "apply"}
+        className="bg-bluehour"
+      >
+        <div className="shell grid pb-14 pt-6 sm:pt-10 lg:grid-cols-[0.8fr_1.2fr] lg:gap-14 lg:pb-28 lg:pt-14">
+          <aside className="hidden text-overexpose lg:sticky lg:top-28 lg:block lg:self-start">
+            <h2 className="display text-[clamp(2.4rem,5vw,4rem)] leading-[0.95]">
+              Tell us about{" "}
+              <span className="inline-block rounded-lg bg-kodak px-3 py-0.5 text-darkroom shadow-[0.15rem_0.25rem_0_rgba(0,0,0,0.3)]">
+                you
+              </span>
+            </h2>
+            <p className="mt-5 max-w-md text-lg font-medium leading-relaxed">{role.beforeYouApply[1]}</p>
+            <NextSteps steps={NEXT} />
+          </aside>
+          <ApplicationForm role={role} />
         </div>
       </div>
     </div>

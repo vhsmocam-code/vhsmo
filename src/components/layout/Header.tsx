@@ -55,6 +55,7 @@ export function Header() {
     !!pathname &&
     (pathname.startsWith("/product") ||
       pathname.startsWith("/checkout") ||
+      pathname.startsWith("/careers/") ||
       pathname.startsWith("/legal"));
   // Product pages open on the finish's own colour (lib/pdp.ts); only some of
   // those backdrops take dark text.
@@ -73,6 +74,7 @@ export function Header() {
     !!pathname &&
     !scrolled &&
     (pathname.startsWith("/legal") ||
+      pathname.startsWith("/careers/") ||
       pathname.startsWith("/checkout/success") ||
       (onStage && !darkStage));
   const logo = brownLogoTop
@@ -100,7 +102,11 @@ export function Header() {
       "h-16 sm:h-20",
       darkText ? "text-darkroom" : blueTop ? "text-kodak" : "text-halide",
       scrolled
-        ? "border-b border-halide/10 bg-darkroom/85"
+        ? cn(
+            "border-b border-halide/10",
+            // Solid over the yellow job header, which otherwise shows through as olive.
+            pathname?.startsWith("/careers/") ? "bg-darkroom" : "bg-darkroom/85",
+          )
         : "bg-transparent"
     )}
   >

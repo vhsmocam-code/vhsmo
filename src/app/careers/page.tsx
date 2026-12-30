@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { PhotoChip } from "@/components/careers/PhotoChip";
+import { Facts } from "@/components/careers/Facts";
 import { PitchLine } from "@/components/careers/PitchLine";
 import { ROLES } from "@/lib/careers";
 
@@ -12,23 +12,16 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-/** Careers: a headline with photos in it, the open roles, then a fill-in-the-blank. */
+/** Careers: a plain headline, the open roles, then a fill-in-the-blank. */
 export default function Page() {
   return (
     <div className="overflow-hidden bg-darkroom text-overexpose">
-      <header className="shell pb-10 pt-24 sm:pb-20 sm:pt-32">
-        <h1 className="display text-[clamp(2.9rem,12.4vw,11.5rem)] !leading-[0.98]">
-          <span className="block whitespace-nowrap">
-            Got taste? <PhotoChip src="/vhsmoclicks/eleven.jpg" rotate={-4} delay={0.1} />
-          </span>
-          <span className="block whitespace-nowrap">
-            <PhotoChip src="/vhsmoclicks/eight.jpg" rotate={3} delay={0.25} position="50% 25%" /> Got nerve?
-          </span>
-          <span className="block whitespace-nowrap text-kodak">
-            Get in. <PhotoChip src="/vhsmoclicks/twelve.jpg" rotate={-2} delay={0.4} position="50% 20%" />
-          </span>
+      <header className="shell pb-10 pt-24 sm:pb-14 sm:pt-28">
+        <h1 className="display text-balance text-[clamp(3.4rem,8.6vw,7.6rem)] !leading-[0.98]">
+          Come work{" "}
+          <span className="inline-block rounded-[0.12em] bg-kodak px-[0.14em] pb-[0.04em] text-darkroom">with us</span>
         </h1>
-        <p className="mt-7 max-w-xl text-balance text-lg font-medium leading-snug text-halide sm:mt-10 sm:text-2xl">
+        <p className="mt-6 max-w-xl text-balance text-lg font-medium leading-snug text-halide sm:mt-8 sm:text-2xl">
           VHSMO is a fast-growing consumer tech startup built by Gen Z founders. We’re hiring.
         </p>
       </header>
@@ -38,30 +31,28 @@ export default function Page() {
           <li key={role.slug}>
             <Link
               href={`/careers/${role.slug}`}
-              className="group block bg-bluehour py-12 focus-visible:outline-offset-[-6px] sm:py-20"
+              className="group block bg-bluehour py-11 text-overexpose focus-visible:outline-offset-[-6px] sm:py-16"
             >
-              <span className="shell block">
-                <span className="display block text-balance text-[clamp(3.6rem,11vw,10rem)] !leading-[0.9]">
+              <div className="shell">
+                <span className="display block text-balance text-[clamp(3.4rem,8.6vw,7.6rem)] !leading-[0.9]">
                   {role.title}
                 </span>
-                <span className="mt-7 flex flex-col items-start gap-7 sm:mt-12 sm:flex-row sm:items-center sm:justify-between">
-                  <span className="max-w-md text-balance text-lg font-semibold leading-snug text-darkroom sm:text-2xl">
-                    {role.facts.join(", ")}
-                  </span>
-                  <span className="inline-flex shrink-0 items-center gap-3 rounded-full bg-darkroom px-8 py-4 text-lg font-bold tracking-tight text-overexpose">
-                    See the job
-                    <span aria-hidden className="transition-transform duration-300 group-hover:translate-x-1.5">
-                      →
-                    </span>
+                <div className="mt-7 sm:mt-10">
+                  <Facts facts={role.facts} />
+                </div>
+                <span className="mt-7 inline-flex items-center gap-3 rounded-full bg-kodak px-8 py-4 text-lg font-bold tracking-tight text-darkroom sm:mt-10">
+                  See the job
+                  <span aria-hidden className="transition-transform duration-300 group-hover:translate-x-1.5">
+                    →
                   </span>
                 </span>
-              </span>
+              </div>
             </Link>
           </li>
         ))}
       </ul>
 
-      <section aria-label="Pitch us a role" className="bg-kodak py-14 text-darkroom sm:py-24">
+      <section aria-label="Pitch us a role" className="bg-kodak py-12 text-darkroom sm:py-16">
         <div className="shell">
           <PitchLine />
         </div>

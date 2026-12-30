@@ -3,7 +3,18 @@
 import { useEffect, useRef, useState } from "react";
 import { ANSWER_MAX, sendApplication, validatePitch, type PitchErrors, type PitchValues } from "@/lib/careers";
 import { cn } from "@/lib/utils";
-import { bindField, Field, focusFirstError, formCard, FormError, primaryButton, PrivacyNote, Received } from "./fields";
+import {
+  bindField,
+  Field,
+  focusFirstError,
+  formCard,
+  FormError,
+  LongAnswer,
+  Notice,
+  primaryButton,
+  Question,
+  Received,
+} from "./fields";
 
 /** The open application: four questions on one screen. */
 export function PitchForm() {
@@ -31,6 +42,11 @@ export function PitchForm() {
       errors[name],
     );
 
+  const long = (name: keyof PitchValues) => {
+    const bound = bind(name);
+    return { ...bound, maxLength: ANSWER_MAX, className: cn(bound.className, "block resize-none") };
+  };
+
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     if (sending) return;
@@ -57,20 +73,24 @@ export function PitchForm() {
   }
 
   return (
-    <form ref={formRef} onSubmit={submit} noValidate aria-label="Pitch us" className={cn(formCard, "grid gap-5")}>
-      <Field name="name" label="Name" error={errors.name}>
-        <input {...bind("name")} autoComplete="name" />
-      </Field>
-      <Field name="email" label="Email address" error={errors.email}>
-        <input {...bind("email")} type="email" autoComplete="email" />
-      </Field>
-      <Field name="idea" label="What would you do at VHSMO?" error={errors.idea} count={values.idea.length}>
-        <textarea {...bind("idea")} rows={5} maxLength={ANSWER_MAX} />
-      </Field>
-      <Field name="links" label="Links to things you’ve made" optional count={values.links.length}>
-        <textarea {...bind("links")} rows={2} maxLength={ANSWER_MAX} />
-      </Field>
-      <PrivacyNote />
+    <form ref={formRef} onSubmit={submit} noValidate aria-label="Pitch us" className={cn(formCard, "space-y-7")}>
+      <LongAnswer n={1} name="idea" title="What would you do at VHSMO?" error={errors.idea} count={values.idea.length}>
+        <textarea {...long("idea")} rows={5} />
+      </LongAnswer>
+      <LongAnswer n={2} name="links" title="Links to things you’ve made" optional count={values.links.length}>
+        <textarea {...long("links")} rows={2} />
+      </LongAnswer>
+      <Question n={3} title="How do we reach you?">
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Field name="name" label="Name" error={errors.name}>
+            <input {...bind("name")} autoComplete="name" placeholder="Your full name" />
+          </Field>
+          <Field name="email" label="Email address" error={errors.email}>
+            <input {...bind("email")} type="email" autoComplete="email" placeholder="you@example.com" />
+          </Field>
+        </div>
+      </Question>
+      <Notice title="Before you send" />
       <FormError message={formError} />
       <button type="submit" disabled={sending} className={primaryButton}>
         {sending ? "Sending…" : "Send pitch"}
