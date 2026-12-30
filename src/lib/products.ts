@@ -306,21 +306,3 @@ export const galleryLifestyleShots: PlannedShot[] = [
     brief: "Close-up: shutter, Wi-Fi button, viewfinder",
   },
 ];
-
-/** VHSMO vs the two things buyers actually weigh it against. */
-export const comparison: {
-  columns: [string, string, string];
-  rows: { label: string; values: [string | boolean, string | boolean, string | boolean] }[];
-} = {
-  columns: ["VHSMO", "Phone camera", "Film / disposable"],
-  rows: [
-    { label: "2000s digicam look, no filters", values: [true, false, true] },
-    { label: "No screen pulling you out of the moment", values: [true, false, true] },
-    { label: "No notifications mid-moment", values: [true, false, true] },
-    { label: "Cost per photo", values: ["₹0", "₹0", "₹40–₹80+"] },
-    { label: "See your photos", values: ["In seconds", "Instantly", "Days later"] },
-    { label: "Photos on your phone", values: ["Wireless, no internet", "Already there", "Scan required"] },
-    { label: "Shots before you run out", values: ["3,000+", "Storage-bound", "24–36"] },
-    { label: "Reusable & rechargeable", values: [true, true, false] },
-  ],
-};

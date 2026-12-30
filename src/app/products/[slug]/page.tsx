@@ -10,9 +10,8 @@ import {
 } from "@/lib/products";
 import { SITE_URL } from "@/lib/site";
 import { ProductPageClient } from "@/components/product/ProductPageClient";
-import { ReviewWall } from "@/components/reviews/ReviewWall";
-import { reviewWallData, SHOW_DUMMY_REVIEWS, SHOW_REVIEW_WALL } from "@/lib/review-wall";
 import { getApprovedReviews } from "@/lib/approved-reviews";
+import { averageOf } from "@/lib/pdp";
 
 // One page per finish plus the product-level page; anything else is a 404.
 // Price and stock revalidate on the same minute as getProducts' cache.
@@ -46,7 +45,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   const products = await getProducts();
   const variant = resolve(slug, products);
   const title = variant ? `VHSMO Camera — ${variant.color}` : "VHSMO Camera";
-  const description = `${variant?.description || productCopy.tagline} Screen-free, no filters, photos on your phone in seconds. Free shipping across India.`;
+  const description = `${variant?.description || productCopy.tagline} Screen-free, with Classic and B&W filters and photos on your phone in seconds. Free shipping across India.`;
   const image = variant?.images[0];
   const url = `${SITE_URL}/products/${slug}`;
 
@@ -83,23 +82,13 @@ export default async function ProductPage({ params }: { params: Params }) {
   // nothing active at all, render anyway - the panel shows "orders closed".
   if (variant === null && products.length > 0) redirect(productHref());
 
-  // Same gating as the homepage wall (lib/review-wall.ts): real approved
-  // reviews win; dummy cards only outside production.
-  // The star summary always uses real approved reviews, even while the wall
-  // itself is switched off - never the dummy cards.
+  // Real approved reviews only: this page never shows the sample ones.
   const approved = await getApprovedReviews();
-  const wall = !SHOW_REVIEW_WALL
-    ? null
-    : approved.length
-      ? approved
-      : SHOW_DUMMY_REVIEWS
-        ? reviewWallData
-        : null;
   const rating = approved.length
     ? {
-        average: Math.round((approved.reduce((sum, r) => sum + r.rating, 0) / approved.length) * 10) / 10,
+        average: averageOf(approved.map((r) => r.rating)),
         count: approved.length,
-        href: wall && approved.length ? "#review-wall" : "#reviews",
+        href: "#reviews",
       }
     : undefined;
 
@@ -144,7 +133,7 @@ export default async function ProductPage({ params }: { params: Params }) {
       <ProductPageClient
         initialId={variant?.id}
         rating={rating}
-        reviewWall={wall && <ReviewWall reviews={wall} isDummy={!approved.length} />}
+        reviews={approved}
       />
     </>
   );

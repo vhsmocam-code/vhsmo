@@ -45,13 +45,22 @@
 /* Yellow focus rings vanish on white and yellow. */
 .light :focus-visible { outline-color: var(--color-darkroom); }
 
-/* ---- Moments: one photo fills the section --------------------------- */
-/* Fits between the header and the Order bar. */
-.wide { height: clamp(30rem, 80svh, 46rem); }
-@media (min-width: 1024px) { .wide { height: clamp(32rem, calc(100svh - 7.5rem), 60rem); } }
+/* ---- Moments: photos with the headline on top ----------------------- */
+/* The photos' own 4:3 up to tablet size, so they show whole. */
+.wide { --h: min(75vw, max(20rem, 100svh - 7.5rem)); height: var(--h); }
+.whole { width: calc(var(--h) * 4 / 3); }
 .fade {
-  padding-top: 8rem;
-  background: linear-gradient(to top, rgba(20, 16, 14, 0.9), rgba(20, 16, 14, 0.74) 30%, rgba(20, 16, 14, 0.46) 60%, transparent);
+  padding-top: 3.5rem;
+  background: linear-gradient(to top, rgba(20, 16, 14, 0.88), rgba(20, 16, 14, 0.66) 42%, transparent);
+}
+/* From laptop size one photo fills the width, between the header and the Order bar. */
+@media (min-width: 1024px) {
+  .wide { height: clamp(32rem, calc(100svh - 7.5rem), 60rem); }
+  .whole { width: 100%; }
+  .fade {
+    padding-top: 8rem;
+    background: linear-gradient(to top, rgba(20, 16, 14, 0.9), rgba(20, 16, 14, 0.74) 30%, rgba(20, 16, 14, 0.46) 60%, transparent);
+  }
 }
 
 /* ---- Room around the marked-up camera and the phone ----------------- */
@@ -68,3 +77,15 @@
 }
 /* The clip's pause button normally sits at the phone's foot, which is cut off here. */
 .giant button { bottom: auto; top: 40%; }
+
+/* ---- Filters: one photo, switched by a shutter ----------------------- */
+/* On phones the photo stops where the words begin and melts into the
+   background, so it stays clear of them. */
+.tall { height: clamp(35rem, 84svh, 47rem); }
+.lookPhoto { height: calc(100% - 13rem); }
+.veil { background: linear-gradient(to top, var(--color-darkroom), rgba(42, 36, 34, 0.7) 16%, transparent 42%); }
+@media (min-width: 1024px) {
+  .tall { height: clamp(32rem, calc(100svh - 7.5rem), 60rem); }
+  .lookPhoto { height: 100%; }
+  .veil { background: radial-gradient(ellipse 62% 105% at 0% 100%, rgba(20, 16, 14, 0.92), rgba(20, 16, 14, 0.8) 45%, transparent); }
+}

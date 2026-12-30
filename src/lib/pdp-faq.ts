@@ -8,7 +8,7 @@ import { DELIVERY_NOTE, DISPATCH_ETA } from "@/lib/shipping";
 const buying = [
   {
     q: "Do I need my phone or internet to use it?",
-    a: "No. VHSMO takes photos on its own and stores 3,000+ of them. You only need your phone when you want to see or share them. Even then, the camera connects straight to your phone over its own Wi-Fi, so no internet is needed.",
+    a: "No. VHSMO takes photos on its own and shoots 1,000+ of them on a full charge. You only need your phone when you want to see or share them. Even then, the camera connects straight to your phone over its own Wi-Fi, so no internet is needed.",
   },
   {
     q: "Can I pay cash on delivery?",
@@ -34,4 +34,13 @@ const buying = [
 
 const skip = new Set(["How soon will my VHSMO ship?", "Do I need my phone to use a VHSMO?"]);
 
-export const pdpFaq = [...buying, ...faq.items.filter((i) => !skip.has(i.q))];
+/** Same question as the homepage's, but this page also shows the two filters. */
+const here: Record<string, string> = {
+  "What makes VHSMO different from other cameras?":
+    "VHSMO gives you the look of a real 2000s digicam without the usual hassle. Pocket-sized and ready when the moment starts. No screen pulling you away. No menus. Two filters, VHSMO Classic and B&W, that you switch in real time from the app. Then your photos transfer to your phone in seconds, locally and cloud-free.",
+};
+
+export const pdpFaq = [
+  ...buying,
+  ...faq.items.filter((i) => !skip.has(i.q)).map((i) => ({ ...i, a: here[i.q] ?? i.a })),
+];

@@ -1,4 +1,4 @@
-import { comparison, type ProductVariant } from "@/lib/products";
+import { specifications, type ProductVariant } from "@/lib/products";
 
 /**
  * The product page's own artwork and copy. Prices, names and stock come from
@@ -65,28 +65,62 @@ export function buyerPhotosFor(finish: string): BuyerPhoto[] {
 }
 
 /**
- * Real photos taken on the camera, shown edge to edge. `at` is the CSS
- * object-position that keeps faces in frame: the first number matters on tall
- * phones, the second on wide screens.
+ * Real photos taken on the camera, all 4:3. Phones and tablets show them whole;
+ * on wide screens they fill the section, and `at` (object-position) keeps faces in.
  */
 export const moments: { src: string; alt: string; at: string }[] = [
   { src: "/vhsmoclicks/new-04.jpg", alt: "Fireworks bursting behind a woman in a crowd", at: "53% 78%" },
   { src: "/vhsmoclicks/new-05.jpg", alt: "Five friends in costume squeezed into one frame", at: "53% 60%" },
   { src: "/vhsmoclicks/new-12.jpg", alt: "Palm trees against a pink sunset by the sea", at: "44% 50%" },
   { src: "/vhsmoclicks/twentyfive.jpg", alt: "Two friends posing under blue club lights", at: "68% 50%" },
-  { src: "/vhsmoclicks/new-08.jpg", alt: "A woman on a crossing in front of city billboards at night", at: "67% 100%" },
   { src: "/vhsmoclicks/nineteen.jpg", alt: "A woman in sunglasses in a crowd full of pink powder", at: "44% 75%" },
   { src: "/vhsmoclicks/new-03.jpg", alt: "Two friends in jerseys, peace signs up, late at night", at: "47% 65%" },
   { src: "/vhsmoclicks/eighteen.jpg", alt: "Two friends dressed up against a warm wall", at: "53% 45%" },
 ];
 
-/** The rows of the full comparison that decide it, in order. */
-export const compareRows = [0, 1, 4, 3, 6].map((i) => comparison.rows[i]!);
+/** The camera's two filters, on the app's own sample photos (real camera output). */
+export const looks = [
+  { name: "VHSMO Classic", src: "/pdp/look-classic.webp", alt: "A woman on a city crossing at night, in the colours of VHSMO Classic" },
+  { name: "B&W", src: "/pdp/look-bw.webp", alt: "The same woman on the same crossing, in black and white" },
+] as const;
 
-export const keyNumbers = [
-  { value: "5MP", label: "sensor" },
-  { value: "71°", label: "field of view" },
-  { value: "3,000+", label: "photos on the card" },
-  { value: "1000mAh", label: "rechargeable battery" },
-  { value: "USB-C", label: "to charge and copy photos" },
+/** Digicam vs VHSMO, a round at a time. */
+export const rounds = [
+  { label: "Getting your pics", old: "“wait, where's the cable”", ours: "On your phone in seconds. No internet." },
+  { label: "Filters", old: "Lost in a menu", ours: "Classic or B&W, live from the app." },
+  { label: "Screen", old: "“wait, let me see it”", ours: "None. Stay in the moment." },
+  { label: "Battery", old: "“who has the charger??”", ours: "USB-C. 1,000+ pics a charge." },
+  { label: "Buying one", old: "Second-hand and a gamble", ours: "Brand new. A year of warranty." },
+];
+
+/** The spec sheet as this page words it; the homepage keeps lib/products.ts as is. */
+const reworded: Record<string, string> = {
+  Lens: "Fixed-focus retro lens",
+  Viewfinder: "Classic VHSMO viewfinder",
+  Storage: "4GB microSD included",
+  Battery: "1000mAh, 1,000+ photos on a full charge",
+};
+export const pdpSpecs = specifications.map((g) => ({
+  ...g,
+  items: [
+    ...g.items.map((it) => ({ ...it, value: reworded[it.label] ?? it.value })),
+    ...(g.group === "Image" ? [{ label: "Filters", value: "VHSMO Classic and B&W" }] : []),
+  ],
+}));
+
+/**
+ * The score to show. Rounded down, so a single four-star review can never
+ * read as a perfect 5.0.
+ */
+export function averageOf(ratings: number[]): number {
+  return Math.floor((ratings.reduce((sum, r) => sum + r, 0) * 10) / ratings.length) / 10;
+}
+
+/** What people check first. The battery's photo count is the section's headline. */
+export const keySpecs = [
+  { label: "Battery", value: "1000mAh" },
+  { label: "Charging", value: "USB-C" },
+  { label: "Sensor", value: "5MP" },
+  { label: "Viewfinder", value: "Classic VHSMO" },
+  { label: "Filters", value: "Classic and B&W" },
 ];

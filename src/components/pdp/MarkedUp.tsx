@@ -6,6 +6,7 @@ import { Rise } from "@/components/setup/Rise";
 import { useColor } from "@/lib/color-context";
 import { stageFor } from "@/lib/pdp";
 import { cn } from "@/lib/utils";
+import { FinishDots } from "./FinishDots";
 import s from "./pdp.module.css";
 
 /**
@@ -18,7 +19,7 @@ export function MarkedUp() {
   const { cut } = stageFor(variant);
   const color = variant?.color ?? "Cherry Red";
   return (
-    <section aria-labelledby="parts-title" className={cn("overflow-hidden bg-kodak text-darkroom", s.roomy)}>
+    <section aria-labelledby="parts-title" className={cn("overflow-hidden bg-kodak text-darkroom", s.roomy, s.light)}>
       <div className="shell grid gap-x-10 lg:grid-cols-12 lg:items-center">
         <div className="lg:col-span-5">
           <h2 id="parts-title" className="display text-[clamp(2.9rem,7.6vw,6.6rem)] leading-[0.9]">
@@ -27,8 +28,9 @@ export function MarkedUp() {
             to <span className="font-marker inline-block -rotate-3 font-normal">learn.</span>
           </h2>
           <p className="mt-7 max-w-[24rem] text-lg font-medium leading-relaxed lg:mt-9 lg:text-xl lg:leading-relaxed">
-            Look through, press the shutter. Flash is built in. No screen, no menus, no filters.
+            Look through, press the shutter. Flash is built in. No screen, no menus.
           </p>
+          <FinishDots className="mt-6 lg:mt-8" />
         </div>
 
         <Rise className="-mx-3 mt-10 lg:col-span-7 lg:mx-0 lg:mt-0">
