@@ -1,11 +1,11 @@
 "use client";
 
 import Image from "next/image";
-import { Sticker } from "@/components/brand/Sticker";
 import { Ink, Note } from "@/components/setup/Ink";
 import { Rise } from "@/components/setup/Rise";
 import { useColor } from "@/lib/color-context";
-import { parts, stageFor } from "@/lib/pdp";
+import { stageFor } from "@/lib/pdp";
+import { cn } from "@/lib/utils";
 import s from "./pdp.module.css";
 
 /**
@@ -18,7 +18,7 @@ export function MarkedUp() {
   const { cut } = stageFor(variant);
   const color = variant?.color ?? "Cherry Red";
   return (
-    <section aria-labelledby="parts-title" className="overflow-hidden bg-kodak py-14 text-darkroom sm:py-20">
+    <section aria-labelledby="parts-title" className={cn("overflow-hidden bg-kodak text-darkroom", s.roomy)}>
       <div className="shell grid gap-x-10 lg:grid-cols-12 lg:items-center">
         <div className="lg:col-span-5">
           <h2 id="parts-title" className="display text-[clamp(2.9rem,7.6vw,6.6rem)] leading-[0.9]">
@@ -26,12 +26,12 @@ export function MarkedUp() {
             <br />
             to <span className="font-marker inline-block -rotate-3 font-normal">learn.</span>
           </h2>
-          <p className="mt-5 max-w-[24rem] text-[1.0625rem] font-medium leading-relaxed lg:text-lg">
-            Real 2000s-style photos straight from the lens. No menus, no filters, no overlays.
+          <p className="mt-7 max-w-[24rem] text-lg font-medium leading-relaxed lg:mt-9 lg:text-xl lg:leading-relaxed">
+            Look through, press the shutter. Flash is built in. No screen, no menus, no filters.
           </p>
         </div>
 
-        <Rise className="-mx-3 mt-3 lg:col-span-7 lg:mx-0 lg:mt-0">
+        <Rise className="-mx-3 mt-10 lg:col-span-7 lg:mx-0 lg:mt-0">
           <div className="relative aspect-[1240/1010]" role="img" aria-label={`The front of a ${color} VHSMO, with the shutter, viewfinder, flash and lens labelled`}>
             <div className="absolute left-[7.26%] top-[14.85%] h-[81.2%] w-[85.5%]">
               <Image src={cut.front} alt="" fill sizes="(min-width: 1024px) 42rem, 95vw" className={s.shadow} />
@@ -50,26 +50,6 @@ export function MarkedUp() {
                 <Ink d="M926 812 C 880 812, 838 792, 806 750 M812 794 L 800 744 L 850 752" delay={1700} />
               </g>
             </svg>
-          </div>
-        </Rise>
-
-        <dl className="mt-6 grid grid-cols-2 gap-x-5 gap-y-6 lg:order-none lg:col-span-7 lg:mt-2 lg:gap-x-10 lg:gap-y-9">
-          {parts.map((p) => (
-            <div key={p.name}>
-              <dt className="display text-[1.5rem] leading-none lg:text-[2.1rem]">{p.name}</dt>
-              <dd className="mt-2 text-[1.0625rem] leading-snug">{p.line}</dd>
-            </div>
-          ))}
-        </dl>
-
-        <Rise className="mt-10 lg:order-last lg:col-span-5 lg:mt-2">
-          <div className="relative mx-auto max-w-[24rem] rotate-3 lg:max-w-none">
-            <div className="relative aspect-[1060/820]">
-              <Image src={cut.back} alt={`The back of a ${color} VHSMO: a viewfinder, an on switch, a Wi-Fi button and no screen`} fill sizes="(min-width: 1024px) 30rem, 90vw" className={s.shadow} />
-            </div>
-            <Sticker variant="paper" size="lg" rotate={-9} className="absolute left-[27%] top-[52%] !text-3xl lg:!text-4xl">
-              no screen!
-            </Sticker>
           </div>
         </Rise>
       </div>

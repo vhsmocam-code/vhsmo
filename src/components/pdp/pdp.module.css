@@ -45,15 +45,16 @@
 /* Yellow focus rings vanish on white and yellow. */
 .light :focus-visible { outline-color: var(--color-darkroom); }
 
-/* ---- Moments: every photo is a full 4:3 frame ----------------------- */
+/* ---- Moments: every photo is a full 4:3 frame, starting in line with
+   the headline (.shell) while the strip runs to the screen edge -------- */
+.strip { --edge: calc(max(0px, (100vw - 80rem) / 2) + clamp(1.375rem, 4vw, 5rem)); padding-inline: var(--edge); scroll-padding-inline: var(--edge); }
 .shot { width: min(86vw, 40rem); }
 @media (min-width: 1024px) { .shot { width: calc(clamp(20rem, 100svh - 25rem, 34rem) * 4 / 3); } }
 
-/* ---- The shutter, pressed every few seconds ------------------------- */
-.press { animation: press 3.4s ease-in-out infinite; }
-@keyframes press { 0%, 12%, 24%, 100% { transform: none; } 17% { transform: translateY(2.4%); } }
+/* ---- The three middle sections get room around them ---------------- */
+.roomy { padding-block: 5.5rem; }
+@media (min-width: 1024px) { .roomy { padding-block: 8.5rem; } }
 
-/* ---- App recording -------------------------------------------------- */
-.phone > div:first-child { width: 10.5rem; }
-@media (min-width: 640px) { .phone > div:first-child { width: 15rem; } }
-@media (min-width: 1024px) { .phone > div:first-child { width: 14.5rem; } }
+/* ---- App recording: alone on the blue, upright ---------------------- */
+.phone > div:first-child { width: min(68vw, 17rem); rotate: none; }
+@media (min-width: 1024px) { .phone > div:first-child { width: 19rem; } }

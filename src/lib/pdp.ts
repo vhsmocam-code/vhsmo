@@ -64,56 +64,16 @@ export function buyerPhotosFor(finish: string): BuyerPhoto[] {
   return [...mine, ...buyerPhotos.filter((p) => p.finish !== finish)].slice(0, 3);
 }
 
-/** Real photos taken on the camera, by the kind of day they came from. */
-export const moments: { title: string; line: string; photos: { src: string; alt: string }[] }[] = [
-  {
-    title: "Nights out",
-    line: "Direct flash, real faces, zero retakes.",
-    photos: [
-      { src: "/vhsmoclicks/twentyfive.jpg", alt: "Two friends posing under blue club lights" },
-      { src: "/vhsmoclicks/new-03.jpg", alt: "Two friends in jerseys, peace signs up, late at night" },
-      { src: "/vhsmoclicks/seven.jpg", alt: "Two friends grinning in direct flash at a bar" },
-      { src: "/vhsmoclicks/new-13.jpg", alt: "A woman smiling in a brightly lit hall at night" },
-    ],
-  },
-  {
-    title: "Trips",
-    line: "3,000+ photos on the card. Your phone stays in your bag.",
-    photos: [
-      { src: "/vhsmoclicks/new-12.jpg", alt: "Palm trees against a pink sunset by the sea" },
-      { src: "/vhsmoclicks/new-08.jpg", alt: "A woman on a crossing in front of city billboards at night" },
-      { src: "/vhsmoclicks/new-09.jpg", alt: "A woman under an autumn tree on a brick street" },
-      { src: "/vhsmoclicks/twentythree.jpg", alt: "A selfie in the front seat of a car" },
-    ],
-  },
-  {
-    title: "Gigs and festivals",
-    line: "Small enough for the crowd, no screen to glow.",
-    photos: [
-      { src: "/vhsmoclicks/twentysix.JPEG", alt: "A woman covered in Holi colours in a crowd" },
-      { src: "/vhsmoclicks/new-04.jpg", alt: "Fireworks bursting behind a woman in a crowd" },
-      { src: "/vhsmoclicks/twentyfour.jpg", alt: "A woman dancing in purple light at a gig" },
-      { src: "/vhsmoclicks/nineteen.jpg", alt: "A woman in sunglasses in a crowd full of pink powder" },
-    ],
-  },
-  {
-    title: "Get-togethers",
-    line: "Pass it around. Everyone's photos, one roll.",
-    photos: [
-      { src: "/vhsmoclicks/new-05.jpg", alt: "Five friends in costume squeezed into one frame" },
-      { src: "/vhsmoclicks/eighteen.jpg", alt: "Two friends dressed up against a warm wall" },
-      { src: "/vhsmoclicks/seventeen.jpg", alt: "Two friends on a sofa with game controllers" },
-      { src: "/vhsmoclicks/new-11.jpg", alt: "Two friends leaning together at a cafe table" },
-    ],
-  },
-];
-
-/** What the arrows point at on the yellow section. */
-export const parts = [
-  { name: "Shutter", line: "One press, one photo." },
-  { name: "Viewfinder", line: "Look through it, like a film camera." },
-  { name: "Flash", line: "Built in. Slide the switch to Flash when it gets dark." },
-  { name: "Lens", line: "Fixed focus. There's nothing to adjust." },
+/** Real photos taken on the camera: nights out, trips, gigs and get-togethers, mixed. */
+export const moments: { src: string; alt: string }[] = [
+  { src: "/vhsmoclicks/twentyfive.jpg", alt: "Two friends posing under blue club lights" },
+  { src: "/vhsmoclicks/new-12.jpg", alt: "Palm trees against a pink sunset by the sea" },
+  { src: "/vhsmoclicks/nineteen.jpg", alt: "A woman in sunglasses in a crowd full of pink powder" },
+  { src: "/vhsmoclicks/new-05.jpg", alt: "Five friends in costume squeezed into one frame" },
+  { src: "/vhsmoclicks/seven.jpg", alt: "Two friends grinning in direct flash at a bar" },
+  { src: "/vhsmoclicks/new-08.jpg", alt: "A woman on a crossing in front of city billboards at night" },
+  { src: "/vhsmoclicks/new-04.jpg", alt: "Fireworks bursting behind a woman in a crowd" },
+  { src: "/vhsmoclicks/eighteen.jpg", alt: "Two friends dressed up against a warm wall" },
 ];
 
 /** The rows of the full comparison that decide it, in order. */
