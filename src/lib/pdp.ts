@@ -64,16 +64,20 @@ export function buyerPhotosFor(finish: string): BuyerPhoto[] {
   return [...mine, ...buyerPhotos.filter((p) => p.finish !== finish)].slice(0, 3);
 }
 
-/** Real photos taken on the camera: nights out, trips, gigs and get-togethers, mixed. */
-export const moments: { src: string; alt: string }[] = [
-  { src: "/vhsmoclicks/twentyfive.jpg", alt: "Two friends posing under blue club lights" },
-  { src: "/vhsmoclicks/new-12.jpg", alt: "Palm trees against a pink sunset by the sea" },
-  { src: "/vhsmoclicks/nineteen.jpg", alt: "A woman in sunglasses in a crowd full of pink powder" },
-  { src: "/vhsmoclicks/new-05.jpg", alt: "Five friends in costume squeezed into one frame" },
-  { src: "/vhsmoclicks/seven.jpg", alt: "Two friends grinning in direct flash at a bar" },
-  { src: "/vhsmoclicks/new-08.jpg", alt: "A woman on a crossing in front of city billboards at night" },
-  { src: "/vhsmoclicks/new-04.jpg", alt: "Fireworks bursting behind a woman in a crowd" },
-  { src: "/vhsmoclicks/eighteen.jpg", alt: "Two friends dressed up against a warm wall" },
+/**
+ * Real photos taken on the camera, shown edge to edge. `at` is the CSS
+ * object-position that keeps faces in frame: the first number matters on tall
+ * phones, the second on wide screens.
+ */
+export const moments: { src: string; alt: string; at: string }[] = [
+  { src: "/vhsmoclicks/new-04.jpg", alt: "Fireworks bursting behind a woman in a crowd", at: "53% 78%" },
+  { src: "/vhsmoclicks/new-05.jpg", alt: "Five friends in costume squeezed into one frame", at: "53% 60%" },
+  { src: "/vhsmoclicks/new-12.jpg", alt: "Palm trees against a pink sunset by the sea", at: "44% 50%" },
+  { src: "/vhsmoclicks/twentyfive.jpg", alt: "Two friends posing under blue club lights", at: "68% 50%" },
+  { src: "/vhsmoclicks/new-08.jpg", alt: "A woman on a crossing in front of city billboards at night", at: "67% 100%" },
+  { src: "/vhsmoclicks/nineteen.jpg", alt: "A woman in sunglasses in a crowd full of pink powder", at: "44% 75%" },
+  { src: "/vhsmoclicks/new-03.jpg", alt: "Two friends in jerseys, peace signs up, late at night", at: "47% 65%" },
+  { src: "/vhsmoclicks/eighteen.jpg", alt: "Two friends dressed up against a warm wall", at: "53% 45%" },
 ];
 
 /** The rows of the full comparison that decide it, in order. */

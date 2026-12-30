@@ -45,16 +45,25 @@
 /* Yellow focus rings vanish on white and yellow. */
 .light :focus-visible { outline-color: var(--color-darkroom); }
 
-/* ---- Moments: every photo is a full 4:3 frame, starting in line with
-   the headline (.shell) while the strip runs to the screen edge -------- */
-.strip { --edge: calc(max(0px, (100vw - 80rem) / 2) + clamp(1.375rem, 4vw, 5rem)); padding-inline: var(--edge); scroll-padding-inline: var(--edge); }
-.shot { width: min(86vw, 40rem); }
-@media (min-width: 1024px) { .shot { width: calc(clamp(20rem, 100svh - 25rem, 34rem) * 4 / 3); } }
+/* ---- Moments: one photo fills the section --------------------------- */
+/* Fits between the header and the Order bar. */
+.wide { height: clamp(30rem, 80svh, 46rem); }
+@media (min-width: 1024px) { .wide { height: clamp(32rem, calc(100svh - 7.5rem), 60rem); } }
+.fade {
+  padding-top: 8rem;
+  background: linear-gradient(to top, rgba(20, 16, 14, 0.9), rgba(20, 16, 14, 0.74) 30%, rgba(20, 16, 14, 0.46) 60%, transparent);
+}
 
-/* ---- The three middle sections get room around them ---------------- */
+/* ---- Room around the marked-up camera and the phone ----------------- */
 .roomy { padding-block: 5.5rem; }
 @media (min-width: 1024px) { .roomy { padding-block: 8.5rem; } }
 
-/* ---- App recording: alone on the blue, upright ---------------------- */
-.phone > div:first-child { width: min(68vw, 17rem); rotate: none; }
-@media (min-width: 1024px) { .phone > div:first-child { width: 19rem; } }
+/* ---- App recording: a giant phone, cut off by the section's edge ----- */
+.giant { position: relative; height: min(118vw, 31rem); }
+.giant > div { width: min(80vw, 21rem); margin-inline: auto; rotate: none; }
+@media (min-width: 1024px) {
+  .giant { height: 100%; }
+  .giant > div { position: absolute; top: 5.5rem; right: 0; width: 24rem; }
+}
+/* The clip's pause button normally sits at the phone's foot, which is cut off here. */
+.giant button { bottom: auto; top: 46%; }
