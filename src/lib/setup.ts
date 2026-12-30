@@ -161,7 +161,7 @@ const refreshClip = [
 /** The pull-to-refresh moment, right after the walkthrough. */
 export const pullToRefresh = {
   steps: ["Press the shutter.", "Pull down on Live Gallery.", "There it is."],
-  note: "Photos you take with the yellow button in the app show up by themselves. No pulling needed.",
+  note: "Photos you take using Remote Capture in the app show up by themselves. No pulling needed.",
   alt: "Live Gallery is pulled down, and a new group photo appears at the top",
   poster: "/setup/step-05/refresh-1-gallery.webp",
   sources: refreshClip,
@@ -222,7 +222,7 @@ export const player = {
       id: "live",
       kind: "still",
       title: "Live Gallery",
-      caption: "Your shots land here as you take them. Tap Remote Capture to take a photo from your phone.",
+      caption: "View your shots live and use Remote Capture to trigger your VHSMO's shutter directly from your phone. Perfect for group photos and self-portraits.",
       src: "/setup/step-05/tour-live.webp",
       alt: "The VHSMO app's Live Gallery showing photos from the connected camera in a film strip",
       notes: [
@@ -243,7 +243,7 @@ export const player = {
       id: "favs",
       kind: "still",
       title: "Favourites",
-      caption: "Your favourite shots, together in one roll. Switch between the film strip and a grid.",
+      caption: "All your favourite shots, together in one roll. Switch between film strip and grid views to browse your memories.",
       src: "/setup/step-05/tour-favs.webp",
       alt: "The Favourites roll in the VHSMO app, shown as a film strip of photos",
       notes: [{ lines: ["swap", "view"], x: 512, y: 236, r: 4, arrow: "M566 182 C 562 130, 524 100, 474 98 M502 74 L 471 98 L 500 122" }],
