@@ -278,7 +278,7 @@ export const faq = {
     },
     {
       q: "Do I need my phone to use a VHSMO?",
-      a: "No. VHSMO is designed to be used on its own and stores 3,000+ photos, so your phone can stay out of the moment. You only need it when you're ready to view your memories or transfer them from the camera.",
+      a: "No! VHSMO is designed to work independently and stores 3,000+ photos, so your phone can stay out of the moment. You don't even need a phone to transfer your photos, as you can transfer them directly to your computer via USB-C. However, we highly recommend using the VHSMO app for the best experience, with access to special features, wireless photo transfers and the ability to change your camera's filters on the go!",
     },
     {
       q: "What is the battery life of a VHSMO?",
