@@ -282,7 +282,7 @@ export const faq = {
     },
     {
       q: "What is the battery life of a VHSMO?",
-      a: "Built for days out, not battery anxiety. The 1000mAh battery is designed for everyday shooting and takes up to 8 hours to fully charge over USB-C. Actual use will vary depending on how often you use the flash and wireless transfer.",
+      a: "Capture over 1,000 photos on a single charge with VHSMO's 1000mAh rechargeable battery. Actual battery life may vary depending on how frequently you use the flash and wireless transfer. The camera charges via USB-C and takes up to 8 hours to fully recharge.",
     },
     {
       q: "Why doesn't VHSMO have a screen?",
