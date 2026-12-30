@@ -2,10 +2,14 @@ import { faq } from "@/lib/landing";
 import { COD_FEE_DISPLAY as COD_FEE } from "@/lib/cod/fee";
 import { DELIVERY_NOTE, DISPATCH_ETA } from "@/lib/shipping";
 
-/** The product page's FAQ: the buying questions first (shipping, payment,
+/** The product page's FAQ: whether it works alone, then the buying questions (shipping, payment,
  *  warranty), then the homepage's product questions. Answers only restate
  *  lib/shipping.ts and the legal policies. */
 const buying = [
+  {
+    q: "Do I need my phone or internet to use it?",
+    a: "No. VHSMO takes photos on its own and stores 3,000+ of them. You only need your phone when you want to see or share them. Even then, the camera connects straight to your phone over its own Wi-Fi, so no internet is needed.",
+  },
   {
     q: "Can I pay cash on delivery?",
     a: `Yes. Pick Cash on Delivery at checkout and confirm with a one-time code sent to your email. COD orders carry a flat ₹${COD_FEE} fee; prepaid orders (UPI, cards, net banking via Razorpay) don't.`,
@@ -28,6 +32,6 @@ const buying = [
   },
 ];
 
-const skip = new Set(["How soon will my VHSMO ship?"]);
+const skip = new Set(["How soon will my VHSMO ship?", "Do I need my phone to use a VHSMO?"]);
 
 export const pdpFaq = [...buying, ...faq.items.filter((i) => !skip.has(i.q))];

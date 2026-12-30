@@ -5,6 +5,7 @@ import { Reviews } from "@/components/landing/Reviews";
 import { BuyHero, type ReviewSummary } from "@/components/pdp/BuyHero";
 import { Compare } from "@/components/pdp/Compare";
 import { InTheBox } from "@/components/pdp/InTheBox";
+import { JustShoot } from "@/components/pdp/JustShoot";
 import { LastCall } from "@/components/pdp/LastCall";
 import { MarkedUp } from "@/components/pdp/MarkedUp";
 import { Moments } from "@/components/pdp/Moments";
@@ -45,11 +46,12 @@ export function ProductPageClient({
     >
       <BuyHero source={SOURCE} rating={rating} />
 
-      {/* Order of persuasion: proof it's good, what it is, how the photos
-          reach you, what buyers say, why not the alternatives, what arrives,
+      {/* Order of persuasion: proof it's good, what it is, that it
+          works alone, how to share later, what buyers say, why not the alternatives, what arrives,
           last doubts, the ask */}
       <Moments />
       <MarkedUp />
+      <JustShoot />
       <ShutterToPhone />
       <Reviews />
       {reviewWall}

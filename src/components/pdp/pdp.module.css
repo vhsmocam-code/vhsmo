@@ -58,12 +58,13 @@
 .roomy { padding-block: 5.5rem; }
 @media (min-width: 1024px) { .roomy { padding-block: 8.5rem; } }
 
-/* ---- App recording: a giant phone, cut off by the section's edge ----- */
-.giant { position: relative; height: min(118vw, 31rem); }
-.giant > div { width: min(80vw, 21rem); margin-inline: auto; rotate: none; }
+/* ---- App recording: a giant phone rising from the section's edge ------ */
+/* Shows the screen down to the Start button, which sits near its foot. */
+.giant { --w: min(78vw, 20rem); position: relative; height: calc(var(--w) * 2.1); }
+.giant > div { width: var(--w); margin-inline: auto; rotate: none; }
 @media (min-width: 1024px) {
-  .giant { height: 100%; }
-  .giant > div { position: absolute; top: 5.5rem; right: 0; width: 24rem; }
+  .giant { --w: 21rem; height: auto; min-height: calc(4.5rem + var(--w) * 2.1); }
+  .giant > div { position: absolute; bottom: calc(var(--w) * -0.09); right: 0; }
 }
 /* The clip's pause button normally sits at the phone's foot, which is cut off here. */
-.giant button { bottom: auto; top: 46%; }
+.giant button { bottom: auto; top: 40%; }

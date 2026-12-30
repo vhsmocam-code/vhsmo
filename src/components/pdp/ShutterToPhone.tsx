@@ -5,44 +5,54 @@ import { StoreBadges } from "@/components/setup/StoreBadges";
 import { useClip } from "@/components/setup/useClip";
 import { useColor } from "@/lib/color-context";
 import { stageFor } from "@/lib/pdp";
-import { pullToRefresh } from "@/lib/setup";
+import { offload } from "@/lib/setup";
 import { cn } from "@/lib/utils";
 import { useRef } from "react";
 import { Backdrop } from "./Backdrop";
 import s from "./pdp.module.css";
 
 const steps = [
-  { title: "Shoot.", line: "Press the shutter." },
-  { title: "Press Wi-Fi.", line: "The button is on the back of the camera." },
-  { title: "There it is.", line: "Pull down in the app to see your photos." },
+  { title: "Press Wi-Fi.", line: "It's the round button on the back of the camera." },
+  { title: "Tap Offload.", line: "Your photos move to your phone in the VHSMO app." },
 ];
 
-/** From the shutter to your phone: the real app, huge, on the picked finish's colour. */
+/** The recording's two taps: seconds, and height on its 480 x 1044 screen. Same as setup/Offload.tsx. */
+const TAPS = [
+  { from: 0.35, to: 0.95, y: 598 },
+  { from: 1.35, to: 1.85, y: 957 },
+];
+
+/** Later, if you want to share: the real app taking a finished batch of photos, on the picked finish's colour. */
 export function ShutterToPhone() {
   const { variant } = useColor();
   const stage = stageFor(variant);
   const light = stage.tone === "light";
   const finger = useRef<HTMLSpanElement>(null);
-  // Same recording and timings as the setup page's pull-to-refresh section.
   const player = useClip((t) => {
     const f = finger.current;
     if (!f) return;
-    const k = Math.min(1, Math.max(0, (t - 1.5) / 0.8));
-    f.style.top = `${((320 + 190 * (1 - (1 - k) ** 2)) / 1044) * 100}%`;
-    f.style.opacity = t > 1.3 && t < 2.6 ? "1" : "0";
+    const tap = TAPS.find((x) => t >= x.from && t <= x.to);
+    if (tap) f.style.top = `${(tap.y / 1044) * 100}%`;
+    f.style.opacity = tap ? "1" : "0";
   });
 
   return (
-    <section id="how-it-works" aria-labelledby="how-title" className={cn("relative overflow-hidden", light ? "text-overexpose" : cn("text-darkroom", s.light))}>
+    <section id="share" aria-labelledby="share-title" className={cn("relative overflow-hidden", light ? "text-overexpose" : cn("text-darkroom", s.light))}>
       <Backdrop stage={stage} />
-      <div className="shell relative grid gap-y-14 lg:grid-cols-[minmax(0,1fr)_24rem] lg:gap-x-10">
+      <div className="shell relative grid gap-y-14 lg:grid-cols-[minmax(0,1fr)_21rem] lg:gap-x-10">
         <div className={cn("max-lg:!pb-0 lg:!py-26", s.roomy)}>
-          <h2 id="how-title" className="display text-[clamp(2.9rem,7.6vw,6.6rem)] leading-[0.9]">
-            On your phone
+          <h2 id="share-title" className="display text-[clamp(2.9rem,7.6vw,6.6rem)] leading-[0.9]">
+            Want to
             <br />
-            <span className="font-marker edge-torn mt-[0.1em] inline-block -rotate-2 bg-kodak px-[0.18em] pb-[0.04em] font-normal text-darkroom">in seconds.</span>
+            share them?
           </h2>
-          <ol className="mt-14 flex flex-col gap-9 lg:mt-14 lg:gap-8">
+          <p className="font-marker edge-torn mt-4 inline-block -rotate-2 bg-kodak px-[0.4em] pb-[0.08em] text-[clamp(1.4rem,7.5vw,2.4rem)] leading-tight text-darkroom lg:mt-6 lg:text-[3.25rem]">
+            No internet needed.
+          </p>
+          <p className="mt-8 max-w-[27rem] text-lg font-medium leading-relaxed lg:text-xl lg:leading-relaxed">
+            The camera makes its own Wi-Fi and sends your photos straight to your phone.
+          </p>
+          <ol className="mt-11 flex flex-col gap-8">
             {steps.map((step, i) => (
               <li key={step.title} className="flex gap-5 lg:gap-8">
                 <span aria-hidden className="display w-6 shrink-0 text-[2rem] leading-none lg:w-9 lg:text-[2.75rem]">{i + 1}</span>
@@ -58,7 +68,7 @@ export function ShutterToPhone() {
 
         {/* The recording watches this box, not the phone, which runs past the edge */}
         <div ref={player.root} className={s.giant}>
-          <ClipPhone clip={pullToRefresh} player={player} name="app" screen={<Fingertip ref={finger} />} />
+          <ClipPhone clip={offload} player={player} name="app" screen={<Fingertip ref={finger} />} />
         </div>
       </div>
     </section>
