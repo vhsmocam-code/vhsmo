@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { BANNED_MESSAGE, isBannedEmail } from "@/lib/banned-emails";
 import { parseContact } from "@/lib/cod/core";
 import { clientIp, issueOtp } from "@/lib/cod/otp";
 
@@ -13,6 +14,9 @@ export async function POST(req: Request) {
     const parsed = parseContact("email", { email: body?.email });
     if (!parsed.ok) {
       return NextResponse.json({ ok: false, message: parsed.message }, { status: 400 });
+    }
+    if (await isBannedEmail(parsed.contact)) {
+      return NextResponse.json({ ok: false, message: BANNED_MESSAGE }, { status: 403 });
     }
     const result = await issueOtp({ channel: "email", contact: parsed.contact, ip: clientIp(req) });
     if (!result.ok) {
