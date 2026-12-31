@@ -12,6 +12,8 @@ export async function sendEmail({
   html,
   text,
   from = "VHSMO <team@vhsmo.com>",
+  headers,
+  replyTo,
 }: {
   to: string;
   subject: string;
@@ -20,15 +22,23 @@ export async function sendEmail({
   text?: string;
   /** Sender; defaults to the team address. OTP emails use no-reply@. */
   from?: string;
+  /** Extra message headers, e.g. List-Unsubscribe on marketing-style mail. */
+  headers?: Record<string, string>;
+  /** Where replies go; defaults to the sender. */
+  replyTo?: string;
 }) {
   try {
     const command = new SendEmailCommand({
       FromEmailAddress: from,
+      ...(replyTo ? { ReplyToAddresses: [replyTo] } : {}),
       Destination: {
         ToAddresses: [to],
       },
       Content: {
         Simple: {
+          ...(headers
+            ? { Headers: Object.entries(headers).map(([Name, Value]) => ({ Name, Value })) }
+            : {}),
           Subject: {
             Data: subject,
           },
