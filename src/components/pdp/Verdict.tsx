@@ -46,7 +46,7 @@ export function Verdict({ reviews, rating }: { reviews: WallReview[]; rating?: R
         <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-7">
           <div>
             <h2 id="reviews-title" className="display text-[clamp(1.75rem,3vw,2.5rem)] leading-none">
-              Loved. <span className="font-marker inline-block -rotate-2 font-normal">For real.</span>
+              Loved <span className="font-marker inline-block -rotate-2 font-normal">by the community.</span>
             </h2>
             {rating && (
               <div className="mt-4 flex items-center gap-4">
