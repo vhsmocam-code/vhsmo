@@ -67,7 +67,6 @@ export function ShutterToPhone() {
           <StoreBadges className="mt-12" />
         </div>
 
-        {/* The recording watches this box, not the phone, which runs past the edge on small screens */}
         <div ref={player.root} className={s.giant}>
           <ClipPhone clip={offload} player={player} name="app" screen={<Fingertip ref={finger} />} />
         </div>
