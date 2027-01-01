@@ -1,3 +1,4 @@
+import { BANNED_MESSAGE, isBannedEmail } from "@/lib/banned-emails";
 import { hasLaunched } from "@/lib/launch";
 import { calculateOrder } from "@/lib/orders/calculateOrder";
 import { supabase } from "@/lib/supabase";
@@ -102,6 +103,10 @@ export async function POST(req: Request) {
     const token = verifyOtpToken(secret, body.otpToken, contactCheck.contact);
     if (!token.ok) {
       return NextResponse.json({ message: token.reason }, { status: 401 });
+    }
+    // Checked again here: the ban may be newer than the verification.
+    if (await isBannedEmail(contactCheck.contact)) {
+      return NextResponse.json({ message: BANNED_MESSAGE }, { status: 403 });
     }
 
     // Backend is the single source of truth for every number below.
@@ -210,6 +215,7 @@ async function createCodOrder(req: Request, body: CreateOrderBody) {
   const contact = contactCheck.contact;
   const token = verifyOtpToken(secret, body.otpToken, contact);
   if (!token.ok) return bad(token.reason, 401);
+  if (await isBannedEmail(contact)) return bad(BANNED_MESSAGE, 403);
 
   // 2. Price on the server: cart + COD fee, stock checked.
   const result = await calculateOrder({

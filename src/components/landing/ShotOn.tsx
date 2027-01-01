@@ -8,23 +8,22 @@ import { Scribble } from "@/components/brand/Scribble";
 import { shotOn } from "@/lib/landing";
 
 /** One auto-scrolling row of photos. The drift / drag / fling engine lives in
- *  `DriftRow`, shared with the review wall. The strip is repeated so a single
- *  half comfortably overflows even ultrawide screens. */
+ *  `DriftRow`, shared with the review wall. DriftRow already renders the strip
+ *  twice for the seamless loop, so each photo is listed once here - repeating
+ *  it as well made every photo appear twice per pass. */
 function GalleryTrack({
   photos,
   direction,
   speed,
 }: {
-  photos: typeof shotOn.photos;
+  photos: typeof shotOn.topPhotos;
   direction: "left" | "right";
   /** pixels per second */
   speed: number;
 }) {
-  const strip = [...photos, ...photos];
-
   return (
     <DriftRow direction={direction} speed={speed} className="items-center">
-      {strip.map((photo, i) => (
+      {photos.map((photo, i) => (
         <div key={i} className="shrink-0 px-3 md:px-4">
           <div className="overflow-hidden rounded-2xl border border-white/10 bg-white/5">
             <Image
@@ -44,12 +43,9 @@ function GalleryTrack({
 }
 
 export function ShotOn() {
-  // Split the roll across the two rows rather than repeating the whole set in
-  // each - with 26 prints, reusing every photo per track quadruples the DOM
-  // for no visual gain.
-  const mid = Math.ceil(shotOn.photos.length / 2);
-  const topRow = shotOn.photos.slice(0, mid);
-  const bottomRow = shotOn.photos.slice(mid);
+  // Each row is curated explicitly in `shotOn` (lib/landing.ts).
+  const topRow = shotOn.topPhotos;
+  const bottomRow = shotOn.bottomPhotos;
 
   return (
     <section
@@ -78,7 +74,7 @@ export function ShotOn() {
       <div className="relative flex flex-col gap-6 md:gap-8">
         <GalleryTrack photos={topRow} direction="left" speed={60} />
         <GalleryTrack
-          photos={[...bottomRow].reverse()}
+          photos={bottomRow}
           direction="right"
           speed={52}
         />
