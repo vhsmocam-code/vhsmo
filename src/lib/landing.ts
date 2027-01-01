@@ -332,7 +332,7 @@ export const faq = {
     },
     {
       q: "Does VHSMO record video?",
-      a: "VHSMO is built for still photography - capturing real, unplanned moments in a single frame. It does not record video; it is designed to make every photograph feel like a memory worth keeping.",
+      a: "Not yet. For now, VHSMO is all about still photos: real, unplanned moments in a single frame, each one a memory worth keeping.",
     },
   ],
 };

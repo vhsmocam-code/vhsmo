@@ -8,10 +8,10 @@ import { DELIVERY_NOTE, DISPATCH_ETA } from "@/lib/shipping";
 const buying = [
   {
     q: "Do I need my phone or internet to use it?",
-    a: "No. VHSMO takes photos on its own and shoots 1,000+ of them on a full charge. You only need your phone when you want to see or share them. Even then, the camera connects straight to your phone over its own Wi-Fi, so no internet is needed.",
+    a: "No. VHSMO takes photos on its own and shoots 1,000+ of them on a full charge. You only need your phone to see them: the camera hosts its own Wi-Fi and sends them straight over, no internet needed. Posting them or sending them to friends uses your internet as usual.",
   },
   {
-    q: "Can I pay cash on delivery?",
+    q: "Is Cash On Delivery available?",
     a: `Yes. Pick Cash on Delivery at checkout and confirm with a one-time code sent to your email. COD orders carry a flat ₹${COD_FEE} fee; prepaid orders (UPI, cards, net banking via Razorpay) don't.`,
   },
   {

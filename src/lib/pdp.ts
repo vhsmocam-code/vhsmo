@@ -89,7 +89,7 @@ export const rounds = [
   { label: "Getting your pics", old: "“wait, where's the cable”", ours: "On your phone in seconds. No internet." },
   { label: "Filters", old: "Lost in a menu", ours: "Classic or B&W, live from the app." },
   { label: "Screen", old: "“wait, let me see it”", ours: "None. Stay in the moment." },
-  { label: "Battery", old: "“who has the charger??”", ours: "USB-C. 1,000+ pics a charge." },
+  { label: "Battery", old: "“who has the charger??”", ours: "USB-C. 1,000+ pics on a single charge." },
   { label: "Buying one", old: "Second-hand and a gamble", ours: "Brand new. A year of warranty." },
 ];
 

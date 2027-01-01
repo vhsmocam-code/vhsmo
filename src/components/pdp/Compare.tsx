@@ -21,8 +21,8 @@ export function Compare() {
           <div className="relative">
             <span aria-hidden className="absolute inset-y-0 left-0 w-1/2 bg-[#cdccc8]" />
             <span aria-hidden className="absolute inset-y-0 right-0 w-1/2 bg-kodak" />
-            <div aria-hidden className="relative grid grid-cols-2 items-end pb-8 pt-7 sm:pb-12 sm:pt-10">
-              <Digicam className="mx-auto w-[62%] max-w-[15rem]" />
+            <div aria-hidden className="relative grid grid-cols-2 items-center pb-8 pt-7 sm:pb-12 sm:pt-10">
+              <Digicam className="mx-auto w-[80%] max-w-[19.5rem]" />
               <div className="relative mx-auto aspect-[1060/820] w-[78%] max-w-[19rem] -rotate-6">
                 <Image src={stageFor(variant).cut.front} alt="" fill sizes="(min-width: 640px) 19rem, 40vw" className={s.shadow} />
               </div>
@@ -31,8 +31,8 @@ export function Compare() {
               {rounds.map((r) => (
                 <li key={r.label} className="relative grid grid-cols-2 border-t-2 border-darkroom/20 text-center">
                   <h3 className="absolute left-1/2 top-0 -translate-x-1/2 -translate-y-1/2 whitespace-nowrap rounded-full bg-darkroom px-3.5 py-1 text-[0.8125rem] font-bold text-overexpose sm:px-5 sm:py-1.5 sm:text-base">{r.label}</h3>
-                  <p className="grid place-items-center px-3 pb-8 pt-9 text-[1.0625rem] font-semibold leading-snug text-darkroom/85 sm:px-8 sm:pb-11 sm:pt-12 sm:text-xl">
-                    <span>
+                  <p className="grid place-items-center px-3 pb-8 pt-9 text-xl font-semibold leading-tight text-darkroom/85 sm:px-8 sm:pb-11 sm:pt-12 sm:text-[1.75rem]">
+                    <span className="text-balance">
                       <span className="sr-only">Old digicam: </span>
                       <s className="decoration-[#c4152b]/70 decoration-[1.5px] sm:decoration-2">{r.old}</s>
                     </span>
