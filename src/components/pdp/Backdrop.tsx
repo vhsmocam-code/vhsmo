@@ -5,10 +5,12 @@ import { cn } from "@/lib/utils";
 import type { Stage } from "@/lib/pdp";
 import s from "./pdp.module.css";
 
-const paint = (st: Stage) => ({ background: `radial-gradient(60% 55% at 50% 52%, ${st.glow}, transparent 75%), ${st.bg}` });
+type Paint = Pick<Stage, "bg" | "glow">;
+
+const paint = (st: Paint) => ({ background: `radial-gradient(60% 55% at 50% 52%, ${st.glow}, transparent 75%), ${st.bg}` });
 
 /** The colour that follows the camera: a new finish sweeps in over the last one. */
-export function Backdrop({ stage }: { stage: Stage }) {
+export function Backdrop({ stage }: { stage: Paint }) {
   const [under, setUnder] = useState(stage);
   const first = useRef(stage);
   // Once the sweep has covered everything, it becomes the layer underneath.

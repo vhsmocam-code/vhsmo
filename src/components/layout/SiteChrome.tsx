@@ -1,6 +1,6 @@
 "use client";
 
-import { usePathname } from "next/navigation";
+import { usePathname, useSelectedLayoutSegment } from "next/navigation";
 import { Header } from "./Header";
 import { Footer } from "./Footer";
 import { BackInStockBanner } from "@/components/landing/BackInStockBanner";
@@ -12,6 +12,10 @@ import { BackInStockBanner } from "@/components/landing/BackInStockBanner";
  */
 export function SiteChrome({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
+  // Not `pathname === "/"`: on Vercel the server can see the homepage as
+  // "/index", so the banner was missing from the HTML and React threw the
+  // whole page away and redrew it. The route itself is the same on both sides.
+  const isHome = useSelectedLayoutSegment() === null;
   const hideChrome =
     (pathname?.startsWith("/checkout") &&
       !pathname?.startsWith("/checkout/success")) ||
@@ -20,7 +24,7 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
 
   return (
     <>
-      {pathname === "/" && <BackInStockBanner />}
+      {isHome && <BackInStockBanner />}
       {!hideChrome && <Header />}
       <main id="main" className="relative">
         {children}

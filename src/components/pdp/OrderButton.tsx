@@ -18,7 +18,7 @@ const NotifyMeModal = dynamic(
  * Order Now, or Notify me when the picked finish is sold out. `data-order-now`
  * is how the bottom bar knows a button is already on screen.
  */
-export function OrderButton({ source, onOrder, className }: { source: string; onOrder?: () => void; className?: string }) {
+export function OrderButton({ source, onOrder, className, label = "Order Now" }: { source: string; label?: React.ReactNode; onOrder?: () => void; className?: string }) {
   const { variant } = useColor();
   const { orderNow, adding } = useOrderNow(variant, source);
   const [notify, setNotify] = useState(false);
@@ -39,7 +39,7 @@ export function OrderButton({ source, onOrder, className }: { source: string; on
         disabled={adding}
         className={cn(base, "bg-kodak text-darkroom shadow-[0_0.25rem_0_var(--color-darkroom)] hover:shadow-[0_0.4rem_0_var(--color-darkroom)] disabled:opacity-60", className)}
       >
-        {adding ? "Adding…" : "Order Now"}
+        {adding ? "Adding…" : label}
       </button>
     );
   }

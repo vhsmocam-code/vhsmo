@@ -1,0 +1,58 @@
+/* The homepage's first screen: everything under the "Back in stock" strip. */
+.hero {
+  --strip: 6.9rem;
+  /* A touch quicker than the product page, which changes only on a tap. */
+  --sweep: 520ms;
+  --arrive: 480ms;
+  height: max(30rem, calc(100svh - var(--strip)));
+}
+.cover {
+  display: grid;
+  height: 100%;
+  grid-template: auto minmax(0, 1fr) auto auto / minmax(0, 1fr) auto;
+  padding: 4.4rem 1.25rem 1.1rem;
+}
+.title { grid-column: 1 / -1; margin-inline: -1.25rem; font-size: min(21vw, 12.2svh); letter-spacing: -0.05em; line-height: 0.84; }
+.years { display: inline-block; font-weight: 400; font-size: 0.98em; line-height: 0.7; letter-spacing: -0.01em; rotate: -3deg; }
+.room { position: relative; grid-column: 1 / -1; margin: -0.4rem -1.25rem -0.2rem; }
+.ground { position: absolute; left: 20%; right: 20%; bottom: 1%; height: 13%; border-radius: 50%; background: rgba(0, 0, 0, 0.5); filter: blur(22px); }
+.pitch { align-self: end; }
+.buy { display: contents; }
+.pick { position: relative; display: flex; flex-direction: column; align-items: flex-end; justify-content: flex-end; }
+.order { position: relative; grid-column: 1 / -1; margin-top: 0.7rem; }
+
+/* Short phones: smaller type, and the camera leans over the words' lower edge. */
+@media (max-width: 639px) and (max-height: 760px) {
+  .cover { padding-top: 3.9rem; padding-bottom: 0.9rem; }
+  .title { font-size: min(18.5vw, 9.6svh); }
+  .room { margin-block: -0.9rem -0.9rem; }
+}
+@media (max-width: 345px) {
+  .hero { --strip: 8.6rem; height: max(25.5rem, calc(100svh - var(--strip))); }
+  .cover { padding-top: 3.6rem; padding-bottom: 0.7rem; }
+  .title { font-size: 15.5vw; }
+  .pitch p { font-size: 0.8125rem; white-space: nowrap; }
+  .pitch a { display: none; }
+}
+@media (min-width: 640px) {
+  .hero { --strip: 4rem; }
+  .cover { padding: 5.5rem 2rem 1.75rem; }
+  .room { margin-inline: -2rem; }
+}
+
+/* Laptops: one line of type, the camera in the middle, the rest in the corners. */
+@media (min-width: 1024px) {
+  .hero { --hh: clamp(30rem, calc(100svh - var(--strip)), min(66rem, 72vw)); height: var(--hh); }
+  .cover { display: block; padding: 0; }
+  .title { position: absolute; inset: 5.6rem 0 auto; margin: 0; font-size: min(11.4vw, calc(var(--hh) * 0.235)); }
+  .room { position: absolute; margin: 0; bottom: 1.5%; height: 64.5%; aspect-ratio: 1330 / 1170; left: 50%; translate: -50% 0; }
+  .ground { bottom: 2%; height: 12%; left: 8%; right: 8%; filter: blur(30px); }
+  .pitch, .buy { position: absolute; bottom: 1.9rem; }
+  .pitch { left: clamp(1.375rem, 4vw, 5rem); }
+  .buy { display: flex; flex-direction: column; align-items: flex-end; gap: 0.9rem; right: clamp(1.375rem, 4vw, 5rem); }
+  .pick { flex-direction: row; align-items: center; gap: 0.6rem; }
+  .order { margin: 0; }
+}
+@media (min-width: 1024px) and (max-width: 1199px) {
+  .pick { flex-direction: column; align-items: flex-end; }
+}

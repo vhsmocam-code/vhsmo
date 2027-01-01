@@ -15,6 +15,20 @@ export const TAGLINE = ["Point.", "Shoot.", "Share."];
 /** The running-head band shared by the launch poster and the landing page. */
 export const LAUNCH_BANNER = "launching july 25 2026: 6:00 pm ist";
 
+/** The homepage's first screen (components/landing/SoulHero.tsx). */
+export const soul = {
+  title: ["soul of", "the", "2000s"],
+  sub: ["No screen. No retakes.", "Just the night, as it was."],
+  /** How long each finish stays up before the next one sweeps in. */
+  every: 2500,
+  /** The camera under each finish's own light, and the backdrop it sits on. */
+  looks: {
+    "VHSMO-CHR": { bg: "#5c0a1d", glow: "#a3142f", cut: "/hero/soul-red.webp" },
+    "VHSMO-BPK": { bg: "#a03560", glow: "#e0759c", cut: "/hero/soul-pink.webp" },
+    "VHSMO-BLK": { bg: "#171311", glow: "#544c48", cut: "/hero/soul-black.webp" },
+  } as Record<string, { bg: string; glow: string; cut: string }>,
+};
+
 export const hero = {
   kicker: "Designed to be noticed · Built to last a lifetime",
   headline: "VHSMO",
