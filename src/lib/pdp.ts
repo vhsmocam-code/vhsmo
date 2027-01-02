@@ -42,28 +42,6 @@ export function stageFor(variant: Pick<ProductVariant, "sku"> | undefined): Stag
   return (variant && stages[variant.sku]) || RED;
 }
 
-/** Buyers' own photos, credited. Cropped from the stories in lib/landing.ts. */
-export interface BuyerPhoto {
-  src: string;
-  alt: string;
-  handle: string;
-  finish: string;
-}
-
-const buyerPhotos: BuyerPhoto[] = [
-  { src: "/pdp/hand-red.webp", alt: "A Cherry Red VHSMO held in one hand", handle: "photamora.frames", finish: "Cherry Red" },
-  { src: "/pdp/hand-pink.webp", alt: "A Baby Pink VHSMO held in one hand, in front of its box", handle: "shubhkarman._kaur", finish: "Baby Pink" },
-  { src: "/pdp/box-black.webp", alt: "A Cosmic Black VHSMO beside its open box", handle: "zahrabeingher", finish: "Cosmic Black" },
-  { src: "/pdp/box-red.webp", alt: "A Cherry Red VHSMO in its open box", handle: "chaitalkswithyou", finish: "Cherry Red" },
-  { src: "/pdp/strap-red.webp", alt: "A Cherry Red VHSMO on its wrist strap, next to the box", handle: "two.seats.left", finish: "Cherry Red" },
-];
-
-/** Three photos for the gallery, the picked finish's own first. */
-export function buyerPhotosFor(finish: string): BuyerPhoto[] {
-  const mine = buyerPhotos.filter((p) => p.finish === finish);
-  return [...mine, ...buyerPhotos.filter((p) => p.finish !== finish)].slice(0, 3);
-}
-
 /**
  * Real photos taken on the camera, all 4:3. Phones and tablets show them whole;
  * on wide screens they fill the section, and `at` (object-position) keeps faces in.
