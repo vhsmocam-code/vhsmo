@@ -17,8 +17,8 @@ import { productCopy } from "@/lib/products";
 import { averageOf } from "@/lib/pdp";
 import { SITE_URL } from "@/lib/site";
 import { SHOP_HREF } from "@/lib/landing";
-import { ReviewWall } from "@/components/reviews/ReviewWall";
-import { reviewWallData, SHOW_DUMMY_REVIEWS, SHOW_REVIEW_WALL } from "@/lib/review-wall";
+import { Verdict } from "@/components/pdp/Verdict";
+import { SHOW_REVIEW_WALL } from "@/lib/review-wall";
 import { getApprovedReviews } from "@/lib/approved-reviews";
 
 /** Re-read approved reviews at most every 5 minutes. */
@@ -51,16 +51,14 @@ export default async function HomePage() {
     }),
   };
 
-  // The wall shows unless NEXT_PUBLIC_SHOW_REVIEW_WALL=0 (see
-  // lib/review-wall.ts). Real approved reviews win; with none,
-  // dev / preview deploys fall back to dummy cards and production shows nothing.
+  // Real approved reviews only. The section shows once there are any, unless
+  // NEXT_PUBLIC_SHOW_REVIEW_WALL=0 (see lib/review-wall.ts).
   const reviews = await getApprovedReviews();
-  const approved = SHOW_REVIEW_WALL ? reviews : [];
-  const wall = approved.length ? approved : SHOW_DUMMY_REVIEWS ? reviewWallData : null;
+  const showReviews = SHOW_REVIEW_WALL && reviews.length > 0;
 
-  // The same real score the product page shows, linking to the wall below.
+  // The same real score the product page shows, linking to the reviews below.
   const rating = reviews.length
-    ? { average: averageOf(reviews.map((r) => r.rating)), count: reviews.length, href: wall ? "#review-wall" : `${SHOP_HREF}#reviews` }
+    ? { average: averageOf(reviews.map((r) => r.rating)), count: reviews.length, href: showReviews ? "#review-wall" : `${SHOP_HREF}#reviews` }
     : undefined;
 
   return (
@@ -102,8 +100,8 @@ export default async function HomePage() {
           </div>
         </section>
       </div>
-      {/* Review wall: approved rows from Supabase (see lib/approved-reviews.ts). */}
-      {wall && <ReviewWall reviews={wall} isDummy={!approved.length} />}
+      {/* The product page's reviews. Header and hero link to #review-wall. */}
+      {showReviews && <Verdict id="review-wall" reviews={reviews} rating={rating} />}
 
       <LandingFaq />
       <FinalCta />

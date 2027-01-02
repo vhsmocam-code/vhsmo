@@ -18,8 +18,8 @@ const { stories } = reel;
 /** Longer than this and a card starts folded. */
 const LONG = 110;
 
-/** Reviews in one screen: the score, buyers' stories, and what they wrote. Real approved reviews only. */
-export function Verdict({ reviews, rating }: { reviews: WallReview[]; rating?: ReviewSummary }) {
+/** Reviews in one screen: the score, buyers' stories, and what they wrote. Real approved reviews only. On the product page and the homepage. */
+export function Verdict({ reviews, rating, id = "reviews" }: { reviews: WallReview[]; rating?: ReviewSummary; id?: string }) {
   const [all, setAll] = useState(false);
   const [story, setStory] = useState<number | null>(null);
   const [warm, setWarm] = useState<number | null>(null);
@@ -41,7 +41,7 @@ export function Verdict({ reviews, rating }: { reviews: WallReview[]; rating?: R
   };
 
   return (
-    <section ref={section} id="reviews" aria-labelledby="reviews-title" className={cn("scroll-mt-16 overflow-hidden bg-overexpose py-12 text-darkroom sm:py-16 lg:py-20", s.light)}>
+    <section ref={section} id={id} aria-labelledby="reviews-title" className={cn("scroll-mt-16 overflow-hidden bg-overexpose py-12 text-darkroom sm:py-16 lg:py-20", s.light)}>
       <div className="shell">
         <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-7">
           <div>

@@ -45,22 +45,27 @@
 /* Yellow focus rings vanish on white and yellow. */
 .light :focus-visible { outline-color: var(--color-darkroom); }
 
-/* ---- Moments: photos with the headline on top ----------------------- */
-/* The photos' own 4:3 up to tablet size, so they show whole. */
-.wide { --h: min(75vw, max(20rem, 100svh - 7.5rem)); height: var(--h); }
-.whole { width: calc(var(--h) * 4 / 3); }
-.fade {
-  padding-top: 3.5rem;
-  background: linear-gradient(to top, rgba(20, 16, 14, 0.88), rgba(20, 16, 14, 0.66) 42%, transparent);
+/* ---- Moments: a wall of photos, darkest behind the headline --------- */
+.dusk { background: linear-gradient(to bottom, rgba(20, 16, 14, 0.12) 12%, rgba(20, 16, 14, 0.74) 38%, rgba(20, 16, 14, 0.74) 64%, rgba(20, 16, 14, 0.12) 90%); }
+@media (min-width: 640px) {
+  .dusk { background: radial-gradient(ellipse 36% 46% at 50% 50%, rgba(20, 16, 14, 0.78) 30%, rgba(20, 16, 14, 0.58) 66%, rgba(20, 16, 14, 0.04)); }
 }
-/* From laptop size one photo fills the width, between the header and the Order bar. */
+
+/* ---- Filters: two whole prints --------------------------------------- */
+/* Short enough to fit between the header and the Order bar. */
+.pile { --fit: min(44rem, calc((100svh - 16rem) * 1.17)); width: 100%; max-width: min(34rem, var(--fit)); margin-inline: auto; }
+.printed {
+  position: absolute;
+  inset: 0 auto auto 0;
+  width: 86%;
+  padding: 0.5rem;
+  background: var(--color-overexpose);
+  box-shadow: 0 0.7rem 1.8rem rgba(31, 26, 24, calc(0.28 * var(--shade, 1)));
+  will-change: transform;
+}
 @media (min-width: 1024px) {
-  .wide { height: clamp(32rem, calc(100svh - 7.5rem), 60rem); }
-  .whole { width: 100%; }
-  .fade {
-    padding-top: 8rem;
-    background: linear-gradient(to top, rgba(20, 16, 14, 0.9), rgba(20, 16, 14, 0.74) 30%, rgba(20, 16, 14, 0.46) 60%, transparent);
-  }
+  .pile { max-width: var(--fit); }
+  .printed { padding: 0.875rem; }
 }
 
 /* ---- Room around the marked-up camera and the phone ----------------- */
@@ -74,16 +79,4 @@
 @media (min-width: 1024px) {
   .giant { --w: clamp(14rem, (100svh - 11.5rem) / 2.2, 23rem); align-self: center; padding-block: 2.5rem; }
   .giant > div { margin-right: 0; }
-}
-
-/* ---- Filters: one photo, switched by a shutter ----------------------- */
-/* On phones the photo stops where the words begin and melts into the
-   background, so it stays clear of them. */
-.tall { height: clamp(35rem, 84svh, 47rem); }
-.lookPhoto { height: calc(100% - 13rem); }
-.veil { background: linear-gradient(to top, var(--color-darkroom), rgba(42, 36, 34, 0.7) 16%, transparent 42%); }
-@media (min-width: 1024px) {
-  .tall { height: clamp(32rem, calc(100svh - 7.5rem), 60rem); }
-  .lookPhoto { height: 100%; }
-  .veil { background: radial-gradient(ellipse 62% 105% at 0% 100%, rgba(20, 16, 14, 0.92), rgba(20, 16, 14, 0.8) 45%, transparent); }
 }

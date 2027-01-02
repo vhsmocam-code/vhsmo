@@ -43,17 +43,17 @@ export function stageFor(variant: Pick<ProductVariant, "sku"> | undefined): Stag
 }
 
 /**
- * Real photos taken on the camera, all 4:3. Phones and tablets show them whole;
- * on wide screens they fill the section, and `at` (object-position) keeps faces in.
+ * Real photos taken on the camera, all 4:3 and shown whole, in phone order.
+ * `wide` reorders them for the three-column wall, so the sunset and the
+ * fireworks stay under the headline.
  */
-export const moments: { src: string; alt: string; at: string }[] = [
-  { src: "/vhsmoclicks/new-04.jpg", alt: "Fireworks bursting behind a woman in a crowd", at: "53% 78%" },
-  { src: "/vhsmoclicks/new-05.jpg", alt: "Five friends in costume squeezed into one frame", at: "53% 60%" },
-  { src: "/vhsmoclicks/new-12.jpg", alt: "Palm trees against a pink sunset by the sea", at: "44% 50%" },
-  { src: "/vhsmoclicks/twentyfive.jpg", alt: "Two friends posing under blue club lights", at: "68% 50%" },
-  { src: "/vhsmoclicks/nineteen.jpg", alt: "A woman in sunglasses in a crowd full of pink powder", at: "44% 75%" },
-  { src: "/vhsmoclicks/new-03.jpg", alt: "Two friends in jerseys, peace signs up, late at night", at: "47% 65%" },
-  { src: "/vhsmoclicks/eighteen.jpg", alt: "Two friends dressed up against a warm wall", at: "53% 45%" },
+export const moments: { src: string; alt: string; wide: string }[] = [
+  { src: "/vhsmoclicks/new-05.jpg", alt: "Five friends in costume squeezed into one frame", wide: "sm:order-1" },
+  { src: "/vhsmoclicks/twentyfive.jpg", alt: "Two friends posing under blue club lights", wide: "sm:order-3" },
+  { src: "/vhsmoclicks/new-12.jpg", alt: "Palm trees against a pink sunset by the sea", wide: "sm:order-2" },
+  { src: "/vhsmoclicks/new-04.jpg", alt: "Fireworks bursting behind a woman in a crowd", wide: "sm:order-5" },
+  { src: "/vhsmoclicks/new-03.jpg", alt: "Two friends in jerseys, peace signs up, late at night", wide: "sm:order-4" },
+  { src: "/vhsmoclicks/nineteen.jpg", alt: "A woman in sunglasses in a crowd full of pink powder", wide: "sm:order-6" },
 ];
 
 /** The camera's two filters, on the app's own sample photos (real camera output). */
