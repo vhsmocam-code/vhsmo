@@ -99,12 +99,16 @@ export const story = {
   photos: [
     {
       src: "/story/story1.JPG",
+      w: 1600,
+      h: 1200,
       alt: "The first digicam shot that led to VHSMO",
       caption: "the photo that started it",
       story: "One digicam shot, one obvious problem, and the beginning of VHSMO.",
     },
     {
       src: "/story/story2.jpg",
+      w: 1800,
+      h: 1350,
       alt: "The team celebrating VHSMO's first cheque with their mentors",
       caption: "first big cheque",
       story:
@@ -112,6 +116,8 @@ export const story = {
     },
     {
       src: "/story/story3.webp",
+      w: 1800,
+      h: 1350,
       alt: "Friends piled together at night, shot on VHSMO Prototype Version 3.1",
       caption: "an iconic night, in retro",
       story:
@@ -119,6 +125,8 @@ export const story = {
     },
     {
       src: "/story/story4.avif",
+      w: 1024,
+      h: 819,
       alt: "A frame shot on VHSMO Prototype Version 2.3",
       caption: "the photo that put us on the map",
       story:
@@ -126,6 +134,8 @@ export const story = {
     },
     {
       src: "/story/story5.jpg",
+      w: 1794,
+      h: 1800,
       alt: "An early 3D-printed VHSMO prototype held together by wires",
       caption: "the version held together by wires",
       story:
@@ -133,6 +143,8 @@ export const story = {
     },
     {
       src: "/story/story6.jpg",
+      w: 1350,
+      h: 1800,
       alt: "A college dorm desk covered in unfinished VHSMO prototypes",
       caption: "the original VHSMO HQ",
       story:

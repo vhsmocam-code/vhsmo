@@ -42,7 +42,10 @@ export function SmoothScroll() {
       const el = document.querySelector(id);
       if (el) {
         e.preventDefault();
-        lenis.scrollTo(el as HTMLElement, { offset: -80 });
+        // Lenis already honours scroll-margin; only clear the header when a
+        // section doesn't reserve that space itself.
+        const reserved = parseFloat(getComputedStyle(el).scrollMarginTop) > 0;
+        lenis.scrollTo(el as HTMLElement, { offset: reserved ? 0 : -80 });
       }
     }
     document.addEventListener("click", onClick);

@@ -51,16 +51,16 @@ export default async function HomePage() {
     }),
   };
 
-  // The wall is hidden in production until NEXT_PUBLIC_SHOW_REVIEW_WALL=1 (see
-  // lib/review-wall.ts). When it shows, real approved reviews win; with none,
+  // The wall shows unless NEXT_PUBLIC_SHOW_REVIEW_WALL=0 (see
+  // lib/review-wall.ts). Real approved reviews win; with none,
   // dev / preview deploys fall back to dummy cards and production shows nothing.
   const reviews = await getApprovedReviews();
   const approved = SHOW_REVIEW_WALL ? reviews : [];
   const wall = approved.length ? approved : SHOW_DUMMY_REVIEWS ? reviewWallData : null;
 
-  // The same real score the product page shows, linking to the reviews there.
+  // The same real score the product page shows, linking to the wall below.
   const rating = reviews.length
-    ? { average: averageOf(reviews.map((r) => r.rating)), count: reviews.length, href: `${SHOP_HREF}#reviews` }
+    ? { average: averageOf(reviews.map((r) => r.rating)), count: reviews.length, href: wall ? "#review-wall" : `${SHOP_HREF}#reviews` }
     : undefined;
 
   return (

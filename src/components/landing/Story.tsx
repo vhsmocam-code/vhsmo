@@ -49,8 +49,8 @@ function PinnedPrint({
       <Image
         src={photo.src}
         alt={photo.alt}
-        width={1024}
-        height={768}
+        width={photo.w}
+        height={photo.h}
         sizes={sizes}
         className="block h-auto w-full"
       />
